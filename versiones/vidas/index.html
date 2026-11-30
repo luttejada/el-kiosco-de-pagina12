@@ -1042,7 +1042,7 @@ const exclusivo = txt => modal(`<div class="sign"><h1>Exclusivo para Asociados</
    Nunca endurece niveles ni quita vidas de más para empujar a pagar. */
 const VIDA_IMG = 'versiones/vidas/arte/vida.webp';
 // la invitación dice siempre lo mismo, con los mismos números, en todos los carteles
-const OFERTA_TXT = 'Los Asociados de Página/12 tienen 15 vidas. Ganan 1 vida más por cada nivel con 3 estrellas.';
+const OFERTA_TXT = 'Asociate y jugá con 15 vidas. Cada nivel con 3 estrellas te suma 1 más.';
 const vidasTxt = k => k === 1 ? '1 vida' : `${k} vidas`;
 const fechaCorta = d => d.slice(8, 10) + '/' + d.slice(5, 7);
 const sumaDias = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
@@ -1190,12 +1190,12 @@ var VIDAS = (() => {
   // perdió un nivel de Aventura: devuelve el aviso para la tarjeta
   function perder() {
     sync(); V.juego = null;
-    if (!P12.asociado && PERFIL.perdona()) { store(); bump(0); return nota(`Esta vez no perdiste ninguna vida. Te quedan ${vidasTxt(V.n)}.`); }
+    if (!P12.asociado && PERFIL.perdona()) { store(); bump(0); return nota(`Esta no cuenta: seguís con ${vidasTxt(V.n)}.`); }
     V.n = Math.max(0, V.n - 1);
     if (!P12.asociado && V.t == null) V.t = ahora();
     let txt;
-    if (P12.asociado && V.n <= AVISO) { V.n += REGALO; txt = `Perdiste 1 vida. Por ser Asociado, te regalamos ${REGALO} vidas. Te quedan ${vidasTxt(V.n)}.`; }
-    else txt = V.n ? `Perdiste 1 vida. Te quedan ${vidasTxt(V.n)}.` : 'Perdiste 1 vida. Te quedan 0 vidas. Recuperás 1 vida cada 20 minutos.';
+    if (P12.asociado && V.n <= AVISO) { V.n += REGALO; txt = `Perdiste 1 vida, pero te regalamos ${REGALO} por ser Asociado. Tenés ${vidasTxt(V.n)}.`; }
+    else txt = V.n ? `Perdiste 1 vida. Te quedan ${vidasTxt(V.n)}.` : 'Perdiste tu última vida. Recuperás 1 vida cada 20 minutos.';
     store(); bump(-1);
     return nota(txt);
   }
@@ -1204,7 +1204,7 @@ var VIDAS = (() => {
   function ganar(stars, ya3) {
     sync(); V.juego = null;
     let txt = '';
-    if (P12.asociado && stars === 3 && !ya3 && V.n < MAXA) { V.n++; txt = nota(`Ganaste 1 vida por las 3 estrellas. Tenés ${vidasTxt(V.n)}.`); }
+    if (P12.asociado && stars === 3 && !ya3 && V.n < MAXA) { V.n++; txt = nota(`¡3 estrellas, 1 vida más! Tenés ${vidasTxt(V.n)}.`); }
     store(); if (txt) bump(1); return txt;
   }
   // Indicador de vidas: el mismo bloque en inicio (#homeVidas), mapa (#mapVidas) y nivel (#gameVidas, solo en Aventura; fuera del HUD porque las vidas son de la cuenta, no del nivel).
@@ -1245,9 +1245,10 @@ var VIDAS = (() => {
     const dia = DIA.acceso() === 'ok' && DIA.left();
     modal(`<div class="sign"><h1>Sin vidas</h1></div><div class="body sinvidas">
       <div class="big"><img src="${VIDA_IMG}" alt=""></div>
-      <p>Te quedan 0 vidas. Recuperás 1 vida cada 20 minutos. La próxima vida llega en:</p>
+      <p>Tomate un mate. La próxima vida llega en:</p>
       <div class="reloj" id="svReloj">${reloj(falta())}</div>
-      ${dia ? '<p>Mientras tanto, podés jugar la Partida del día.</p>' : ''}
+      <p>Recuperás 1 vida cada 20 minutos.</p>
+      ${dia ? '<p>Mientras tanto, tenés la Partida del día.</p>' : ''}
       <div class="oferta"><p>${OFERTA_TXT}</p></div>
       <div class="btns"><button class="tag" id="svVolver">Volver</button><button class="tag red" data-a="asociate">Asociate</button></div></div>`);
     $('#svVolver').onclick = () => { $('#modal').classList.add('off'); clearInterval(t); if (!$('#game').classList.contains('off')) PROC.map(); else pintar(); };
@@ -1277,7 +1278,7 @@ function resumenSemana() {
   modal(`<div class="sign"><h1>Tu semana</h1><div class="sub">Del ${fechaCorta(r.desde)} al ${fechaCorta(r.hasta)}</div></div><div class="body">
     <div class="semana"><div><span>Días que jugaste</span><b>${r.dias}</b></div><div><span>Niveles ganados</span><b>${r.g}</b></div>
     <div><span>Estrellas</span><b>${r.e}</b></div>${PERFIL.racha() > 1 ? `<div><span>Racha</span><b>${PERFIL.racha()} días seguidos</b></div>` : ''}</div>
-    ${ofrece ? `<div class="oferta"><p>${OFERTA_TXT} Si faltan 1 día, no pierden la racha.</p></div>` : ''}
+    ${ofrece ? `<div class="oferta"><p>${OFERTA_TXT} Y si faltás un día, no perdés la racha.</p></div>` : ''}
     <div class="btns"><button class="tag${ofrece ? '' : ' red'}" data-a="close">Cerrar</button>${ofrece ? '<button class="tag red" data-a="asociate">Asociate</button>' : ''}</div></div>`);
   return true;
 }
@@ -1293,7 +1294,7 @@ const ASOC = {
     }).join('');
     modal(`<div class="sign"><h1>¡Ya sos Asociado!</h1></div><div class="body asocel">
       <div class="corazon"><div class="rayos"></div><img src="${VIDA_IMG}" alt="">${chispas}</div>
-      <p>Tenés 15 vidas. Cada nivel con 3 estrellas te da 1 vida más. Si te quedan 3 vidas, te regalamos 5.</p>
+      <p>Gracias por bancar a Página/12. Ahora tenés 15 vidas, y cada nivel con 3 estrellas te suma 1 más.</p>
       <div class="btns"><button class="tag red" id="asoOk">Seguir</button></div></div>`);
     $('#asoOk').onclick = () => {
       $('#modal').classList.add('off');
@@ -2879,16 +2880,16 @@ function AVINTRO(then, k = 0) {
   const img = t => `<img src="${SPR(t)}" alt="${nameOf(t)}">`;
   const tiles = `<div class="avtiles"><span class="tag lvl done"><b>01</b></span><span class="tag lvl cur"><b>02</b></span><span class="tag lvl lock"><b>03</b></span></div>`;
   const C = [
-    ['Te damos la bienvenida', img('mate') + img('alfajor') + img('sifon'), 'Este es tu kiosco. Tu trabajo es vender todos los productos de la góndola.'],
-    ['Aventura', tiles, 'Aventura tiene varios niveles. Cuando ganás uno, se abre el siguiente. Cada nivel es más difícil que el anterior.'],
+    ['Tu kiosco', img('mate') + img('alfajor') + img('sifon'), 'Este kiosco es tuyo. Vendé todos los productos de la góndola.'],
+    ['Aventura', tiles, 'Ganá un nivel y se abre el siguiente. Cada uno es un poco más difícil.'],
     // Vidas: una tarjeta para cuándo se pierde una vida y otra para cómo se recupera (una idea por tarjeta).
     // Las causas usan los mismos nombres que la tarjeta del final del nivel: "Sin movimientos" y "Sin lugar libre".
     ['Vidas', `<div class="vidas" style="padding:6px 0"><span class="hs">${(P12.asociado ? [0] : [0, 1, 2]).map(() => `<img src="${VIDA_IMG}" alt="" style="width:44px;height:44px">`).join('')}</span>${P12.asociado ? '<span class="num">15</span>' : ''}</div>`,
-      `Tenés ${P12.asociado ? 15 : 3} vidas. Perdés 1 vida si te quedás sin movimientos o sin lugar libre. También perdés 1 vida si salís de un nivel después de mover un producto.`],
+      `Tenés ${P12.asociado ? 15 : 3} vidas. Perdés 1 si te quedás sin movimientos o sin lugar libre, o si salís de un nivel después de mover un producto.`],
     ['Recuperar vidas', `<div class="vidabox encarta"><div class="vh"><img src="${VIDA_IMG}" alt=""><b>${P12.asociado ? 15 : 2}</b></div><div class="vk">Vidas</div>${P12.asociado ? '' : '<div class="vt">+1 vida en 20 min</div>'}</div>`,
-      P12.asociado ? 'Cada nivel con 3 estrellas te da 1 vida más. Si te quedan 3 vidas, te regalamos 5. Tus vidas se ven en el inicio, en el mapa y en cada nivel.'
-        : 'Recuperás 1 vida cada 20 minutos. Tus vidas se ven en el inicio, en el mapa y en cada nivel.'],
-    ['Obstáculos', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'En Aventura aparecen obstáculos, como la persiana. Cuando llega uno nuevo, una tarjeta te explica cómo superarlo.']
+      P12.asociado ? 'Cada nivel con 3 estrellas te suma 1 vida. Y si te quedan 3, te regalamos 5.'
+        : 'Recuperás 1 vida cada 20 minutos, aunque no estés jugando.'],
+    ['Obstáculos', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'Van a aparecer obstáculos, como esta persiana. Cada vez que llegue uno nuevo, te contamos cómo se pasa.']
   ];
   const [title, pic, txt] = C[k], lastOne = k === C.length - 1;
   modal(`<div class="sign"><h1>${title}</h1></div><div class="body">
