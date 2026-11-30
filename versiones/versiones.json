@@ -1,9 +1,9 @@
 [
-    {
-        "id":  "vidas",
-        "titulo":  "Con vidas",
-        "descripcion":  "Versión de prueba con vidas. Por ahora es igual a la Original.",
-        "fecha":  "2026-11-30",
-        "recomendada":  true
-    }
+  {
+    "id": "vidas",
+    "titulo": "Con vidas",
+    "descripcion": "3 vidas (15 para Asociados), Aventura abierta, racha y resumen semanal.",
+    "fecha": "2026-11-30",
+    "recomendada": true
+  }
 ]
