@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiosco · Versiones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@500;600&display=swap">
+<style>
+:root{ --red:#c2272d; --red-d:#7d1519; --cream:#f4e8c8; --cream-d:#e2d0a4; --ink:#3a2313; }
+*{ box-sizing:border-box; }
+body{ margin:0; min-height:100vh; background:var(--cream); color:var(--ink);
+  font-family:Oswald, system-ui, sans-serif; display:flex; justify-content:center; padding:32px 16px; }
+main{ width:100%; max-width:480px; }
+h1{ font-family:'Alfa Slab One', Georgia, serif; font-weight:400; color:var(--red);
+  font-size:30px; line-height:1.1; margin:0 0 4px; text-align:center; }
+p.sub{ margin:0 0 24px; text-align:center; font-size:18px; }
+a.v{ display:block; text-decoration:none; color:inherit; background:#fff8e6;
+  border:3px solid var(--ink); border-radius:14px; padding:14px 16px; margin-bottom:12px;
+  box-shadow:0 4px 0 var(--ink); transition:transform .08s, box-shadow .08s; }
+a.v:hover{ transform:translateY(-1px); box-shadow:0 5px 0 var(--ink); }
+a.v:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+a.v.rec{ border-color:var(--red); box-shadow:0 4px 0 var(--red-d); }
+.t{ font-size:22px; font-weight:600; line-height:1.15; }
+.d{ font-size:16px; margin-top:4px; opacity:.85; }
+.f{ font-size:13px; margin-top:6px; opacity:.6; }
+.tag{ color:var(--red); font-size:14px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>El kiosco de Página/12</h1>
+  <p class="sub">Elegí una versión</p>
+  <div id="lista"></div>
+</main>
+<script>
+(function(){
+  var lista = document.getElementById('lista');
+  function tarjeta(href, v){
+    var a = document.createElement('a');
+    a.className = 'v' + (v.recomendada ? ' rec' : '');
+    a.href = href;
+    var html = '';
+    if (v.recomendada) html += '<div class="tag">Recomendada</div>';
+    html += '<div class="t"></div>';
+    if (v.descripcion) html += '<div class="d"></div>';
+    if (v.fecha) html += '<div class="f"></div>';
+    a.innerHTML = html;
+    a.querySelector('.t').textContent = v.titulo;
+    if (v.descripcion) a.querySelector('.d').textContent = v.descripcion;
+    if (v.fecha) a.querySelector('.f').textContent = v.fecha.split('-').reverse().join('/');
+    lista.appendChild(a);
+  }
+  fetch('versiones.json', { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(vs){
+    // ?v=<id> abre esa versión directo
+    var pedida = new URLSearchParams(location.search).get('v');
+    if (pedida && vs.some(function(v){ return v.id === pedida; })) { location.replace(pedida + '/'); return; }
+    vs.slice().reverse().forEach(function(v){ tarjeta(v.id + '/', v); });
+    tarjeta('../', { titulo: 'Original', descripcion: 'La versión publicada en Página/12.' });
+  }).catch(function(){
+    tarjeta('../', { titulo: 'Original', descripcion: 'La versión publicada en Página/12.' });
+  });
+})();
+</script>
+</body>
+</html>
