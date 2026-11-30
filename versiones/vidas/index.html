@@ -13,21 +13,37 @@ S.removeItem=function(k){return r.call(this,P+k)};})();
 <!-- VERSION-FIN -->
 <style>
 /* ---------- Versión vidas ---------- */
-/* contador de vidas siempre a la vista, entre el título y Configuración: solo informa (sin forma de botón) */
-.vtop{position:absolute;z-index:90;display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none;cursor:default;user-select:none}
-.vtop .vh{position:relative;width:34px;height:34px}
-.vtop .vh img{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
-.vtop .vh b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:3px;
-  font-family:var(--slab);font-weight:400;font-size:15px;color:#fff;
-  text-shadow:-1px -1px 0 #5a1012,1px -1px 0 #5a1012,-1px 1px 0 #5a1012,1px 1px 0 #5a1012}
-.vtop.cero .vh img{filter:grayscale(1) brightness(.65)}
-.vtop .vt{font-family:var(--cond);font-weight:600;font-size:11px;line-height:1;color:#fff6e0;text-shadow:0 1px 2px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
-.vtop.bump .vh{animation:vbump .5s ease-out}
-.vtop .vdelta{position:absolute;left:-22px;top:6px;font-family:var(--slab);font-size:18px;color:#ff8a80;
-  text-shadow:0 1px 2px rgba(0,0,0,.9);animation:vdelta 1.3s ease-out forwards}
-.vtop .vdelta.mas{color:#9be38f}
-@keyframes vdelta{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
-#map>.top .sign{margin-right:40px!important}
+/* Indicador de vidas: el mismo bloque en inicio, mapa y nivel (corazón con el número adentro, "Vidas" y el reloj).
+   Solo informa: sin forma de botón. Reglas y fuentes: documentos/INVESTIGACION.md (HUD y vidas, 30/11/2026). */
+.vidabox{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;cursor:default;user-select:none;margin:2px auto 6px}
+.vidabox .vh{position:relative;width:60px;height:60px}
+.vidabox .vh img,.vi{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
+.vidabox .vh b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:5px;
+  font-family:var(--slab);font-weight:400;font-size:26px;color:#fff;
+  text-shadow:-1px -1px 0 #5a1012,1px -1px 0 #5a1012,-1px 1px 0 #5a1012,1px 1px 0 #5a1012,0 2px 2px #5a1012}
+.vidabox .vk{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:15px;letter-spacing:.5px;text-transform:uppercase;line-height:1;
+  color:#f6e7c4;text-shadow:0 1px 0 #2a1608,0 0 3px #2a1608}
+.vidabox .vt{font-family:var(--cond);font-weight:600;font-size:16px;line-height:1.1;color:#fff6e0;text-shadow:0 1px 2px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
+.vidabox.cero .vh img,.cero .vi{filter:grayscale(1) brightness(.65)}
+.vidabox.bump .vh,.stat.vidas.bump .vi{animation:vbump .5s ease-out}
+/* mapa: el mismo bloque, en una fila para no robarle lugar a los niveles */
+#map>.vidabox{display:grid;grid-template-columns:auto auto;column-gap:8px;row-gap:2px;align-items:center;justify-content:center;margin:0 auto 4px}
+#map>.vidabox .vh{grid-row:1/3}
+#map>.vidabox .vk{align-self:end;justify-self:start}
+#map>.vidabox .vt{align-self:start;justify-self:start}
+#map>.vidabox .vk:has(+ .vt[hidden]){grid-row:1/3;align-self:center}
+#map>.vidabox .vh{width:46px;height:46px}
+#map>.vidabox .vh b{font-size:21px;padding-bottom:4px}
+/* nivel: recuadro igual a Nivel y Movimientos, con el corazón rojo al lado del número */
+#game>.hud .stat.vidas .v{display:flex;align-items:center;gap:4px}
+#game>.hud .stat.vidas .vi{width:1.05em;height:1.05em}
+.vdelta{position:absolute;left:50%;top:-4px;margin-left:24px;font-family:var(--slab);font-size:20px;color:#ff8a80;pointer-events:none;
+  text-shadow:0 1px 2px rgba(0,0,0,.9);animation:vdelta 1.3s ease-out forwards;z-index:5}
+.vdelta.mas{color:#9be38f}
+@keyframes vdelta{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+#hVidasBox{position:relative}
+/* en tarjetas claras (bienvenida de Aventura) el texto va en tinta */
+.vidabox.encarta .vk,.vidabox.encarta .vt{color:var(--ink);text-shadow:none}
 /* corazones de la tarjeta Vidas (bienvenida de Aventura) */
 .vidas{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 0 8px;cursor:default;user-select:none;
   color:#fff6e0;font-family:var(--slab);text-shadow:0 1px 2px rgba(0,0,0,.5)}
@@ -358,6 +374,8 @@ button.tag:disabled{opacity:.5}
   #game>.hud{grid-column:1;grid-row:2;grid-template-columns:1fr 1fr}
   #game>.hud .moves{grid-column:1/-1;order:-1}
   #game>.hud.sinpts .stat:not(.moves),#game>.hud.sinlvl .stat:not(.moves){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+  #game>.hud.convidas .stat:not(.moves){grid-column:auto;width:auto;justify-self:stretch}
+  #game>.hud.convidas .stat.moves{order:1}
   #game>.bar{grid-column:1;grid-row:3}
   #game>.order{grid-column:1;grid-row:4;flex-wrap:wrap}
   #game>.bottom{grid-column:1;grid-row:5;flex-direction:column;justify-content:flex-end}
@@ -367,7 +385,7 @@ button.tag:disabled{opacity:.5}
   #game>.tips{grid-column:1;grid-row:5;align-self:center}
   #game>.tips>.side{position:static;margin:0;flex:none}
   #game>.tips>.bubble.side{display:block;background:#fbf3dc;border:0;border-left:5px solid var(--red);border-radius:4px;box-shadow:none;padding:10px 12px 10px 14px}
-  #home{display:grid;grid-template-columns:1fr minmax(240px,340px) 1fr;grid-template-rows:auto 1fr;column-gap:16px}
+  #home{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,340px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:16px}
   #home>.top{grid-column:1/-1}
   #home .vitrina{padding:10px 10px 20px;align-self:center}
   #home .vrow{height:clamp(64px,22vh,130px)}
@@ -489,6 +507,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.hud{flex:none;height:8.2%;padding:0 6.6% 0 6.9%;gap:1.6%;grid-template-columns:196fr 236fr 196fr}
   #game>.hud .stat{min-height:0;height:100%}
   #game>.hud.sinpts{grid-template-columns:196fr 236fr;padding:0 20.2%}   /* Aventura: sin Puntos, Nivel y Movimientos centrados */
+  #game>.hud.sinpts.convidas{grid-template-columns:196fr 236fr 196fr;padding:0 6.6% 0 6.9%}   /* Aventura: Nivel, Movimientos y Vidas */
   #game>.hud.sinlvl{grid-template-columns:236fr 196fr;padding:0 20.2%}   /* Partida del día: sin Nivel */
   #game>.bar{flex:none;height:1.1%;min-height:7px;margin:.6% 7.6% auto 8%}
   #game>.order{flex:none;margin:1% 9% 0}
@@ -536,6 +555,9 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.hud .stat{height:auto;min-height:0;aspect-ratio:196/111;padding:4% 0 7%}
   #game>.hud .stat.moves{grid-column:1/-1;order:-1;aspect-ratio:236/111}
   #game>.hud.sinpts .stat:not(.moves),#game>.hud.sinlvl .stat:not(.moves){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+  /* Aventura: Nivel y Vidas arriba, Movimientos abajo y a todo el ancho */
+  #game>.hud.convidas .stat:not(.moves){grid-column:auto;width:auto;justify-self:stretch}
+  #game>.hud.convidas .stat.moves{order:1}
   #game>.hud .stat .k{font-size:clamp(11px,1.05vw,14px)}
   #game>.hud .stat .v{font-size:clamp(20px,2.3vw,32px)}
   #game>.hud .stat.moves .v{font-size:clamp(26px,3vw,42px)}
@@ -552,7 +574,9 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.bottom .tag{flex:none;width:100%;max-width:none;height:auto;min-height:0;aspect-ratio:524/180;font-size:clamp(15px,1.5vw,22px);padding:0 0 1%}
 
   /* ---------- inicio ---------- */
-  #home{grid-template-columns:1fr minmax(240px,340px) 1fr;grid-template-rows:auto 1fr;column-gap:clamp(12px,2.5vw,36px)}
+  /* minmax(0,1fr): las vitrinas de los costados no pueden ensanchar la grilla (antes empujaban Configuración fuera de la pantalla) */
+  #home{grid-template-columns:minmax(0,1fr) minmax(240px,340px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:clamp(12px,2.5vw,36px)}
+  #home>.vidabox{grid-column:1/-1}
   #home>.top{grid-column:1/-1;height:clamp(64px,17vh,130px);padding:12px 0 0}
   #home>.top .sp{width:auto;height:100%}
   #home>.top .cfg{right:0;top:12px}
@@ -597,7 +621,8 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
     <!-- INICIO: los dos modos -->
     <section id="home" class="screen">
       <div class="top"><div class="sp"></div>
-        <button class="tag iconbtn cfg" aria-label="Configuración"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+        <button class="tag iconbtn cfg" id="homeCfg" aria-label="Configuración"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+      <div class="vidabox" id="homeVidas" role="status"></div>
       <div class="vitrina" id="vitA" aria-hidden="true"></div>
       <div class="menu">
         <p class="note racha" id="rachaNote" hidden></p>
@@ -617,6 +642,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
         <div class="sign"><h1>Aventura</h1></div>
         <button class="tag iconbtn cfg" aria-label="Configuración"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
+      <div class="vidabox" id="mapVidas" role="status"></div>
       <div class="scroll" id="mapScroll"></div>
     </section>
     <!-- JUEGO -->
@@ -631,6 +657,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
       <div class="hud">
         <div class="stat" id="hLvlBox"><span class="k" id="hLvlK">Nivel</span><span class="v" id="hLvl">1</span></div>
         <div class="stat moves" id="hMovesBox"><span class="k">Movimientos</span><span class="v" id="hMoves">0</span></div>
+        <div class="stat vidas" id="hVidasBox" role="status"><span class="k">Vidas</span><span class="v"><img class="vi" alt=""><span id="hVidas">0</span></span></div>
         <div class="stat" id="hScoreBox"><span class="k">Puntos</span><span class="v" id="hScore">0</span></div>
       </div>
       <div class="bar" aria-hidden="true"><i id="hBar"></i></div>
@@ -1183,42 +1210,44 @@ var VIDAS = (() => {
   function ganar(stars, ya3) {
     sync(); V.juego = null;
     let txt = '';
-    if (P12.asociado && stars === 3 && !ya3 && V.n < MAXA) { V.n++; txt = nota(`Ganaste 1 vida por las 3 estrellas. Tenés ${vidasTxt(V.n)}.`); bump(1); }
-    store(); return txt;
+    if (P12.asociado && stars === 3 && !ya3 && V.n < MAXA) { V.n++; txt = nota(`Ganaste 1 vida por las 3 estrellas. Tenés ${vidasTxt(V.n)}.`); }
+    store(); if (txt) bump(1); return txt;
   }
-  // contador siempre a la vista: corazón con el número adentro y, si se está recargando, el reloj abajo.
-  // Va entre el título y Configuración de la pantalla que se ve (se ubica por código porque cada pantalla y tamaño arma su barra distinta).
-  function el() {
-    let e = $('#vtop');
-    if (!e) { e = document.createElement('div'); e.id = 'vtop'; e.className = 'vtop'; e.setAttribute('role', 'status'); $('#app').appendChild(e); }
-    return e;
-  }
-  function colocar() {
-    const e = el(), scr = ['#home', '#map', '#game'].map(s => $(s)).find(s => !s.classList.contains('off'));
-    const cfg = scr && scr.querySelector('.top .cfg'), tit = scr && scr.querySelector('.top .sp, .top .sign');
-    const rc = cfg && cfg.getBoundingClientRect();
-    if (!rc || !rc.width) { e.hidden = true; return; }
-    e.hidden = false;
-    const ra = $('#app').getBoundingClientRect(), rt = tit && tit.getBoundingClientRect();
-    const izq = rt && rt.width && rt.right < rc.left ? rt.right : rc.left - 44;
-    e.style.left = (izq + rc.left) / 2 - ra.left - e.offsetWidth / 2 + 'px';
-    e.style.top = rc.top + rc.height / 2 - ra.top - 17 + 'px';
+  // Indicador de vidas: el mismo bloque en inicio (#homeVidas), mapa (#mapVidas) y nivel (#hVidasBox, solo en Aventura).
+  // Se arma una vez y después solo cambian los textos (así no se cortan las animaciones de +1 / −1).
+  function armar(e) {
+    if (e.firstChild) return;
+    e.innerHTML = `<div class="vh"><img src="${VIDA_IMG}" alt=""><b></b></div><div class="vk">Vidas</div><div class="vt"></div>`;
   }
   function pintar() {
     sync();
-    const e = el(), carga = !P12.asociado && V.n < MAXN;
-    e.classList.toggle('cero', V.n === 0);
-    e.setAttribute('aria-label', `Vidas: ${V.n}` + (carga ? `. Próxima vida en ${reloj(falta())}` : ''));
-    e.innerHTML = `<div class="vh"><img src="${VIDA_IMG}" alt=""><b>${V.n}</b></div>${carga ? `<div class="vt">${reloj(falta())}</div>` : ''}`;
-    colocar();
+    const carga = !P12.asociado && V.n < MAXN, t = carga ? reloj(falta()) : '';
+    const label = `Vidas: ${V.n}` + (carga ? `. Próxima vida en ${t}` : '');
+    ['#homeVidas', '#mapVidas'].forEach(s => {
+      const e = $(s); if (!e) return;
+      armar(e);
+      e.classList.toggle('cero', V.n === 0);
+      e.setAttribute('aria-label', label);
+      e.querySelector('b').textContent = V.n;
+      const vt = e.querySelector('.vt'); vt.hidden = !carga; vt.textContent = carga ? `+1 vida en ${t}` : '';
+    });
+    const h = $('#hVidasBox');
+    if (h) {
+      const img = h.querySelector('.vi'); if (!img.getAttribute('src')) img.src = VIDA_IMG;
+      h.classList.toggle('cero', V.n === 0);
+      h.setAttribute('aria-label', label);
+      $('#hVidas').textContent = V.n;
+    }
   }
   setInterval(() => { if (!document.hidden) { pintar(); latido(); } }, 1000);
-  window.addEventListener('resize', () => setTimeout(colocar, 50));
   // otra pestaña cambió las vidas: se actualiza el contador
   window.addEventListener('storage', ev => { if (ev.key && ev.key.endsWith(KEY)) pintar(); });
-  // el corazón late y muestra −1 o +1 al lado
+  // el corazón late y muestra −1 o +1 al lado, en el indicador que se ve
   function bump(k) {
-    const e = el(); e.classList.remove('bump'); e.offsetWidth; e.classList.add('bump');
+    pintar();
+    const e = [$('#hVidasBox'), $('#mapVidas'), $('#homeVidas')].find(x => x && x.offsetParent && !x.hidden);
+    if (!e) return;
+    e.classList.remove('bump'); e.offsetWidth; e.classList.add('bump');
     if (!k) return;
     const f = document.createElement('div'); f.className = 'vdelta' + (k > 0 ? ' mas' : ''); f.textContent = k > 0 ? '+' + k : '−' + -k;
     e.appendChild(f); setTimeout(() => f.remove(), 1300);
@@ -1551,6 +1580,7 @@ function hud() {
   $('#hMovesBox').classList.toggle('low', left <= 3);
   $('#hScore').textContent = G.score;
   $('#hScoreBox').hidden = G.mode === 'av'; $('#hScoreBox').parentNode.classList.toggle('sinpts', G.mode === 'av');   // en Aventura los puntos no cuentan para nada: las estrellas salen de los movimientos
+  $('#hVidasBox').hidden = G.mode !== 'av'; $('#hScoreBox').parentNode.classList.toggle('convidas', G.mode === 'av'); VIDAS.pintar();   // vidas: solo en Aventura, en el lugar de Puntos
   $('#hHints').textContent = G.hints;
   $('#btnUndo').disabled = !G.hist.length || G.over;
   $('#btnHint').disabled = G.hints <= 0;
@@ -2735,7 +2765,7 @@ const HOME = (() => {
     $('#diaNote').textContent = [quedan, best && ac === 'ok' ? `Tu mejor puntaje: ${best}` : ''].filter(Boolean).join(' · ');
     $('#btnAv').innerHTML = 'Aventura';
     const S = PROC.S;
-    // las vidas ya se ven arriba, al lado de Configuración: acá no se repiten
+    // las vidas ya se ven debajo del título: acá no se repiten
     $('#avNote').textContent = S.n > 1 ? `Nivel ${Math.min(S.n, PROC.MAX)} · ${PROC.barrioOf(Math.min(S.n, PROC.MAX)).name}` : '';
     // racha: desde 2 días seguidos
     const r = PERFIL.racha();
@@ -2868,9 +2898,9 @@ function AVINTRO(then, k = 0) {
     // Las causas usan los mismos nombres que la tarjeta del final del nivel: "Sin movimientos" y "Sin lugar libre".
     ['Vidas', `<div class="vidas" style="padding:6px 0"><span class="hs">${(P12.asociado ? [0] : [0, 1, 2]).map(() => `<img src="${VIDA_IMG}" alt="" style="width:44px;height:44px">`).join('')}</span>${P12.asociado ? '<span class="num">15</span>' : ''}</div>`,
       `Tenés ${P12.asociado ? 15 : 3} vidas. Perdés 1 vida si te quedás sin movimientos o sin lugar libre. También perdés 1 vida si salís de un nivel después de mover un producto.`],
-    ['Recuperar vidas', `<div class="vtop" style="position:static;margin:4px auto"><div class="vh" style="width:52px;height:52px"><img src="${VIDA_IMG}" alt=""><b style="font-size:22px">${P12.asociado ? 15 : 2}</b></div>${P12.asociado ? '' : '<div class="vt" style="font-size:15px;color:var(--ink);text-shadow:none">19:59</div>'}</div>`,
-      P12.asociado ? 'Cada nivel con 3 estrellas te da 1 vida más. Si te quedan 3 vidas, te regalamos 5. Tus vidas se ven arriba, al lado de Configuración.'
-        : 'Recuperás 1 vida cada 20 minutos. Tus vidas y el tiempo para la próxima se ven arriba, al lado de Configuración.'],
+    ['Recuperar vidas', `<div class="vidabox encarta"><div class="vh"><img src="${VIDA_IMG}" alt=""><b>${P12.asociado ? 15 : 2}</b></div><div class="vk">Vidas</div>${P12.asociado ? '' : '<div class="vt">+1 vida en 19:59</div>'}</div>`,
+      P12.asociado ? 'Cada nivel con 3 estrellas te da 1 vida más. Si te quedan 3 vidas, te regalamos 5. Tus vidas se ven en el inicio, en el mapa y en cada nivel.'
+        : 'Recuperás 1 vida cada 20 minutos. Tus vidas se ven en el inicio, en el mapa y en cada nivel.'],
     ['Obstáculos', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'En Aventura aparecen obstáculos, como la persiana. Cuando llega uno nuevo, una tarjeta te explica cómo superarlo.']
   ];
   const [title, pic, txt] = C[k], lastOne = k === C.length - 1;
