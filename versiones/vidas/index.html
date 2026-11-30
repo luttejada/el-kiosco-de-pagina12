@@ -23,6 +23,10 @@ S.removeItem=function(k){return r.call(this,P+k)};})();
 .vtop.cero .vh img{filter:grayscale(1) brightness(.65)}
 .vtop .vt{font-family:var(--cond);font-weight:600;font-size:11px;line-height:1;color:#fff6e0;text-shadow:0 1px 2px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
 .vtop.bump .vh{animation:vbump .5s ease-out}
+.vtop .vdelta{position:absolute;left:-22px;top:6px;font-family:var(--slab);font-size:18px;color:#ff8a80;
+  text-shadow:0 1px 2px rgba(0,0,0,.9);animation:vdelta 1.3s ease-out forwards}
+.vtop .vdelta.mas{color:#9be38f}
+@keyframes vdelta{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 #map>.top .sign{margin-right:40px!important}
 /* corazones de la tarjeta Vidas (bienvenida de Aventura) */
 .vidas{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 0 8px;cursor:default;user-select:none;
@@ -1083,6 +1087,7 @@ var PERFIL = (() => {
   }
   // una vez por día, si viene mal, la derrota no le cuesta vida
   function perdona() {
+    try { F.perdonDia = JSON.parse(localStorage.getItem(KEY) || '{}').perdonDia || F.perdonDia; } catch (e) {}   // otra pestaña pudo usarlo hoy
     if (F.perdonDia === hoy() || riesgo() < .5) return false;
     F.perdonDia = hoy(); store(); return true;
   }
@@ -1112,46 +1117,73 @@ var PERFIL = (() => {
 var VIDAS = (() => {
   const KEY = 'kiosco-vidas', MAXN = 3, MAXA = 15, REC = 20 * 60000, AVISO = 3, REGALO = 5;
   // n: vidas; t: desde cuándo corre la próxima vida (no Asociados); aso: si era Asociado la última vez; juego: nivel empezado sin terminar
-  let V = { n: MAXN, t: null, aso: false, juego: null };
-  try { Object.assign(V, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  // visto: la hora más adelantada que vio el juego (para notar si alguien atrasa el reloj)
+  let V = { n: MAXN, t: null, aso: false, juego: null, visto: 0 };
+  // Se relee del navegador antes de cada cambio: con dos pestañas abiertas, cada una ve las vidas que gastó la otra.
+  const load = () => { try { Object.assign(V, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {} };
+  load();
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} };
   const max = () => P12.asociado ? MAXA : MAXN;
+  // Hora del servidor: si alguien adelanta el reloj del celular, las vidas no se recargan antes.
+  // Se toma del encabezado Date de un archivo del mismo sitio; sin conexión se usa la hora del dispositivo.
+  let off = 0;
+  const ahora = () => Date.now() + off;
+  try {
+    fetch('runtime-config.json', { method: 'HEAD', cache: 'no-store' }).then(r => {
+      const d = Date.parse(r.headers.get('Date') || ''); if (d) { off = d - Date.now(); pintar(); }
+    }).catch(() => {});
+  } catch (e) {}
   function sync() {
-    const aso = P12.asociado;
+    load();
+    const aso = P12.asociado, now = ahora();
     if (aso !== V.aso) { V.n = aso ? MAXA : Math.min(V.n, MAXN); V.t = null; V.aso = aso; }
+    // si la hora volvió para atrás más de 1 minuto (reloj atrasado a mano), la vida que se estaba cargando empieza de nuevo
+    if (V.visto && now < V.visto - 60000 && V.t != null) V.t = now;
+    V.visto = Math.max(V.visto || 0, now);
     if (!aso && V.n < MAXN) {
-      if (V.t == null) V.t = Date.now();
-      const k = Math.floor((Date.now() - V.t) / REC);
+      if (V.t == null) V.t = now;
+      const k = Math.floor((now - V.t) / REC);
       if (k > 0) { V.n = Math.min(MAXN, V.n + k); V.t = V.n >= MAXN ? null : V.t + k * REC; }
     }
     if (V.n >= MAXN && !aso) V.t = null;
     store();
   }
-  // si se cerró el juego en medio de un nivel de Aventura, ese nivel cuenta como perdido (como en Candy Crush)
+  // Si se cerró el juego (o se recargó la página) en medio de un nivel de Aventura ya empezado, ese nivel cuenta como perdido,
+  // como en Candy Crush. Si otra pestaña está jugando ese nivel ahora mismo (avisa cada pocos segundos), no se cobra.
+  // Cada pestaña tiene su número (sessionStorage sobrevive a recargar la página, pero no se comparte con otras pestañas):
+  // si es esta misma pestaña la que recargó, se cobra siempre.
+  let TAB = null;
+  try { TAB = sessionStorage.getItem('kiosco-tab'); if (!TAB) { TAB = Math.random().toString(36).slice(2); sessionStorage.setItem('kiosco-tab', TAB); } } catch (e) {}
   sync();
-  if (V.juego) { V.n = Math.max(0, V.n - 1); if (!P12.asociado && V.t == null) V.t = Date.now(); V.juego = null; store(); }
+  if (V.juego && (V.juego.tab === TAB || !(V.juego.hb && ahora() - V.juego.hb < 15000))) {
+    V.n = Math.max(0, V.n - 1); if (!P12.asociado && V.t == null) V.t = ahora(); V.juego = null; store();
+  }
   const hay = () => (sync(), V.n > 0);
-  const falta = () => (sync(), V.t == null ? 0 : Math.max(0, V.t + REC - Date.now()));
+  const falta = () => (sync(), V.t == null ? 0 : Math.max(0, V.t + REC - ahora()));
   const reloj = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const nota = txt => `<p class="vnote"><img src="${VIDA_IMG}" alt="">${txt}</p>`;
-  function enCurso() { if (!V.juego && G && G.mode === 'av' && !G.over) { V.juego = { n: G.n }; store(); } }
+  // primer movimiento de un nivel de Aventura: desde acá, dejarlo cuesta 1 vida
+  function enCurso() { if (G && G.mode === 'av' && !G.over) { sync(); if (!V.juego) { V.juego = { n: G.n, hb: ahora(), tab: TAB }; store(); } } }
+  // mientras se juega, la pestaña avisa que sigue viva (ver arriba)
+  function latido() { if (V.juego && G && G.mode === 'av' && !G.over) { load(); if (V.juego) { V.juego.hb = ahora(); store(); } } }
   // perdió un nivel de Aventura: devuelve el aviso para la tarjeta
   function perder() {
     sync(); V.juego = null;
-    if (!P12.asociado && PERFIL.perdona()) { store(); bump(); return nota(`Esta vez no perdiste ninguna vida. Te quedan ${vidasTxt(V.n)}.`); }
+    if (!P12.asociado && PERFIL.perdona()) { store(); bump(0); return nota(`Esta vez no perdiste ninguna vida. Te quedan ${vidasTxt(V.n)}.`); }
     V.n = Math.max(0, V.n - 1);
-    if (!P12.asociado && V.t == null) V.t = Date.now();
+    if (!P12.asociado && V.t == null) V.t = ahora();
     let txt;
     if (P12.asociado && V.n <= AVISO) { V.n += REGALO; txt = `Perdiste 1 vida. Por ser Asociado, te regalamos ${REGALO} vidas. Te quedan ${vidasTxt(V.n)}.`; }
     else txt = V.n ? `Perdiste 1 vida. Te quedan ${vidasTxt(V.n)}.` : 'Perdiste 1 vida. Te quedan 0 vidas. Recuperás 1 vida cada 20 minutos.';
-    store(); bump();
+    store(); bump(-1);
     return nota(txt);
   }
-  // ganó un nivel de Aventura: los Asociados suman 1 vida con 3 estrellas
-  function ganar(stars) {
+  // ganó un nivel de Aventura: los Asociados suman 1 vida la PRIMERA vez que sacan 3 estrellas en ese nivel
+  // (si no, repetir un nivel fácil daría vidas sin fin)
+  function ganar(stars, ya3) {
     sync(); V.juego = null;
     let txt = '';
-    if (P12.asociado && stars === 3 && V.n < MAXA) { V.n++; txt = nota(`Ganaste 1 vida por las 3 estrellas. Tenés ${vidasTxt(V.n)}.`); bump(); }
+    if (P12.asociado && stars === 3 && !ya3 && V.n < MAXA) { V.n++; txt = nota(`Ganaste 1 vida por las 3 estrellas. Tenés ${vidasTxt(V.n)}.`); bump(1); }
     store(); return txt;
   }
   // contador siempre a la vista: corazón con el número adentro y, si se está recargando, el reloj abajo.
@@ -1180,9 +1212,17 @@ var VIDAS = (() => {
     e.innerHTML = `<div class="vh"><img src="${VIDA_IMG}" alt=""><b>${V.n}</b></div>${carga ? `<div class="vt">${reloj(falta())}</div>` : ''}`;
     colocar();
   }
-  setInterval(() => { if (!document.hidden) pintar(); }, 1000);
+  setInterval(() => { if (!document.hidden) { pintar(); latido(); } }, 1000);
   window.addEventListener('resize', () => setTimeout(colocar, 50));
-  function bump() { const e = el(); e.classList.remove('bump'); e.offsetWidth; e.classList.add('bump'); }
+  // otra pestaña cambió las vidas: se actualiza el contador
+  window.addEventListener('storage', ev => { if (ev.key && ev.key.endsWith(KEY)) pintar(); });
+  // el corazón late y muestra −1 o +1 al lado
+  function bump(k) {
+    const e = el(); e.classList.remove('bump'); e.offsetWidth; e.classList.add('bump');
+    if (!k) return;
+    const f = document.createElement('div'); f.className = 'vdelta' + (k > 0 ? ' mas' : ''); f.textContent = k > 0 ? '+' + k : '−' + -k;
+    e.appendChild(f); setTimeout(() => f.remove(), 1300);
+  }
   // cartel al querer jugar sin vidas
   function sinVidas() {
     PERFIL.sinVidas();
@@ -1202,9 +1242,9 @@ var VIDAS = (() => {
     }, 1000);
   }
   // debug
-  function poner(k) { sync(); V.n = Math.max(0, Math.min(max(), k)); V.t = V.n < MAXN && !P12.asociado ? Date.now() : null; store(); pintar(); }
-  function reset() { V = { n: max(), t: null, aso: P12.asociado, juego: null }; store(); }
-  return { hay, perder, ganar, enCurso, pintar, sinVidas, sync, poner, reset, MAXN, MAXA, get n() { sync(); return V.n; } };
+  function poner(k) { sync(); V.n = Math.max(0, Math.min(max(), k)); V.t = V.n < MAXN && !P12.asociado ? ahora() : null; store(); pintar(); }
+  function reset() { V = { n: max(), t: null, aso: P12.asociado, juego: null, visto: ahora() }; store(); }
+  return { hay, perder, ganar, enCurso, latido, pintar, sinVidas, sync, poner, reset, MAXN, MAXA, get n() { sync(); return V.n; } };
 })();
 
 // invitación a asociarse cuando le va bien (3 estrellas en Aventura), si el perfil dice que es buen momento
@@ -1814,6 +1854,7 @@ async function win() {
   }
   const left = G.L.moves - G.used, stars = starsFor(), base = G.score;
   G.score += left * 20; hud();
+  const ya3 = G.proc && (PROC.S.done[G.n] || 0) >= 3;   // ya tenía 3 estrellas en este nivel (antes de anotar esta partida)
   if (G.proc) PROC.done(true, stars);
   else if (G.mode === 'dia') G.medal = DIA.done(true, stars);
   else {
@@ -1829,7 +1870,7 @@ async function win() {
   const tope = G.proc && !avLibre(G.n + 1);   // terminó el último nivel para todos: el que sigue es de Asociados
   PERFIL.nivel(true, stars);
   modal(resultCard(G.goal ? '¡Pedido listo!' : '¡Góndola vacía!', left, base,
-    tope ? '<p>Terminaste los 10 niveles de Aventura para todos. Para jugar desde el nivel 11, asociate a Página/12.</p>' : G.proc ? VIDAS.ganar(stars) + PROC.breakNote() + ofertaTres(stars) : G.mode === 'dia' ? DIA.note : '',
+    tope ? '<p>Terminaste los 10 niveles de Aventura para todos. Para jugar desde el nivel 11, asociate a Página/12.</p>' : G.proc ? VIDAS.ganar(stars, ya3) + PROC.breakNote() + ofertaTres(stars) : G.mode === 'dia' ? DIA.note : '',
     G.mode === 'dia' ? DIA.endButtons()
     : tope ? '<button class="tag" data-a="map">Niveles</button><button class="tag red" data-a="asociate">Asociate</button>'
     : `<button class="tag" data-a="retry">Reiniciar</button>${last ? (TEST ? '<button class="tag red" data-a="fin">Terminar</button>' : '<button class="tag red" data-a="map">Niveles</button>') : '<button class="tag red" data-a="next">Siguiente nivel</button>'}`, true));
@@ -1869,28 +1910,44 @@ async function win() {
   }
 }
 function lose(why) {
-  LOG('pierde', { motivo: why, usados: G.used, quedan: compact().sh.reduce((a, x) => a + x.f.filter(Boolean).length + x.b.reduce((c, r) => c + r.filter(Boolean).length, 0), 0) });
+  const quedan = compact().sh.reduce((a, x) => a + x.f.filter(Boolean).length + x.b.reduce((c, r) => c + r.filter(Boolean).length, 0), 0);
+  LOG('pierde', { motivo: why, usados: G.used, quedan });
   G.over = true;
   if (G.proc) PROC.done(false);
   if (G.mode === 'dia') G.medal = DIA.done(false, 0);
   PERFIL.nivel(false);
+  // Versión vidas: cuántos productos faltaron (dato concreto para el próximo intento, como en Candy Crush)
+  const falto = G.mode === 'av' && why === 'moves' && !G.goal && quedan > 0
+    ? `<p>Te ${quedan === 1 ? 'faltó 1 producto' : `faltaron ${quedan} productos`} para vaciar la góndola.</p>` : '';
+  const nota = G.mode === 'av' ? VIDAS.perder() : '';
+  // sin vidas no se ofrece Reiniciar (sería un botón que no puede hacer lo que dice): el aviso ya dice cuándo vuelve una vida
+  const reintento = G.mode !== 'av' || VIDAS.n > 0;
   modal(resultCard(why === 'moves' ? 'Sin movimientos' : why === 'quit' ? 'Partida terminada' : 'Sin lugar libre', G.L.moves - G.used, G.score,
-    (why === 'stuck' ? '<p>Ningún producto se puede mover. Dejá lugar libre en algún estante.</p>' : '') + (G.mode === 'dia' ? DIA.note : '') + (G.mode === 'av' ? VIDAS.perder() : ''),
+    (why === 'stuck' ? '<p>Ningún producto se puede mover. Dejá lugar libre en algún estante.</p>' : '') + falto + (G.mode === 'dia' ? DIA.note : '') + nota,
     G.mode === 'dia' ? DIA.endButtons()
-    : (TEST ? '<button class="tag" data-a="saltar">Saltar</button>' : '<button class="tag" data-a="map">Niveles</button>') + '<button class="tag red" data-a="retry">Reiniciar</button>'));
+    : TEST ? '<button class="tag" data-a="saltar">Saltar</button><button class="tag red" data-a="retry">Reiniciar</button>'
+    : reintento ? '<button class="tag" data-a="map">Niveles</button><button class="tag red" data-a="retry">Reiniciar</button>'
+    : '<button class="tag red" data-a="map">Niveles</button>'));
+}
+// Versión vidas: en Aventura, dejar un nivel empezado (Reiniciar, Volver o Cómo jugar) cuenta igual que perder.
+// Si todavía no moviste ningún producto, no cuesta nada (como en Candy Crush).
+function abandona() {
+  G.over = true; LOG('abandona', { usados: G.used });
+  PERFIL.nivel(false); VIDAS.perder(); PROC.done(false);
 }
 function confirmRetry() {
   const av = G.mode === 'av';
   modal(`<div class="sign"><h1>¿Reiniciar el nivel?</h1><div class="sub">Nivel ${G.n}</div></div><div class="body">
-    ${av ? '<p>La góndola vuelve a como empezó. Los movimientos que usaste siguen contando.</p>' : ''}
+    ${av ? '<p>Si reiniciás, perdés 1 vida. El nivel empieza de nuevo con todos los movimientos.</p>' : ''}
     <div class="btns"><button class="tag" data-a="close">Cancelar</button><button class="tag red" data-a="${av ? 'restart' : 'retry'}">Reiniciar</button></div></div>`);
 }
-// Aventura, en pleno nivel: la góndola vuelve al principio y se conservan los movimientos usados y las pistas
+// Aventura, en pleno nivel. Versión vidas: reiniciar cuesta 1 vida y el nivel arranca de cero
+// (antes la góndola volvía al principio gratis: servía para zafar de una mala posición o de "Sin lugar libre").
 function restartKeep() {
-  const used = G.used, hints = G.hints;
-  startLevel(G.n, true, G.L, G.mode);
-  G.used = used; G.hints = hints; hud();
-  if (G.used >= G.L.moves) lose('moves');
+  const n = G.n, L = G.L, actual = G.n === PROC.S.n;
+  abandona();
+  if (!VIDAS.hay()) return VIDAS.sinVidas();
+  if (actual) PROC.play(true); else startLevel(n, true, L, 'av');
 }
 function modal(html) {
   const m = $('#modal'); m.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; m.classList.remove('off');
@@ -2027,12 +2084,7 @@ $('#btnMap').onclick = () => {
     modal(`<div class="sign"><h1>¿Salir del nivel?</h1><div class="sub">Nivel ${G.n}</div></div><div class="body">
       <p>Si salís ahora, perdés 1 vida.</p>
       <div class="btns"><button class="tag" data-a="close">Seguir jugando</button><button class="tag red" id="salirOk">Salir</button></div></div>`);
-    $('#salirOk').onclick = () => {
-      $('#modal').classList.add('off');
-      G.over = true; LOG('salir', { usados: G.used });
-      PERFIL.nivel(false); VIDAS.perder(); PROC.done(false);
-      goMap();
-    };
+    $('#salirOk').onclick = () => { $('#modal').classList.add('off'); abandona(); goMap(); };
     return;
   }
   // en la Partida del día no hay "Terminar": la góndola queda guardada y al volver sigue donde quedó
@@ -2691,6 +2743,14 @@ const CFG = (() => {
       ${midDia ? '' : '<button class="tag cfgbtn" id="cfgDia">Reiniciar Partida del día</button>'}` : ''}
       <div class="btns"><button class="tag red" data-a="close">Cerrar</button></div></div>`);
     if ($('#cfgTut')) $('#cfgTut').onclick = () => {
+      // Versión vidas: Cómo jugar usa la pantalla de juego, así que en pleno nivel de Aventura es salir del nivel
+      if (G && G.mode === 'av' && !G.over && G.used && !$('#game').classList.contains('off')) {
+        modal(`<div class="sign"><h1>¿Salir del nivel?</h1><div class="sub">Nivel ${G.n}</div></div><div class="body">
+          <p>Para ver Cómo jugar tenés que salir del nivel. Si salís ahora, perdés 1 vida.</p>
+          <div class="btns"><button class="tag" data-a="close">Seguir jugando</button><button class="tag red" id="tutSalir">Salir</button></div></div>`);
+        $('#tutSalir').onclick = () => { $('#modal').classList.add('off'); abandona(); TUT.run(PROC.map, true); };
+        return;
+      }
       const midDia = G && G.mode === 'dia' && !G.over && !$('#game').classList.contains('off');   // en plena Partida del día: al terminar Cómo jugar, la partida sigue donde quedó
       const back = midDia ? () => DIA.play() : !$('#home').classList.contains('off') ? HOME.show : (G && G.mode === 'test') ? () => { buildMap(); show('#map'); } : P12.asociado ? PROC.map : HOME.show;
       TUT.run(back, true);
