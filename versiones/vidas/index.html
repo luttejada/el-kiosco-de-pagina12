@@ -1909,7 +1909,33 @@ async function win() {
     await wait(280);
   }
 }
+// Versión vidas: beneficio de Asociados. Si se quedan sin movimientos en Aventura, pueden seguir con 3 movimientos más,
+// 1 vez por intento, en vez de perder 1 vida. Las estrellas no cambian (los límites quedan como estaban).
+const MAS_MOV = 3;
 function lose(why) {
+  if (why === 'moves' && G.mode === 'av' && P12.asociado && !G.cont) return ofrecerMas();
+  perderNivel(why);
+}
+function ofrecerMas() {
+  G.over = true;
+  const quedan = compact().sh.reduce((a, x) => a + x.f.filter(Boolean).length + x.b.reduce((c, r) => c + r.filter(Boolean).length, 0), 0);
+  LOG('sin_movimientos_asociado', { quedan });
+  modal(`<div class="sign"><h1>Sin movimientos</h1><div class="sub">Nivel ${G.n}</div></div><div class="body">
+    ${!G.goal && quedan ? `<p>Te ${quedan === 1 ? 'faltó 1 producto' : `faltaron ${quedan} productos`} para vaciar la góndola.</p>` : ''}
+    <p>Por ser Asociado, podés seguir con ${MAS_MOV} movimientos más. Si terminás, perdés 1 vida.</p>
+    <div class="btns"><button class="tag" id="masNo">Terminar</button><button class="tag red" id="masSi">+${MAS_MOV} movimientos</button></div></div>`);
+  $('#masNo').onclick = () => { $('#modal').classList.add('off'); G.cont = true; perderNivel('moves'); };
+  $('#masSi').onclick = () => {
+    $('#modal').classList.add('off');
+    const L = G.L, extra = L.moves - L.par;
+    // límites de estrellas fijos antes de sumar movimientos
+    const s3 = L.s3 || L.par + Math.floor(extra * .5), s2 = L.s2 || L.par + Math.floor(extra * .8);
+    G.L = Object.assign({}, L, { moves: L.moves + MAS_MOV, s3, s2 });
+    G.cont = true; G.over = false; LOG('mas_movimientos', { mas: MAS_MOV });
+    hud(); bumpEl($('#hMovesBox'));
+  };
+}
+function perderNivel(why) {
   const quedan = compact().sh.reduce((a, x) => a + x.f.filter(Boolean).length + x.b.reduce((c, r) => c + r.filter(Boolean).length, 0), 0);
   LOG('pierde', { motivo: why, usados: G.used, quedan });
   G.over = true;
