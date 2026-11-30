@@ -708,17 +708,31 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
     for (;;) {
       const n = E.cnt(x.f), t = n === 3 ? E.sale(x.f) : null;
       if (t) {
+        const usoCaramelo = t !== WILD && x.f.includes(WILD);
         x.f = [null, null, null]; s.m++;
+        const otros = usoCaramelo ? E.vuelto(s, t).filter(j => j !== i) : [];
         if (s.goal && t === s.goal.t) s.g = (s.g || 0) + 1;
         for (const j of E.near(s, i)) {
           const y = s.sh[j];
           if (y.f.includes(BOX)) { y.f = y.f.map(u => u === BOX ? null : u); if (j !== i) E.resolve(s, j); }
         }
+        otros.forEach(j => E.resolve(s, j));
         continue;
       }
       if (n === 0 && x.b.length) { x.f = x.b.shift(); continue; }
       break;
     }
+  };
+  // Vuelto (30/11/2026): si un caramelo completó la venta de t y a t le quedan piezas que ya no alcanzan para un trío
+  // (su cantidad no es múltiplo de 3), esas piezas se convierten en caramelos. Sin esto, usar el caramelo con otro producto
+  // dejaba al producto que reemplazaba con 2 piezas y el nivel sin solución. Primero se convierten las del frente.
+  E.vuelto = function (s, t) {
+    const lug = [];
+    s.sh.forEach((x, i) => x.f.forEach((u, k) => u === t && lug.push([x.f, k, i])));
+    s.sh.forEach(x => x.b.forEach(r => r.forEach((u, k) => u === t && lug.push([r, k, -1]))));
+    const tocados = new Set();
+    lug.slice(0, lug.length % 3).forEach(([r, k, i]) => { r[k] = WILD; if (i >= 0) tocados.add(i); });
+    return [...tocados];   // estantes cuyo frente cambió: pueden haber quedado con una venta
   };
   E.move = function (s, a, sa, b, sb) {
     const t = s.sh[a].f[sa];
@@ -1451,6 +1465,7 @@ async function resolveShelf(i, g0) {
       if (G !== g0) return;
       burst(i);
       const sold = KE.sale(trio.map(it => it.t));
+      const usoCaramelo = sold !== KE.WILD && trio.some(it => it.t === KE.WILD);
       trio.forEach(it => { const el = els.get(it.id); el.classList.remove('match'); el.classList.add('pop'); });
       const pts = G.L.pts || 100;   // en la Partida del día vale más si el nivel tiene mecánicas
       LOG('trio', { i, tipo: sold }); G.score += pts; G.m++; x.f = [null, null, null];
@@ -1461,6 +1476,7 @@ async function resolveShelf(i, g0) {
       trio.forEach(it => { const el = els.get(it.id); if (el) el.remove(); els.delete(it.id); });
       neighbors(i).forEach(j => G.sh[j].f.forEach(it => it && it.w && unwrap(it)));
       openBoxes(i, g0);
+      if (usoCaramelo) vuelto(sold, i, g0);
       render();
       continue;
     }
@@ -1482,6 +1498,31 @@ function openBoxes(i, g0) {
       return null;
     });
    
+    if (j !== i && needsResolve(y) && !G.lock.has(j)) {
+      G.lock.add(j);
+      resolveShelf(j, g0).then(() => { if (G === g0) { G.lock.delete(j); render(); scheduleEnd(); } });
+    }
+  });
+}
+// Vuelto (misma regla que KE.vuelto): si un caramelo completó la venta de t y a t le quedan piezas que no alcanzan
+// para un trío, esas piezas se convierten en caramelos (primero las del frente). Así el nivel nunca queda sin solución.
+function vuelto(t, i, g0) {
+  const lug = [];
+  G.sh.forEach((x, j) => x.f.forEach(it => it && it.t === t && lug.push([it, j])));
+  G.sh.forEach(x => x.b.forEach(r => r.forEach(it => it && it.t === t && lug.push([it, -1]))));
+  const tocados = new Set();
+  lug.slice(0, lug.length % 3).forEach(([it, j]) => {
+    it.t = KE.WILD; if (j >= 0) tocados.add(j);
+    LOG('vuelto', { tipo: t });
+    const el = els.get(it.id); if (!el || it.w) return;
+    const img = el.querySelector('img');
+    img.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 130, easing: 'ease-in' }).onfinish = () => {
+      img.src = SPR(it.t); img.alt = nameOf(it.t); el.dataset.t = it.t;
+      img.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1.15)' }, { transform: 'scaleX(1)' }], { duration: 260, easing: 'ease-out' });
+    };
+  });
+  tocados.forEach(j => {
+    const y = G.sh[j];
     if (j !== i && needsResolve(y) && !G.lock.has(j)) {
       G.lock.add(j);
       resolveShelf(j, g0).then(() => { if (G === g0) { G.lock.delete(j); render(); scheduleEnd(); } });
