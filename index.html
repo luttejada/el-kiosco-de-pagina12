@@ -530,6 +530,85 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #home>.top{height:clamp(52px,15vh,80px);padding-top:8px}
   #home .vitrina{margin:8px 0 12px}
 }
+
+/* =====================================================================
+   ARTE DEL EQUIPO (27/11/2026, aplicado el 30/11/2026)
+   Carpeta original: Downloads\Kiosko\«Pantalla Principal» y «Gameplay 1920x1080».
+   - Inicio, en vertical y horizontal: fondo de la calle con el kiosco y el Congreso, cartel del título,
+     cuadro bermellón con los dos modos, botones fileteados y Configuración debajo.
+   - Juego en horizontal: fondo de la calle en sepia, panel fileteado con el título que enmarca la góndola,
+     contadores y botones nuevos. El juego en vertical sigue con el marco de antes (no hay arte vertical).
+   Piezas en juego/skin/img/inicio y juego/skin/img/juego (WebP). La versión «vidas» no las usa.
+   ===================================================================== */
+#app:has(#home:not(.off)){background:#0e1633 url(skin/img/inicio/fondo-vertical.webp) 50% 100%/cover no-repeat}
+#home{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:min(15vh,24vw) 0 4vh;gap:min(2.2vh,14px)}
+#home .vitrina{display:none}
+#home>.top{display:contents}
+#home>.top .sp{order:1;flex:none;width:88%;height:auto;aspect-ratio:953/240;background:url(skin/img/inicio/titulo.webp) 0 0/100% 100% no-repeat}
+#home .menu{order:2;flex:none;width:85%;aspect-ratio:917/932;margin:0;padding:0 0 1%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:url(skin/img/inicio/cuadro-vertical.webp) 0 0/100% 100% no-repeat}
+#home>.top .cfg{order:3;position:static;width:min(11.5vw,56px)!important;height:auto!important;aspect-ratio:131/129;
+  background:url(skin/img/inicio/boton-config.webp) 0 0/100% 100% no-repeat!important}
+#home>.top .cfg .icon{opacity:0}
+#home .modebtn{width:57%;height:auto;min-height:0;aspect-ratio:527/174;flex:none;border:0;border-radius:0;box-shadow:none;padding:0 6% 1%;
+  background:url(skin/img/inicio/boton.webp) 0 0/100% 100% no-repeat;color:#ffcf55;
+  font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(12px,3.7vw,18px);letter-spacing:.2px;text-transform:uppercase;white-space:nowrap;
+  text-shadow:0 1px 0 #b0601c,1px 1px 0 #3a1606,-1px 1px 0 #3a1606,1px -1px 0 #3a1606,-1px -1px 0 #3a1606,0 2px 0 #3a1606}
+#home .modebtn:disabled{opacity:.55}
+#home .modebtn .icon{width:.9em;height:.9em}
+#home .note{margin:1.2% 0 5%;min-height:1.3em;font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(12px,3.4vw,15px);color:#f6e7c4;
+  text-shadow:0 1px 0 var(--fink),0 0 2px var(--fink)}
+#home .note:last-child{margin-bottom:0}
+
+@media (orientation: landscape) and (min-width: 600px) {
+  /* el arte ocupa toda la pantalla: sin el ancho máximo ni las tiras del marco de antes */
+  #app{max-width:none;background:#0b0f1e url(skin/img/juego/fondo.webp) 50% 50%/cover no-repeat}
+  #app:has(#home:not(.off)){background:#0e1633 url(skin/img/inicio/fondo-horizontal.webp) 50% 50%/cover no-repeat}
+  #app::before,#app::after{display:none}
+  .wall{margin:0}
+
+  /* ---------- inicio ---------- */
+  #home{display:flex;padding:6vh 0 0;gap:4vh}
+  #home>.top .sp{width:auto;height:21vh}
+  #home .menu{width:auto;height:57vh;aspect-ratio:509/519;padding:0 0 .5%;
+    background-image:url(skin/img/inicio/cuadro-horizontal.webp)}
+  #home .modebtn{width:72%;font-size:clamp(14px,3vh,32px)}
+  #home .note{font-size:clamp(12px,1.75vh,19px)}
+  #home>.top .cfg{position:absolute;left:calc(50% + 28.5vh + 2vw);top:81vh;width:9vh!important}
+
+  /* ---------- juego: contadores a la izquierda, góndola en el panel, botones a la derecha ---------- */
+  #game{grid-template-columns:minmax(0,1fr) min(calc(97.5vh * 1005 / 1058),62vw) minmax(0,1fr);grid-template-rows:0 1fr auto auto auto auto 1fr;
+    column-gap:clamp(12px,2vw,40px);padding:2.5vh clamp(10px,2vw,40px) 0}
+  #game>.top{grid-column:1/-1;grid-row:1;height:0;padding:0;margin:0;border:0;overflow:visible;z-index:5}
+  #game>.top .sp{display:none}
+  #game>.top #btnMap,#game>.top #btnCfg,#game>.top #btnSkip{top:0;transform:none}
+  #game>.top #btnSkip{left:calc(clamp(44px,4vw,72px) + 10px)}
+  #game>.top .iconbtn{width:clamp(44px,4vw,72px)!important;height:auto!important;aspect-ratio:72/66}
+  /* panel fileteado con el título: se estira solo el centro, el cartel y las tiras de los costados quedan en su proporción */
+  #game::before{grid-column:2;grid-row:1/-1;border-radius:0;box-shadow:none;background:none;
+    border:0 solid transparent;border-image:url(skin/img/juego/panel.webp) 190 57 0 68 fill / 18% 5.7% 0 6.8% stretch}
+  #game>#board{grid-column:2;grid-row:1/-1;margin:18.5vh 8% 2.5vh}
+  #game>.hud,#game>.bar,#game>.order,#game>.tips{justify-self:center;width:clamp(170px,19vw,370px)}
+  #game>.hud{gap:clamp(6px,1.2vw,18px);margin-top:0}
+  #game>.hud .stat,#game>.hud .stat.moves,#game>.hud .stat:last-child{aspect-ratio:364/213;padding:0 0 2%;gap:0;
+    background:url(skin/img/juego/contador.webp) 0 0/100% 100% no-repeat}
+  #game>.hud .stat .k{font-size:clamp(10px,.95vw,18px)}
+  #game>.hud .stat .v{font-size:clamp(18px,2.2vw,42px)}
+  #game>.hud .stat.moves .k{font-size:clamp(11px,1.2vw,23px)}
+  #game>.hud .stat.moves .v{font-size:clamp(26px,3.3vw,64px)}
+  #game>.bottom{justify-self:center;width:clamp(160px,18.5vw,360px);gap:clamp(10px,3.5vh,40px)}
+  #game>.bottom .tag{aspect-ratio:356/117;padding:0 0 1.5%;background-image:url(skin/img/juego/boton.webp);font-size:clamp(14px,1.75vw,34px)}
+  #game>.bottom .tag.red{background-image:url(skin/img/juego/boton.webp)}
+}
+/* celular acostado: menos alto, el panel conserva el cartel y los contadores se achican */
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
+  #game{padding-top:2vh}
+  #game>.hud{margin-top:0}
+  #game>.bottom{padding-top:0}
+  #game>#board{grid-row:1/-1;margin:18vh 8% 2vh}
+  #game::before{grid-row:1/-1}
+  #home{padding-top:4vh;gap:3vh}
+}
 </style>
 </head>
 <body>
