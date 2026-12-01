@@ -1204,9 +1204,10 @@ const AD = (() => {
 const AYUDA = { DESHACER: 3, DESHACER_AD: 3, PISTAS: 1, PISTAS_AD: 1, PISTAS_AD_MAX: 2, MAS_MOV: 3, VIDAS_AD_DIA: 3 };
 const limitado = () => !!G && G.mode === 'av' && !P12.asociado;
 
-// Versión vidas: Aventura entera es para todos; el límite son las vidas
-const AV_LIBRES = Infinity;
-const avLibre = () => true;
+// Aventura: los niveles 1 a 10 son para todos; desde el 11, solo Asociados (Joaco en Slack, 27/11/2026; Lutte, 01/12/2026).
+// Las vidas valen para todos dentro de lo que cada uno puede jugar.
+const AV_LIBRES = 10;
+const avLibre = n => P12.asociado || n <= AV_LIBRES;
 const AV_ASO = 'Los niveles 1 a 10 de Aventura son para todos. Desde el nivel 11, Aventura es exclusiva para Asociados de Página/12.';
 // cartel de lo exclusivo para Asociados: Asociate abre la página de Página/12 en otra pestaña, así no se pierde el juego
 const exclusivo = txt => modal(`<div class="sign"><h1>Exclusivo para Asociados</h1></div><div class="body"><p>${txt}</p>
@@ -2687,6 +2688,7 @@ PROC = (() => {
   // Rejugar un nivel ganado. Si se ganó antes de que se guardaran los niveles (antes del 24/11/2026),
   // se arma uno nuevo para ese número la primera vez y queda fijo desde entonces.
   async function replay(n) {
+    if (!avLibre(n)) return exclusivo(AV_ASO);
     if (!VIDAS.hay()) return VIDAS.sinVidas();
     if (n <= FIJOS) return startLevel(n, false, calLevel(n), 'av');   // los niveles 1 a 10 se rejuegan siempre como son
     if (!S.lv[n]) {
@@ -2696,6 +2698,7 @@ PROC = (() => {
     startLevel(n, false, S.lv[n], 'av');
   }
   async function play(quiet) {
+    if (!avLibre(S.n)) return exclusivo(AV_ASO);
     if (!VIDAS.hay()) return VIDAS.sinVidas();
     if (!S.cur) {
       modal(`<div class="sign"><h1>Nivel ${S.n}</h1></div><div class="body"><div class="stars"><span class="dots"><i></i><i></i><i></i></span></div></div>`);
@@ -3005,7 +3008,7 @@ const HOME = (() => {
     $('#btnAv').innerHTML = 'Aventura';
     const S = PROC.S;
     // las vidas ya se ven debajo del título: acá no se repiten
-    $('#avNote').textContent = S.n > 1 ? `Nivel ${Math.min(S.n, PROC.MAX)} · ${PROC.barrioOf(Math.min(S.n, PROC.MAX)).name}` : '';
+    $('#avNote').textContent = S.n > 1 && !avLibre(S.n) ? 'Desde el nivel 11: solo Asociados' : S.n > 1 ? `Nivel ${Math.min(S.n, PROC.MAX)} · ${PROC.barrioOf(Math.min(S.n, PROC.MAX)).name}` : '';
     // racha: desde 2 días seguidos
     const r = PERFIL.racha();
     $('#rachaNote').hidden = r < 2;
