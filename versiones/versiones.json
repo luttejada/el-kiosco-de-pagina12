@@ -5,5 +5,12 @@
     "descripcion": "3 vidas (15 para Asociados), Aventura abierta, racha y resumen semanal.",
     "fecha": "2026-11-30",
     "recomendada": true
+  },
+  {
+    "id": "anuncios",
+    "titulo": "Con anuncios",
+    "descripcion": "La Original con anuncios de prueba de 5 s: Deshacer, Pistas, +3 movimientos y otra Partida del día por anuncio. Asociados, sin anuncios.",
+    "fecha": "2026-12-01",
+    "recomendada": false
   }
 ]

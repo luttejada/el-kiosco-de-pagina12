@@ -2529,9 +2529,9 @@ function AVINTRO(then, k = 0) {
   const img = t => `<img src="${SPR(t)}" alt="${nameOf(t)}">`;
   const tiles = `<div class="avtiles"><span class="tag lvl done"><b>01</b></span><span class="tag lvl cur"><b>02</b></span><span class="tag lvl lock"><b>03</b></span></div>`;
   const C = [
-    ['Te damos la bienvenida', img('mate') + img('alfajor') + img('sifon'), 'Este es tu kiosco. Tu trabajo es vender todos los productos de la góndola.'],
-    ['Aventura', tiles, 'Aventura tiene varios niveles. Cuando ganás uno, se abre el siguiente. Cada nivel es más difícil que el anterior.'],
-    ['Obstáculos', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'En Aventura aparecen obstáculos, como la persiana. Cuando llega uno nuevo, una tarjeta te explica cómo superarlo.']
+    ['¡Abrió el kiosco!', img('mate') + img('alfajor') + img('sifon'), 'Vendé todos los productos de la góndola para ganar cada nivel.'],
+    ['Aventura', tiles, 'Ganá un nivel y se abre el siguiente. Cada uno es un poco más difícil.'],
+    ['Obstáculos', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'Cada tanto aparece un obstáculo nuevo, como la persiana. Cuando llega, te explicamos cómo pasarlo.']
   ];
   const [title, pic, txt] = C[k], lastOne = k === C.length - 1;
   modal(`<div class="sign"><h1>${title}</h1></div><div class="body">

@@ -49,7 +49,7 @@ New-Item -ItemType Directory -Force $destDir | Out-Null
 # Registro en la lista del selector
 $jsonPath = Join-Path $PSScriptRoot 'versiones.json'
 $lista = @()
-if (Test-Path $jsonPath) { $lista = @([IO.File]::ReadAllText($jsonPath, [Text.Encoding]::UTF8) | ConvertFrom-Json) }
+if (Test-Path $jsonPath) { $lista = @([IO.File]::ReadAllText($jsonPath, [Text.Encoding]::UTF8) | ConvertFrom-Json | ForEach-Object { $_ }) }   # ForEach desarma el arreglo (PowerShell 5.1)
 if ($Recomendada) { foreach ($v in $lista) { $v.recomendada = $false } }
 $lista += [pscustomobject]@{
     id          = $Nombre
