@@ -557,6 +557,9 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #home>.top .cfg{order:3;position:static;width:min(11.5vw,56px)!important;height:auto!important;aspect-ratio:131/129;
   background:url(skin/img/inicio/boton-config.webp) 0 0/100% 100% no-repeat!important}
 #home>.top .cfg .icon{opacity:0}
+/* dentro de Página/12 el botón es "?": marco sin dibujo y el ícono encima */
+#home>.top .cfg.ayuda{background-image:url(skin/img/hud/boton-icono-vacio.webp)!important;color:#f6e2b4}
+#home>.top .cfg.ayuda .icon{opacity:1;width:55%;height:55%}
 #home .modebtn{width:57%;height:auto;min-height:0;aspect-ratio:527/174;flex:none;border:0;border-radius:0;box-shadow:none;padding:0 6% 1%;
   background:url(skin/img/inicio/boton.webp) 0 0/100% 100% no-repeat;color:#ffcf55;
   font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(12px,3.7vw,18px);letter-spacing:.2px;text-transform:uppercase;white-space:nowrap;
@@ -1854,7 +1857,7 @@ $('#btnMap').onclick = () => {
 document.querySelectorAll('.cfg').forEach(b => b.onclick = () => CFG.open());
 // dentro de Página/12 el botón de Configuración es "?" (Cómo jugar): Borrar progreso y Debug son solo de la prueba
 if (!P12.prueba) document.querySelectorAll('.cfg').forEach(b => {
-  b.setAttribute('aria-label', 'Cómo jugar');
+  b.setAttribute('aria-label', 'Cómo jugar'); b.classList.add('ayuda');
   b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5"/><circle cx="12" cy="18.6" r=".6" fill="currentColor"/></svg>';
 });
 window.addEventListener('resize', () => { if (G && !$('#game').classList.contains('off')) { placeTips(); layout(); render(true); } });

@@ -632,6 +632,9 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #home>.top .cfg{order:3;position:static;width:min(calc(11.5vw / var(--z)),56px)!important;height:auto!important;aspect-ratio:131/129;
   background:url(skin/img/inicio/boton-config.webp) 0 0/100% 100% no-repeat!important}
 #home>.top .cfg .icon{opacity:0}
+/* dentro de Página/12 el botón es "?": marco sin dibujo y el ícono encima */
+#home>.top .cfg.ayuda{background-image:url(skin/img/hud/boton-icono-vacio.webp)!important;color:#f6e2b4}
+#home>.top .cfg.ayuda .icon{opacity:1;width:55%;height:55%}
 #home .modebtn{width:57%;height:auto;min-height:0;aspect-ratio:527/174;flex:none;border:0;border-radius:0;box-shadow:none;padding:0 6% 1%;
   background:url(skin/img/inicio/boton.webp) 0 0/100% 100% no-repeat;color:#ffcf55;
   font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(12px,calc(3.7vw / var(--z)),18px);letter-spacing:.2px;text-transform:uppercase;white-space:nowrap;
@@ -1203,7 +1206,7 @@ const asociate = () => {
    Pedido de Joaco (Slack, 01/12/2026): anuncio de prueba que dura 5 s y da el premio. No usa ninguna herramienta de anuncios.
    AD.ver(premio): pantalla completa con cuenta regresiva de 5 s; al terminar aparece la X y se entrega el premio.
    Siempre lo pide el jugador con un botón que lleva el ícono de pantalla; nunca aparece solo.
-   El botón de borde punteado es solo para probar: termina el anuncio en el acto y da el premio.
+   El botón de borde punteado es solo para probar (no aparece en Página/12): termina el anuncio en el acto y da el premio.
    Devuelve una promesa: true si se ganó el premio. Los Asociados nunca ven anuncios: reciben el premio directo. */
 const AD_ICO = '<svg class="adico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M10 8.3v5.4l4.6-2.7z" fill="currentColor"/><path d="M8 21h8"/></svg>';
 const AD = (() => {
@@ -1221,7 +1224,7 @@ const AD = (() => {
       <div class="adbar"><i id="adBar"></i></div>
       <div class="admid"><div class="adbox">Acá va un anuncio<small>Anuncio de prueba · ${SEG} s</small></div>
         <div class="adpremio" id="adPremio">${premio}</div></div>
-      <button class="adtest" id="adTest">Saltar ya (prueba)</button>`;
+      ${P12.prueba ? '<button class="adtest" id="adTest">Saltar ya (prueba)</button>' : ''}`;
     el.classList.remove('off');
     LOG('anuncio', { premio });
     return new Promise(res => {
@@ -1233,7 +1236,7 @@ const AD = (() => {
         $('#adBar').style.width = '100%';
         $('#adPremio').classList.add('ok'); $('#adPremio').textContent = '✓ ' + premio;
         $('#adT').outerHTML = '<button class="adx" id="adX" aria-label="Cerrar anuncio">✕</button>';
-        $('#adX').onclick = cerrar; $('#adX').focus(); $('#adTest').hidden = true;
+        $('#adX').onclick = cerrar; $('#adX').focus(); if ($('#adTest')) $('#adTest').hidden = true;
       };
       const paso = t => {
         if (!on || fin) return;
@@ -1244,7 +1247,7 @@ const AD = (() => {
         raf = requestAnimationFrame(paso);
       };
       raf = requestAnimationFrame(paso);
-      $('#adTest').onclick = () => { terminar(); cerrar(); };
+      if ($('#adTest')) $('#adTest').onclick = () => { terminar(); cerrar(); };
     });
   }
   function marca(k) { const d = hoy(); d[k] = (d[k] || 0) + 1; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
@@ -2451,7 +2454,7 @@ $('#btnMap').onclick = () => {
 document.querySelectorAll('.cfg').forEach(b => b.onclick = () => CFG.open());
 // dentro de Página/12 el botón de Configuración es "?" (Cómo jugar): Borrar progreso y Debug son solo de la prueba
 if (!P12.prueba) document.querySelectorAll('.cfg').forEach(b => {
-  b.setAttribute('aria-label', 'Cómo jugar');
+  b.setAttribute('aria-label', 'Cómo jugar'); b.classList.add('ayuda');
   b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5"/><circle cx="12" cy="18.6" r=".6" fill="currentColor"/></svg>';
 });
 window.addEventListener('resize', () => { if (G && !$('#game').classList.contains('off')) { placeTips(); layout(); render(true); } });
