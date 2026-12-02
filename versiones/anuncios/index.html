@@ -108,7 +108,7 @@ body{font-family:var(--cond);color:var(--ink);
 .sign::before,.sign::after{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;
   background:radial-gradient(circle at 35% 35%,#f3e3b8,#a58a52);box-shadow:0 1px 1px rgba(0,0,0,.5)}
 .sign::before{left:7px}.sign::after{right:7px}
-.sign h1{margin:0;font-family:var(--slab);font-weight:400;color:var(--cream);font-size:clamp(20px,6.4vw,28px);line-height:1.05;
+.sign h1{margin:0;font-family:var(--slab);font-weight:400;color:var(--cream);font-size:clamp(20px,calc(6.4vw / var(--z)),28px);line-height:1.05;
   letter-spacing:.3px}
 .sign .sub{font-family:var(--cond);font-weight:600;color:#ffd9b0;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
 
@@ -130,7 +130,7 @@ button.tag:disabled{opacity:.5}
 .medalbox svg{width:64px;height:64px}
 .medalbox b{font-size:18px}
 .medalbox.on svg{animation:starpop .45s cubic-bezier(.3,1.6,.5,1) both}
-.top .sign h1{font-size:clamp(16px,4.8vw,21px)}
+.top .sign h1{font-size:clamp(16px,calc(4.8vw / var(--z)),21px)}
 .iconbtn{width:44px;height:44px;padding:0!important;flex:none}
 .hud{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;padding:8px 10px 6px}
 /* Contadores: hundidos, sin borde, para que no parezcan botones. Misma pieza en juego, apertura, ganar y perder. */
@@ -353,7 +353,7 @@ button.tag:disabled{opacity:.5}
 .cfgsec{margin:18px 0 4px;padding-top:10px;border-top:1px dashed currentColor;font-weight:600;text-transform:uppercase;letter-spacing:.8px;opacity:.7}
 /* Inicio: vidriera del kiosco con productos que se mueven (solo decoración: no reacciona al toque y va algo más oscura) */
 .vitrina{display:flex;flex-direction:column;justify-content:center;gap:22px;padding:14px 18px 4px}
-.vrow{position:relative;display:flex;justify-content:space-around;align-items:flex-end;height:clamp(70px,13vh,120px);padding:0 6px 13px}
+.vrow{position:relative;display:flex;justify-content:space-around;align-items:flex-end;height:clamp(70px,calc(13vh / var(--z)),120px);padding:0 6px 13px}
 .vrow::after{content:"";position:absolute;left:0;right:0;bottom:0;height:13px;border-radius:3px;
   background:linear-gradient(#d99a5b,var(--wood) 45%,var(--wood-d));border-bottom:3px solid var(--wood-dd);box-shadow:0 4px 5px rgba(0,0,0,.35)}
 .vi{position:relative;z-index:1;height:100%;aspect-ratio:2/3;transform-origin:50% 100%;pointer-events:none}
@@ -382,7 +382,7 @@ button.tag:disabled{opacity:.5}
   #home{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,340px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:16px}
   #home>.top{grid-column:1/-1}
   #home .vitrina{padding:10px 10px 20px;align-self:center}
-  #home .vrow{height:clamp(64px,22vh,130px)}
+  #home .vrow{height:clamp(64px,calc(22vh / var(--z)),130px)}
   #home .menu{padding:10px 28px 20px}
   #mapScroll{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-content:start}
   #mapScroll>.sect,#mapScroll>.note,#mapScroll>p{grid-column:1/-1}
@@ -432,9 +432,9 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #game>.hud .stat{border:0;border-radius:0;box-shadow:none;background:url(skin/img/hud/contador-nivel.webp) 0 0/100% 100% no-repeat;padding:6% 0 8%}
 #game>.hud .stat.moves{background-image:url(skin/img/hud/contador-movimientos.webp)}
 #game>.hud .stat:last-child{background-image:url(skin/img/hud/contador-puntos.webp)}
-#game>.hud .stat .k{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(11px,3vw,13px);letter-spacing:.2px;text-transform:uppercase;color:#f6e7c4;
+#game>.hud .stat .k{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(11px,calc(3vw / var(--z)),13px);letter-spacing:.2px;text-transform:uppercase;color:#f6e7c4;
   text-shadow:0 1px 0 var(--fink),0 0 1px var(--fink)}
-#game>.hud .stat .v{font-family:'Alfa Slab One',Georgia,serif;font-size:clamp(20px,6.4vw,28px);line-height:1}
+#game>.hud .stat .v{font-family:'Alfa Slab One',Georgia,serif;font-size:clamp(20px,calc(6.4vw / var(--z)),28px);line-height:1}
 #game>.hud .stat.moves.low .v,#game>.hud .stat.moves.zero .v{background:linear-gradient(#ffd3c4,#ff6a4a 50%,#b3150c);-webkit-background-clip:text;background-clip:text}
 .bar{background:#0b1024;box-shadow:inset 0 0 0 1.5px #c9a04a;border-radius:99px}
 .bar i{background:linear-gradient(#f8ecc8,#e5cf9a)}
@@ -458,8 +458,8 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #board .shutter{left:0;right:0;top:0;bottom:0;border:0;border-radius:0;box-shadow:none;
   background:url(skin/img/gondola/persiana.webp) 0 0/100% 100% no-repeat}
 #board .shutter .tag{position:absolute;left:0;right:0;top:65.5%;transform:translateY(-50%);background:none;border:0;box-shadow:none;min-height:0;padding:0;color:#f6e7c4;
-  font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(10px,2.6vw,12px);letter-spacing:.3px;line-height:1.05;text-shadow:0 1px 0 var(--fink),0 0 1px var(--fink)}
-#board .shutter .tag b{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(14px,4.2vw,18px);color:#ffe08a}
+  font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(10px,calc(2.6vw / var(--z)),12px);letter-spacing:.3px;line-height:1.05;text-shadow:0 1px 0 var(--fink),0 0 1px var(--fink)}
+#board .shutter .tag b{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(14px,calc(4.2vw / var(--z)),18px);color:#ffe08a}
 /* rotativa: cinta de madera con filete dorado; los pliegos usan el cubículo celeste */
 #board .beltbar{background:linear-gradient(#3b2614,#2a1a0c);border-top:3px solid #c9a04a;border-bottom:3px solid #7a5522;border-radius:0}
 #board .shelf.cart{background:url(skin/img/gondola/cubiculo-celeste.webp) 0 0/100% 100% no-repeat;border:0}
@@ -469,7 +469,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 
 /* botones de abajo: marcos fileteados, el texto lo pone el juego en dorado */
 #game>.bottom .tag{border:0;border-radius:0;box-shadow:none;background:url(skin/img/hud/boton-reiniciar.webp) 0 0/100% 100% no-repeat;
-  color:#f7cf6b;font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(13px,3.7vw,16px);letter-spacing:0;white-space:nowrap;min-height:46px;
+  color:#f7cf6b;font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(13px,calc(3.7vw / var(--z)),16px);letter-spacing:0;white-space:nowrap;min-height:46px;
   text-shadow:0 1px 0 #b0601c,1px 1px 0 #3a1606,-1px 1px 0 #3a1606,1px -1px 0 #3a1606,-1px -1px 0 #3a1606,0 2px 0 #3a1606}
 #game>.bottom .tag.red{background-image:url(skin/img/hud/boton-pista.webp)}
 #game>.bottom .tag .icon{display:none}
@@ -526,7 +526,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
    A los costados, las tiras fileteadas del marco, sin estirar.
    ===================================================================== */
 @media (orientation: landscape) and (min-width: 600px) {
-  :root{--orn:calc(100vh * .0326);--pw:clamp(168px,18vw,250px)}
+  :root{--orn:calc(calc(100vh / var(--z)) * .0326);--pw:clamp(168px,calc(18vw / var(--z)),250px)}
   #app{max-width:1440px;background:radial-gradient(90% 120% at 50% 45%,#16245a 0%,#0e1633 55%,#080d22 100%);box-shadow:0 0 40px rgba(0,0,0,.6)}
   /* tiras del marco: el borde izquierdo y el derecho de marco.webp, en su proporción */
   #app::before,#app::after{content:"";position:absolute;top:0;bottom:0;width:var(--orn);z-index:2;pointer-events:none;
@@ -537,8 +537,8 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 
   /* ---------- juego ---------- */
   #game{display:grid;grid-template-columns:var(--pw) minmax(0,1fr) var(--pw);grid-template-rows:auto 1fr auto auto auto auto 1fr;
-    column-gap:clamp(12px,2vw,28px);padding:8px 0 12px}
-  #game>.top{grid-column:1/-1;grid-row:1;position:relative;display:flex;justify-content:center;align-items:center;height:clamp(48px,10vh,76px);padding:0;
+    column-gap:clamp(12px,calc(2vw / var(--z)),28px);padding:8px 0 12px}
+  #game>.top{grid-column:1/-1;grid-row:1;position:relative;display:flex;justify-content:center;align-items:center;height:clamp(48px,calc(10vh / var(--z)),76px);padding:0;
     border-bottom:2px solid rgba(201,160,74,.55);margin-bottom:10px}
   #game>.top .sp{flex:none;width:auto;height:100%;aspect-ratio:456/98}
   #game>.top #btnMap{position:absolute;left:0;top:50%;transform:translateY(-50%)}
@@ -550,9 +550,9 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.hud .stat{height:auto;min-height:0;aspect-ratio:196/111;padding:4% 0 7%}
   #game>.hud .stat.moves{grid-column:1/-1;order:-1;aspect-ratio:236/111}
   #game>.hud.sinpts .stat:not(.moves),#game>.hud.sinlvl .stat:not(.moves){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
-  #game>.hud .stat .k{font-size:clamp(11px,1.05vw,14px)}
-  #game>.hud .stat .v{font-size:clamp(20px,2.3vw,32px)}
-  #game>.hud .stat.moves .v{font-size:clamp(26px,3vw,42px)}
+  #game>.hud .stat .k{font-size:clamp(11px,calc(1.05vw / var(--z)),14px)}
+  #game>.hud .stat .v{font-size:clamp(20px,calc(2.3vw / var(--z)),32px)}
+  #game>.hud .stat.moves .v{font-size:clamp(26px,calc(3vw / var(--z)),42px)}
   #game>.bar{grid-column:1;grid-row:4;height:9px;margin:12px 6px 0}
   #game>.order{grid-column:1;grid-row:5;margin:12px 0 0}
   #game>.tips{grid-column:1;grid-row:6;margin-top:14px}
@@ -560,22 +560,22 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   /* la góndola, en su vitrina: azul noche con filete dorado */
   #game::before{content:"";grid-column:2;grid-row:2/-1;border-radius:6px;
     background:radial-gradient(100% 80% at 50% 40%,#15225a,#0b1330);box-shadow:inset 0 0 0 2px #c9a04a,inset 0 0 0 5px #0b1024,inset 0 0 0 6px rgba(201,160,74,.45),inset 0 10px 30px rgba(0,0,0,.55)}
-  #game>#board{grid-column:2;grid-row:2/-1;margin:clamp(10px,2vh,18px) clamp(10px,1.4vw,20px)}
+  #game>#board{grid-column:2;grid-row:2/-1;margin:clamp(10px,calc(2vh / var(--z)),18px) clamp(10px,calc(1.4vw / var(--z)),20px)}
   /* botones: columna derecha, centrados, con el marco en su proporción */
   #game>.bottom{grid-column:3;grid-row:2/-1;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px;padding:0;height:auto}
-  #game>.bottom .tag{flex:none;width:100%;max-width:none;height:auto;min-height:0;aspect-ratio:524/180;font-size:clamp(15px,1.5vw,22px);padding:0 0 1%}
+  #game>.bottom .tag{flex:none;width:100%;max-width:none;height:auto;min-height:0;aspect-ratio:524/180;font-size:clamp(15px,calc(1.5vw / var(--z)),22px);padding:0 0 1%}
 
   /* ---------- inicio ---------- */
   /* minmax(0,1fr): las vitrinas de los costados no pueden ensanchar la grilla (antes empujaban Configuración fuera de la pantalla) */
-  #home{grid-template-columns:minmax(0,1fr) minmax(240px,340px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:clamp(12px,2.5vw,36px)}
+  #home{grid-template-columns:minmax(0,1fr) minmax(240px,340px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:clamp(12px,calc(2.5vw / var(--z)),36px)}
   #home>.vidabox{grid-column:1/-1}
-  #home>.top{grid-column:1/-1;height:clamp(64px,17vh,130px);padding:12px 0 0}
+  #home>.top{grid-column:1/-1;height:clamp(64px,calc(17vh / var(--z)),130px);padding:12px 0 0}
   #home>.top .sp{width:auto;height:100%}
   #home>.top .cfg{right:0;top:12px}
-  #home .vitrina{flex:none;align-self:center;margin:0;padding:clamp(14px,3vh,30px) clamp(12px,1.6vw,26px);gap:clamp(14px,4vh,34px);border-radius:8px;
+  #home .vitrina{flex:none;align-self:center;margin:0;padding:clamp(14px,calc(3vh / var(--z)),30px) clamp(12px,calc(1.6vw / var(--z)),26px);gap:clamp(14px,calc(4vh / var(--z)),34px);border-radius:8px;
     background:radial-gradient(100% 90% at 50% 40%,#15225a,#0b1330);box-shadow:inset 0 0 0 2px #c9a04a,inset 0 0 0 5px #0b1024,inset 0 0 0 6px rgba(201,160,74,.45),inset 0 10px 30px rgba(0,0,0,.55)}
   #home .menu{justify-content:center;gap:14px;padding:0;width:100%}
-  #home .modebtn{min-height:clamp(60px,12vh,96px);font-size:clamp(20px,2.1vw,28px)}
+  #home .modebtn{min-height:clamp(60px,calc(12vh / var(--z)),96px);font-size:clamp(20px,calc(2.1vw / var(--z)),28px)}
 
   /* ---------- mapa: una sola columna centrada ---------- */
   #map>.top{padding:10px 0 4px}
@@ -584,7 +584,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 }
 /* celular acostado: sin barra de arriba; el menú va arriba de los contadores y Configuración arriba de los botones */
 @media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
-  :root{--pw:clamp(150px,20vw,200px)}
+  :root{--pw:clamp(150px,calc(20vw / var(--z)),200px)}
   #game{grid-template-rows:auto 1fr auto auto auto auto 1fr;padding:6px 0 8px}
   #game>.top{grid-column:1/-1;grid-row:1;height:0;border:0;margin:0;overflow:visible;z-index:5}
   #game>.top .sp{display:none}
@@ -603,7 +603,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.tips>.bubble.side,#game>.tips>.tutbox.side{font-size:13px;padding:6px 8px 6px 10px}
   #board .shutter .tag{font-size:10px;line-height:1}
   #board .shutter .tag b{font-size:13px}
-  #home>.top{height:clamp(52px,15vh,80px);padding-top:8px}
+  #home>.top{height:clamp(52px,calc(15vh / var(--z)),80px);padding-top:8px}
   #home .vitrina{margin:8px 0 12px}
 }
 /* =====================================================================
@@ -616,22 +616,22 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
    Piezas en juego/skin/img/inicio y juego/skin/img/juego (WebP). También en la versión anuncios (con vidas), desde el 01/12/2026.
    ===================================================================== */
 #app:has(#home:not(.off)){background:#0e1633 url(skin/img/inicio/fondo-vertical.webp) 50% 100%/cover no-repeat}
-#home{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:min(15vh,24vw) 0 4vh;gap:min(2.2vh,14px)}
+#home{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:min(calc(15vh / var(--z)),calc(24vw / var(--z))) 0 calc(4vh / var(--z));gap:min(calc(2.2vh / var(--z)),14px)}
 #home .vitrina{display:none}
 #home>.top{display:contents}
 #home>.top .sp{order:1;flex:none;width:88%;height:auto;aspect-ratio:953/240;background:url(skin/img/inicio/titulo.webp) 0 0/100% 100% no-repeat}
 #home .menu{order:2;flex:none;width:85%;aspect-ratio:917/932;margin:0;padding:0 0 1%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   background:url(skin/img/inicio/cuadro-vertical.webp) 0 0/100% 100% no-repeat}
-#home>.top .cfg{order:3;position:static;width:min(11.5vw,56px)!important;height:auto!important;aspect-ratio:131/129;
+#home>.top .cfg{order:3;position:static;width:min(calc(11.5vw / var(--z)),56px)!important;height:auto!important;aspect-ratio:131/129;
   background:url(skin/img/inicio/boton-config.webp) 0 0/100% 100% no-repeat!important}
 #home>.top .cfg .icon{opacity:0}
 #home .modebtn{width:57%;height:auto;min-height:0;aspect-ratio:527/174;flex:none;border:0;border-radius:0;box-shadow:none;padding:0 6% 1%;
   background:url(skin/img/inicio/boton.webp) 0 0/100% 100% no-repeat;color:#ffcf55;
-  font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(12px,3.7vw,18px);letter-spacing:.2px;text-transform:uppercase;white-space:nowrap;
+  font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(12px,calc(3.7vw / var(--z)),18px);letter-spacing:.2px;text-transform:uppercase;white-space:nowrap;
   text-shadow:0 1px 0 #b0601c,1px 1px 0 #3a1606,-1px 1px 0 #3a1606,1px -1px 0 #3a1606,-1px -1px 0 #3a1606,0 2px 0 #3a1606}
 #home .modebtn:disabled{opacity:.55}
 #home .modebtn .icon{width:.9em;height:.9em}
-#home .note{margin:1.2% 0 5%;min-height:1.3em;font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(12px,3.4vw,15px);color:#f6e7c4;
+#home .note{margin:1.2% 0 5%;min-height:1.3em;font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(12px,calc(3.4vw / var(--z)),15px);color:#f6e7c4;
   text-shadow:0 1px 0 var(--fink),0 0 2px var(--fink)}
 #home .note:last-child{margin-bottom:0}
 
@@ -643,52 +643,96 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   .wall{margin:0}
 
   /* ---------- inicio ---------- */
-  #home{display:flex;padding:6vh 0 0;gap:4vh}
-  #home>.top .sp{width:auto;height:21vh}
-  #home .menu{width:auto;height:57vh;aspect-ratio:509/519;padding:0 0 .5%;
+  #home{display:flex;padding:calc(6vh / var(--z)) 0 0;gap:calc(4vh / var(--z))}
+  #home>.top .sp{width:auto;height:calc(21vh / var(--z))}
+  #home .menu{width:auto;height:calc(57vh / var(--z));aspect-ratio:509/519;padding:0 0 .5%;
     background-image:url(skin/img/inicio/cuadro-horizontal.webp)}
-  #home .modebtn{width:72%;font-size:clamp(14px,3vh,32px)}
-  #home .note{font-size:clamp(12px,1.75vh,19px)}
-  #home>.top .cfg{position:absolute;left:calc(50% + 28.5vh + 2vw);top:81vh;width:9vh!important}
+  #home .modebtn{width:72%;font-size:clamp(14px,calc(3vh / var(--z)),32px)}
+  #home .note{font-size:clamp(12px,calc(1.75vh / var(--z)),19px)}
+  #home>.top .cfg{position:absolute;left:calc(50% + calc(28.5vh / var(--z)) + calc(2vw / var(--z)));top:calc(81vh / var(--z));width:calc(9vh / var(--z))!important}
 
   /* ---------- juego: contadores a la izquierda, góndola en el panel, botones a la derecha ---------- */
-  #game{grid-template-columns:minmax(0,1fr) min(calc(97.5vh * 1005 / 1058),62vw) minmax(0,1fr);grid-template-rows:0 1fr auto auto auto auto 1fr;
-    column-gap:clamp(12px,2vw,40px);padding:2.5vh clamp(10px,2vw,40px) 0}
+  #game{grid-template-columns:minmax(0,1fr) min(calc(calc(97.5vh / var(--z)) * 1005 / 1058),calc(62vw / var(--z))) minmax(0,1fr);grid-template-rows:0 1fr auto auto auto auto 1fr;
+    column-gap:clamp(12px,calc(2vw / var(--z)),40px);padding:calc(2.5vh / var(--z)) clamp(10px,calc(2vw / var(--z)),40px) 0}
   #game>.top{grid-column:1/-1;grid-row:1;height:0;padding:0;margin:0;border:0;overflow:visible;z-index:5}
   #game>.top .sp{display:none}
   #game>.top #btnMap,#game>.top #btnCfg,#game>.top #btnSkip{top:0;transform:none}
-  #game>.top #btnSkip{left:calc(clamp(44px,4vw,72px) + 10px)}
-  #game>.top .iconbtn{width:clamp(44px,4vw,72px)!important;height:auto!important;aspect-ratio:72/66}
+  #game>.top #btnSkip{left:calc(clamp(44px,calc(4vw / var(--z)),72px) + 10px)}
+  #game>.top .iconbtn{width:clamp(44px,calc(4vw / var(--z)),72px)!important;height:auto!important;aspect-ratio:72/66}
   /* panel fileteado con el título: se estira solo el centro, el cartel y las tiras de los costados quedan en su proporción */
   #game::before{grid-column:2;grid-row:1/-1;border-radius:0;box-shadow:none;background:none;
     border:0 solid transparent;border-image:url(skin/img/juego/panel.webp) 190 57 0 68 fill / 18% 5.7% 0 6.8% stretch}
-  #game>#board{grid-column:2;grid-row:1/-1;margin:18.5vh 8% 2.5vh}
-  #game>.hud,#game>.bar,#game>.order,#game>.tips{justify-self:center;width:clamp(170px,19vw,370px)}
-  #game>.hud{gap:clamp(6px,1.2vw,18px);margin-top:0}
+  #game>#board{grid-column:2;grid-row:1/-1;margin:calc(18.5vh / var(--z)) 8% calc(2.5vh / var(--z))}
+  #game>.hud,#game>.bar,#game>.order,#game>.tips{justify-self:center;width:clamp(170px,calc(19vw / var(--z)),370px)}
+  #game>.hud{gap:clamp(6px,calc(1.2vw / var(--z)),18px);margin-top:0}
   #game>.hud .stat,#game>.hud .stat.moves,#game>.hud .stat:last-child{aspect-ratio:364/213;padding:0 0 2%;gap:0;
     background:url(skin/img/juego/contador.webp) 0 0/100% 100% no-repeat}
-  #game>.hud .stat .k{font-size:clamp(10px,.95vw,18px)}
-  #game>.hud .stat .v{font-size:clamp(18px,2.2vw,42px)}
-  #game>.hud .stat.moves .k{font-size:clamp(11px,1.2vw,23px)}
-  #game>.hud .stat.moves .v{font-size:clamp(26px,3.3vw,64px)}
-  #game>.bottom{justify-self:center;width:clamp(160px,18.5vw,360px);gap:clamp(10px,3.5vh,40px)}
-  #game>.bottom .tag{aspect-ratio:356/117;padding:0 0 1.5%;background-image:url(skin/img/juego/boton.webp);font-size:clamp(14px,1.75vw,34px)}
+  #game>.hud .stat .k{font-size:clamp(10px,calc(.95vw / var(--z)),18px)}
+  #game>.hud .stat .v{font-size:clamp(18px,calc(2.2vw / var(--z)),42px)}
+  #game>.hud .stat.moves .k{font-size:clamp(11px,calc(1.2vw / var(--z)),23px)}
+  #game>.hud .stat.moves .v{font-size:clamp(26px,calc(3.3vw / var(--z)),64px)}
+  #game>.bottom{justify-self:center;width:clamp(160px,calc(18.5vw / var(--z)),360px);gap:clamp(10px,calc(3.5vh / var(--z)),40px)}
+  #game>.bottom .tag{aspect-ratio:356/117;padding:0 0 1.5%;background-image:url(skin/img/juego/boton.webp);font-size:clamp(14px,calc(1.75vw / var(--z)),34px)}
   #game>.bottom .tag.red{background-image:url(skin/img/juego/boton.webp)}
 }
 /* celular acostado: menos alto, el panel conserva el cartel y los contadores se achican */
 @media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
-  #game{padding-top:2vh}
+  #game{padding-top:calc(2vh / var(--z))}
   #game>.hud{margin-top:0}
   #game>.bottom{padding-top:0}
-  #game>#board{grid-row:1/-1;margin:18vh 8% 2vh}
+  #game>#board{grid-row:1/-1;margin:calc(18vh / var(--z)) 8% calc(2vh / var(--z))}
   #game::before{grid-row:1/-1}
-  #home{padding-top:4vh;gap:3vh}
+  #home{padding-top:calc(4vh / var(--z));gap:calc(3vh / var(--z))}
 }
 
 /* versión anuncios: las vidas del inicio van entre el cartel del título y el cuadro de los modos */
 #home>#homeVidas{order:1;margin:0}
 /* en horizontal, las vidas van abajo del espacio libre de la columna izquierda, justo arriba de los contadores (no debajo del botón Volver) */
 @media (orientation: landscape) and (min-width: 600px) { #game>#gameVidas{align-self:end;margin:0 auto 14px!important} }
+/* Escala fija: en pantallas más grandes que 1920×1080 todo se agranda igual (zoom en <html>, ver zoomUI).
+   Las medidas en vw/vh se dividen por --z para no agrandarse dos veces. */
+:root{--z:1}
+/* barra de estrellas con el arte fileteado: va dentro de los contadores, entre Movimientos y Nivel */
+#game .hud>.bar{position:relative;overflow:visible;height:14px;margin:0;border-radius:99px;
+  background:linear-gradient(#060914,#141c3c);border:2px solid #e2b85a;
+  box-shadow:0 0 0 2px var(--fink),inset 0 2px 3px rgba(0,0,0,.7),0 3px 4px rgba(0,0,0,.5)}
+#game .hud>.bar i{border-radius:99px;background:linear-gradient(#fff3c0 0%,#ffd35a 40%,#d99a2b 75%,#a8641a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+#game .hud>.bar .mk{width:30px;height:30px}
+#game .hud>.bar .mk.first{transform:translate(-30%,-50%)}
+#game .hud>.bar .mk svg{filter:drop-shadow(0 2px 1px rgba(0,0,0,.6))}
+#game .hud>.bar .mk.off{filter:grayscale(1) brightness(.5);opacity:1}
+#game .hud>.bar.est{margin:0}
+/* vidas en el nivel: más grandes */
+#game>.vidabox .vh{width:64px;height:64px}
+#game>.vidabox .vh b{font-size:28px;padding-bottom:5px}
+#game>.vidabox .vk{font-size:19px}
+#game>.vidabox .vt{font-size:20px}
+@media (orientation: portrait), (max-width: 599px) {
+  #game>.hud{position:relative;margin-bottom:14px}
+  #game .hud>.bar{position:absolute;left:21%;right:21%;top:calc(100% + 5px);height:9px}
+  #game>.hud:not(.sinpts):not(.sinlvl)>.bar{left:8%;right:8%}
+  #game .hud>.bar .mk{width:22px;height:22px}
+  #board{flex:1 1 0;height:auto;min-height:0}
+  #game>.vidabox .vh{width:46px;height:46px}
+  #game>.vidabox .vh b{font-size:21px;padding-bottom:4px}
+  #game>.vidabox .vk{font-size:15px}
+  #game>.vidabox .vt{font-size:18px}
+}
+@media (orientation: landscape) and (min-width: 600px) {
+  #game>.hud{row-gap:22px}
+  #game .hud>.bar{grid-column:1/-1;order:-1;width:auto;margin:6px 8px 4px}
+  #game>.hud .stat.moves{order:-2}
+}
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
+  #game>.hud{row-gap:12px}
+  #game .hud>.bar{height:10px;margin:2px 6px}
+  #game .hud>.bar .mk{width:22px;height:22px}
+  #game>.vidabox .vh{width:38px;height:38px}
+  #game>.vidabox .vh b{font-size:18px;padding-bottom:3px}
+  #game>.vidabox .vk{font-size:13px}
+  #game>.vidabox .vt{font-size:14px}
+  #game>#gameVidas{margin:54px auto 8px!important}   /* debajo del botón Volver, no encima */
+}
 /* ---------- Versión anuncios: pantalla de anuncio simulada (pantalla completa, encima de todo) ---------- */
 #ad{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;background:#111;color:#eee;font-family:Arial,Helvetica,sans-serif;
   padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
@@ -700,7 +744,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #ad .adx{width:44px;height:44px;border-radius:50%;border:2px solid #eee;background:#222;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0}
 #ad .adskip{height:44px;padding:0 16px;border-radius:22px;border:2px solid #eee;background:#222;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
 #ad .admid{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
-#ad .adbox{width:min(86vw,360px);aspect-ratio:3/4;max-height:56vh;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;
+#ad .adbox{width:min(calc(86vw / var(--z)),360px);aspect-ratio:3/4;max-height:calc(56vh / var(--z));border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;
   font-size:22px;font-weight:700;color:#fff;background:repeating-linear-gradient(135deg,#2b3a67 0 22px,#253259 22px 44px);box-shadow:0 8px 30px rgba(0,0,0,.6)}
 #ad .adbox small{font-size:14px;font-weight:400;color:#c8d0ea}
 #ad .adpremio{font-size:17px;font-weight:700;color:#f5c518;min-height:22px}
@@ -756,8 +800,8 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
         <div class="stat" id="hLvlBox"><span class="k" id="hLvlK">Nivel</span><span class="v" id="hLvl">1</span></div>
         <div class="stat moves" id="hMovesBox"><span class="k">Movimientos</span><span class="v" id="hMoves">0</span></div>
         <div class="stat" id="hScoreBox"><span class="k">Puntos</span><span class="v" id="hScore">0</span></div>
+        <div class="bar" aria-hidden="true"><i id="hBar"></i></div>
       </div>
-      <div class="bar" aria-hidden="true"><i id="hBar"></i></div>
       <div class="order" id="hOrder" hidden><span>Pedido</span><img id="hOrderImg" alt=""><b id="hOrderN">0/3</b></div>
       <div class="tips"></div>
       <div id="board"></div>
@@ -1095,6 +1139,7 @@ const TITLES = (() => {
   });
   return out;
 })();
+const STAR_ORO = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gOro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7cf"/><stop offset=".4" stop-color="#ffe08a"/><stop offset=".65" stop-color="#e9a93a"/><stop offset="1" stop-color="#b36a1c"/></linearGradient></defs><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z" fill="url(#gOro)" stroke="#2a1206" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 const STAR = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z" fill="${on ? '#f2b632' : 'rgba(0,0,0,.12)'}" stroke="${on ? '#8f5527' : '#6b4a2b'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 
 /* ---------- progreso ---------- */
@@ -1551,7 +1596,7 @@ function startLevel(n, quiet, Lobj, mode) {
   if (mode === 'av') {
     const s3 = L.s3 || (L.par + Math.floor((L.moves - L.par) * .5)), s2 = L.s2 || (L.par + Math.floor((L.moves - L.par) * .8));
     [[3, s3], [2, s2], [1, L.moves]].forEach(([k, s]) => $('.bar').insertAdjacentHTML('beforeend',
-      `<span class="mk${k === 1 ? ' first' : ''}" data-s="${s}" style="left:${(100 * (L.moves - s) / L.moves).toFixed(2)}%" aria-hidden="true">${STAR(true)}</span>`));
+      `<span class="mk${k === 1 ? ' first' : ''}" data-s="${s}" style="left:${(100 * (L.moves - s) / L.moves).toFixed(2)}%" aria-hidden="true">${STAR_ORO()}</span>`));
   }
   G.nReg = L.cols * L.rows; G.nb = L.belt || 0;
   G.total = G.sh.reduce((a, x) => a + cnt(x.f) + x.b.reduce((c, r) => c + cnt(r), 0), 0);
@@ -1804,7 +1849,7 @@ function shelfAt(px, py) {
 
 /* ---------- entrada: arrastrar o tocar ---------- */
 let drag = null;
-function bxy(e) { const r = $('#board').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function bxy(e) { const r = $('#board').getBoundingClientRect(); return { x: (e.clientX - r.left) / Z, y: (e.clientY - r.top) / Z }; }
 $('#board').addEventListener('pointerdown', e => {
   if (!G || G.over || G.used >= G.L.moves) return;
   if (e.button !== 0 || drag) return; // solo el botón principal; un segundo botón no arranca otro arrastre
@@ -2015,7 +2060,7 @@ function unwrap(it) {
   const r = el.getBoundingClientRect(), b = $('#board').getBoundingClientRect();
   for (let k = 0; k < 6; k++) {
     const p = document.createElement('div'); p.className = 'pt'; p.style.background = '#ece4cf'; p.style.width = '10px'; p.style.height = '7px';
-    p.style.left = (r.left - b.left + r.width / 2) + 'px'; p.style.top = (r.top - b.top + r.height / 2) + 'px'; $('#board').appendChild(p);
+    p.style.left = (r.left - b.left + r.width / 2) / Z + 'px'; p.style.top = (r.top - b.top + r.height / 2) / Z + 'px'; $('#board').appendChild(p);
     const a = Math.random() * 6.28, v = 18 + Math.random() * 26;
     p.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v + 20}px) rotate(${Math.random() * 300}deg)`, opacity: 0 }], { duration: 650 }).onfinish = () => p.remove();
   }
@@ -2086,7 +2131,7 @@ function flyPlus(txt) {
   const a = $('#rMovesBox').getBoundingClientRect(), b = row.lastElementChild.getBoundingClientRect(), r = row.getBoundingClientRect();
   const f = document.createElement('div'); f.className = 'float'; f.style.fontSize = '16px'; f.textContent = txt;
   f.style.left = '0'; f.style.top = '0'; row.appendChild(f);
-  const x0 = a.left - r.left + a.width / 2, x1 = b.left - r.left + b.width / 2, y = a.top - r.top + a.height * .55;
+  const x0 = (a.left - r.left + a.width / 2) / Z, x1 = (b.left - r.left + b.width / 2) / Z, y = (a.top - r.top + a.height * .55) / Z;
   f.animate([{ transform: `translate(${x0}px,${y}px) translate(-50%,-50%) scale(.7)`, opacity: 0 },
              { transform: `translate(${x0}px,${y - 14}px) translate(-50%,-50%)`, opacity: 1, offset: .25 },
              { transform: `translate(${x1}px,${y - 14}px) translate(-50%,-50%)`, opacity: 1, offset: .8 },
@@ -2343,6 +2388,17 @@ function hideTip() { if (tipEl) { tipEl.remove(); tipEl = null; } }
 // Dónde va el consejo (y el texto del tutorial). En horizontal, en la columna de la izquierda, entre los datos y
 // los botones. Si ahí no entra completo, o en vertical, va abajo de la góndola y le reservo ese alto (G.tipH).
 const LAND = matchMedia('(orientation: landscape) and (min-width: 600px)');
+// Escala fija con base 1920×1080: en pantallas más grandes (2K, 4K) todo se agranda en la misma proporción.
+// Las coordenadas del puntero y de getBoundingClientRect vienen agrandadas: se dividen por Z.
+let Z = 1;
+function zoomUI() {
+  const z = Math.max(1, Math.min(innerWidth / 1920, innerHeight / 1080));
+  if (Math.abs(z - Z) < .001 && document.documentElement.style.zoom) return;
+  Z = z; document.documentElement.style.zoom = z === 1 ? '' : String(z);
+  document.documentElement.style.setProperty('--z', String(z));
+}
+zoomUI();
+addEventListener('resize', zoomUI);
 function placeTips() {
   if (!G) return;
   const board = $('#board'), side = $('#game>.tips'), game = $('#game');
@@ -2396,8 +2452,8 @@ if (TEST) {
   const hoverCode = (cx, cy) => {
     if (!$('#modal').classList.contains('off')) { const b = document.elementFromPoint(cx, cy); const btn = b && b.closest('button'); return 'modal' + (btn ? ':' + btn.textContent.trim() : ''); }
     if (!G || $('#game').classList.contains('off')) return 'mapa';
-    const br = $('#board').getBoundingClientRect(), x = cx - br.left, y = cy - br.top;
-    if (x < 0 || y < 0 || x > br.width || y > br.height) { const b = document.elementFromPoint(cx, cy); const btn = b && b.closest('button,.stat'); return btn ? (btn.id || btn.textContent.trim().replace(/\s+/g, ' ')) : 'afuera'; }
+    const br = $('#board').getBoundingClientRect(), x = (cx - br.left) / Z, y = (cy - br.top) / Z;
+    if (x < 0 || y < 0 || x > br.width / Z || y > br.height / Z) { const b = document.elementFromPoint(cx, cy); const btn = b && b.closest('button,.stat'); return btn ? (btn.id || btn.textContent.trim().replace(/\s+/g, ' ')) : 'afuera'; }
     if (!G.geo) return 'tablero';
     const i = shelfAt(x, y); if (i < 0) return 'tablero';
     const r = shelfRect(i), s = Math.floor((x - r.x - G.geo.pad) / G.geo.iw);
