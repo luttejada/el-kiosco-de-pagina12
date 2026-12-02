@@ -1938,6 +1938,63 @@ PROC = (() => {
   // el nivel 1 a 10 que estaba armado antes del 27/11/2026 (generado o de la calibración vieja) se cambia por el fijo
   if (S.cur && (S.n <= FIJOS ? S.cur.fijo !== FIJOS_VER : S.cur.av !== AV_VER)) S.cur = null;   // y los del 11 en adelante, por los de la curva fija
   const store = () => { if (TEST) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  /* Progreso de Aventura en la cuenta (02/12/2026, igual que Letrópolis): dentro de la App también se guarda en Página/12,
+     en el mismo api/game-state de la Partida del día, con la fecha reservada 2000-01-01 (nunca es un día de juego, así
+     que no aparece en Perfil ni en Historial). Es un solo registro por cuenta y se reemplaza entero.
+     Viaja solo el progreso: nivel actual, estrellas de cada nivel ganado y la hora del último Borrar progreso.
+     Los niveles se vuelven a armar iguales: del 1 al 10 son fijos y del 11 en adelante salen de una semilla por número.
+     Cuándo: 1 GET al abrir el juego y al abrir el mapa (como mucho cada 30 s) y 1 POST al terminar un nivel, solo si
+     cambió algo. Sin reintentos: si falla la red, el juego sigue con lo del navegador y lo sube la próxima vez.
+     Al juntar: de cada nivel queda la mejor marca y el nivel más avanzado. El Borrar progreso más nuevo gana entero,
+     así lo borrado no vuelve desde otro dispositivo. Sin cuenta (fuera de la App) no se llama al servidor. */
+  const NUBE = (() => {
+    const on = APP.app && !TEST, FECHA = '2000-01-01';
+    let last = '', busy = false, again = false, lastGet = 0;
+    const estado = () => ({ schemaVersion: 1, partida_finalizada: false, adventure: { n: S.n, done: S.done, resetAt: S.resetAt || 0 } });
+    async function subir() {
+      if (!on) return;
+      if (busy) { again = true; return; }
+      const st = estado(), js = JSON.stringify(st);
+      if (js === last) return;
+      busy = true;
+      try {
+        const r = await fetch('api/game-state', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ date: FECHA, userId: APP.userId, state: st }), signal: AbortSignal.timeout(15000) });
+        const d = await r.json().catch(() => null);
+        if (r.ok && d && d.saved) last = js; else console.warn('[kiosco] No se pudo guardar Aventura en Página/12.');
+      } catch (e) { console.warn('[kiosco] No se pudo guardar Aventura en Página/12.'); }
+      busy = false;
+      if (again) { again = false; subir(); }
+    }
+    // trae lo de la cuenta y lo junta con lo del navegador; devuelve true si cambió algo acá
+    async function bajar(force) {
+      if (!on || (!force && Date.now() - lastGet < 30000)) return false;
+      lastGet = Date.now();
+      let d = null;
+      try {
+        const r = await fetch('api/game-state?' + new URLSearchParams({ date: FECHA, userId: APP.userId }), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+        d = await r.json().catch(() => null);
+        if (!r.ok || !d || typeof d.found !== 'boolean') return false;
+      } catch (e) { return false; }
+      const a = d.found && d.state && d.state.adventure;
+      let cambio = false;
+      if (a && Number.isInteger(a.n) && a.n >= 1 && a.done && typeof a.done === 'object') {
+        const done = {};
+        for (const k in a.done) { const n = +k, v = a.done[k]; if (Number.isInteger(n) && n >= 1 && n <= MAX && [1, 2, 3].includes(v)) done[n] = v; }
+        const rr = +a.resetAt || 0, lr = S.resetAt || 0, n = Math.min(a.n, MAX + 1);
+        last = JSON.stringify({ schemaVersion: 1, partida_finalizada: false, adventure: { n, done, resetAt: rr } });
+        if (rr > lr) { S = fresh(); S.resetAt = rr; pending = null; cambio = true; }   // se borró el progreso en otro dispositivo
+        if (rr >= lr) {
+          for (const k in done) if (done[k] > (S.done[k] || 0)) { S.done[k] = done[k]; cambio = true; }
+          if (n > S.n) { S.n = n; S.cur = null; S.fails = 0; pending = null; cambio = true; }
+        }
+        if (cambio) store();
+      }
+      if (d.found || S.n > 1 || Object.keys(S.done).length || S.resetAt) subir();   // si acá había algo que la cuenta no tenía, lo sube
+      return cambio;
+    }
+    return { subir, bajar };
+  })();
   // Señales del dispositivo: se leen en el momento y no se guardan.
   // Pantalla táctil chica: tope de 3x3 para que los productos no queden demasiado chicos para el dedo.
   // Pocos núcleos: el generador busca la solución con menos esfuerzo.
@@ -2188,7 +2245,7 @@ PROC = (() => {
   // fin de un nivel: actualiza el modelo y deja armado el siguiente
   function done(won, stars) {
     if (G.n !== S.n) {                                              // repetición de un nivel ganado: solo guarda el récord de estrellas
-      if (won && stars > (S.done[G.n] || 0)) { S.done[G.n] = stars; store(); }
+      if (won && stars > (S.done[G.n] || 0)) { S.done[G.n] = stars; store(); NUBE.subir(); }
       return;
     }
     const skill = skillOf(won, stars), cal = !!G.L.cal;
@@ -2210,13 +2267,14 @@ PROC = (() => {
         if (S.cur && S.fails % 3 === 0) S.cur = Object.assign({}, S.cur, { moves: S.cur.moves + 2 });
       } else if (S.cur) S.cur = Object.assign({}, S.cur, { moves: S.cur.moves + 2 }); // niveles 1 a 10: el mismo, con 2 movimientos más
     }
-    store(); prepare();
+    store(); prepare(); NUBE.subir();
   }
   function breakNote() {
     if (breakShown || Date.now() - sessionT0 < 25 * 60000) return '';
     breakShown = true; return '<p>Llevás 25 minutos jugando. Tu progreso queda guardado.</p>';
   }
   function map() {
+    NUBE.bajar().then(c => { if (c && !$('#map').classList.contains('off')) map(); });
     const box = $('#mapScroll'), tile = (n, cls, inner, dis) => `<button class="tag lvl${cls}" data-n="${n}" ${dis ? 'disabled aria-disabled="true"' : ''} aria-label="Nivel ${n}">${inner}</button>`;
     const lockIco = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" style="position:absolute;top:3px;right:3px;width:12px;height:12px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
     const stars = k => `<span class="st">${[1, 2, 3].map(i => STAR(k >= i)).join('').replace(/<svg /g, '<svg width="13" height="13" ')}</span>`;
@@ -2242,7 +2300,8 @@ PROC = (() => {
     show('#map'); (cur || box.querySelector('.lvl.aso') || box.querySelector('.lvl:last-of-type')).scrollIntoView({ block: 'center' });
     prepare();
   }
-  function reset() { S = fresh(); pending = null; store(); }
+  function reset() { S = fresh(); S.resetAt = Date.now(); pending = null; store(); NUBE.subir(); }
+  NUBE.bajar(true);   // al abrir el juego
   return { ev, begin, done, play, map, reset, breakNote, barrioOf, makeDia, makeFija, learnDia, MAX, BARRIOS, get S() { return S; } };
 })();
 
