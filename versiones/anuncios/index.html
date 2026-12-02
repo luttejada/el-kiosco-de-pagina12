@@ -160,6 +160,7 @@ button.tag:disabled{opacity:.5}
 .bar .mk.first{transform:translate(-30%,-50%)}
 .bar .mk svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .bar .mk.off{filter:grayscale(1) brightness(.55);opacity:.85}
+.bar .mk.med{width:24px;height:24px}
 .stat .v.bump{animation:bump .18s ease-out}
 @keyframes bump{50%{transform:scale(1.2)}}
 .bar{height:8px;margin:0 12px 6px;border-radius:4px;background:rgba(0,0,0,.25);overflow:hidden}
@@ -460,6 +461,12 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #board .shutter .tag{position:absolute;left:0;right:0;top:65.5%;transform:translateY(-50%);background:none;border:0;box-shadow:none;min-height:0;padding:0;color:#f6e7c4;
   font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(10px,calc(2.6vw / var(--z)),12px);letter-spacing:.3px;line-height:1.05;text-shadow:0 1px 0 var(--fink),0 0 1px var(--fink)}
 #board .shutter .tag b{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(14px,calc(4.2vw / var(--z)),18px);color:#ffe08a}
+/* Cómo jugar: la persiana del dibujo usa el mismo arte que la del juego */
+.tutpic .mini{width:165px;height:121px}
+.tutpic .shutter{left:0;right:0;top:0;bottom:0;border:0;border-radius:0;box-shadow:none;background:url(skin/img/gondola/persiana.webp) 0 0/100% 100% no-repeat}
+.tutpic .shutter .tag{position:absolute;left:0;right:0;top:65.5%;transform:translateY(-50%);background:none;border:0;box-shadow:none;min-height:0;padding:0;color:#f6e7c4;
+  font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:10px;letter-spacing:.3px;line-height:1;text-shadow:0 1px 0 var(--fink),0 0 1px var(--fink)}
+.tutpic .shutter .tag b{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:15px;color:#ffe08a}
 /* rotativa: cinta de madera con filete dorado; los pliegos usan el cubículo celeste */
 #board .beltbar{background:linear-gradient(#3b2614,#2a1a0c);border-top:3px solid #c9a04a;border-bottom:3px solid #7a5522;border-radius:0}
 #board .shelf.cart{background:url(skin/img/gondola/cubiculo-celeste.webp) 0 0/100% 100% no-repeat;border:0}
@@ -1591,12 +1598,13 @@ function startLevel(n, quiet, Lobj, mode) {
   $('.bar').hidden = !!G.goal;
   // Aventura: la barra muestra los movimientos que quedan y una estrella en cada límite (3, 2 y 1 estrella).
   // Cuando la barra baja de una estrella, esa estrella se apaga.
-  $('.bar').classList.toggle('est', mode === 'av');
+  $('.bar').classList.toggle('est', mode === 'av' || mode === 'dia');
   $('.bar').querySelectorAll('.mk').forEach(e => e.remove());
-  if (mode === 'av') {
+  // Partida del día: lo mismo, con la medalla de cada límite (oro = 3 estrellas, plata = 2, bronce = jugar).
+  if (mode === 'av' || mode === 'dia') {
     const s3 = L.s3 || (L.par + Math.floor((L.moves - L.par) * .5)), s2 = L.s2 || (L.par + Math.floor((L.moves - L.par) * .8));
     [[3, s3], [2, s2], [1, L.moves]].forEach(([k, s]) => $('.bar').insertAdjacentHTML('beforeend',
-      `<span class="mk${k === 1 ? ' first' : ''}" data-s="${s}" style="left:${(100 * (L.moves - s) / L.moves).toFixed(2)}%" aria-hidden="true">${STAR_ORO()}</span>`));
+      `<span class="mk${k === 1 ? ' first' : ''}${mode === 'dia' ? ' med' : ''}" data-s="${s}" style="left:${(100 * (L.moves - s) / L.moves).toFixed(2)}%" aria-hidden="true">${mode === 'dia' ? MEDAL_SVG(['bronze', 'silver', 'gold'][k - 1]) : STAR_ORO()}</span>`));
   }
   G.nReg = L.cols * L.rows; G.nb = L.belt || 0;
   G.total = G.sh.reduce((a, x) => a + cnt(x.f) + x.b.reduce((c, r) => c + cnt(r), 0), 0);
@@ -1804,7 +1812,7 @@ function hud() {
   $('#gameVidas').hidden = G.mode !== 'av'; VIDAS.pintar();   // vidas: solo en Aventura, fuera del HUD del nivel (son de la cuenta, no del nivel)
   ayudasHud();
   const leftItems = G.sh.reduce((a, x) => a + cnt(x.f) + x.b.reduce((c, r) => c + cnt(r), 0), 0);
-  if (G.mode === 'av') {
+  if (G.mode === 'av' || G.mode === 'dia') {
     $('#hBar').style.width = (100 * left / G.L.moves) + '%';
     $('.bar').querySelectorAll('.mk').forEach(e => e.classList.toggle('off', G.used > +e.dataset.s));
   } else $('#hBar').style.width = (100 * (1 - leftItems / G.total)) + '%';
@@ -2165,7 +2173,7 @@ async function win() {
     tope ? '<p>Terminaste los 10 niveles de Aventura para todos. Para jugar desde el nivel 11, asociate a Página/12.</p>' : G.proc ? VIDAS.ganar(stars, ya3) + PROC.breakNote() + ofertaTres(stars) : G.mode === 'dia' ? DIA.note : '',
     G.mode === 'dia' ? DIA.endButtons()
     : tope ? '<button class="tag" data-a="map">Niveles</button><button class="tag red" data-a="asociate">Asociate</button>'
-    : `<button class="tag" data-a="retry">Reiniciar</button>${last ? (TEST ? '<button class="tag red" data-a="fin">Terminar</button>' : '<button class="tag red" data-a="map">Niveles</button>') : '<button class="tag red" data-a="next">Siguiente nivel</button>'}`, true));
+    : `<button class="tag" data-a="retry">Reiniciar</button>${G.proc && !last ? '<button class="tag" data-a="map">Niveles</button>' : ''}${last ? (TEST ? '<button class="tag red" data-a="fin">Terminar</button>' : '<button class="tag red" data-a="map">Niveles</button>') : '<button class="tag red" data-a="next">Siguiente nivel</button>'}`, true));
   const card = $('#modal .card');
   const alive = () => G === g0 && card.isConnected && !$('#modal').classList.contains('off');
   await wait(550);
@@ -2256,6 +2264,11 @@ function abandona() {
   G.over = true; LOG('abandona', { usados: G.used });
   PERFIL.nivel(false); VIDAS.perder(); PROC.done(false);
 }
+function confirmUndo() {
+  modal(`<div class="sign"><h1>¿Deshacer?</h1><div class="sub">Nivel ${G.n}</div></div><div class="body">
+    <p>El último movimiento vuelve atrás, pero sigue contando.</p>
+    <div class="btns"><button class="tag" data-a="close">Cancelar</button><button class="tag red" data-a="undook">Deshacer</button></div></div>`);
+}
 function confirmRetry() {
   const av = G.mode === 'av';
   modal(`<div class="sign"><h1>¿Reiniciar el nivel?</h1><div class="sub">Nivel ${G.n}</div></div><div class="body">
@@ -2286,6 +2299,7 @@ function modal(html) {
     if (a === 'home') return HOME.show();
     if (a === 'nextdia') return DIA.play();
     if (a === 'restart') return restartKeep();
+    if (a === 'undook') { if (G) { G.undoOk = true; undo(); } return; }
     if (G && G.proc) {
       // en el modo procedural, el nivel actual siempre sale del modelo (puede tener más movimientos tras perder)
       if ((a === 'next' || a === 'retry') && !VIDAS.hay()) return VIDAS.sinVidas();
@@ -2303,6 +2317,7 @@ function snap() {
 }
 function undo() {
   if (!G || G.over || G.lock.size || !G.hist.length || AD.on) return;
+  if (G.mode === 'av' && !G.undoOk) return confirmUndo();   // una vez por nivel: después no vuelve a preguntar
   if (limitado() && G.undos <= 0) {
     const g0 = G;
     return AD.ver(`+${AYUDA.DESHACER_AD} Deshacer`).then(ok => { if (!ok || G !== g0) return; G.undos += AYUDA.DESHACER_AD; LOG('premio_anuncio', { premio: 'deshacer' }); hud(); undo(); });
@@ -2434,6 +2449,11 @@ $('#btnMap').onclick = () => {
   goMap();
 };
 document.querySelectorAll('.cfg').forEach(b => b.onclick = () => CFG.open());
+// dentro de Página/12 el botón de Configuración es "?" (Cómo jugar): Borrar progreso y Debug son solo de la prueba
+if (!P12.prueba) document.querySelectorAll('.cfg').forEach(b => {
+  b.setAttribute('aria-label', 'Cómo jugar');
+  b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5"/><circle cx="12" cy="18.6" r=".6" fill="currentColor"/></svg>';
+});
 window.addEventListener('resize', () => { if (G && !$('#game').classList.contains('off')) { placeTips(); layout(); render(true); } });
 
 /* ---------- modo prueba: mouse, envío y pantallas ---------- */
@@ -2498,7 +2518,7 @@ function testEnd() {
    Reglas éticas (GDD, sección 6.4): todo se mide y se guarda solo en este dispositivo; la dificultad no depende
    de anuncios ni compras; nunca se cambia un nivel a mitad de partida; cada nivel generado tiene solución comprobada. */
 PROC = (() => {
-  const KEY = 'kiosco-proc', FIJOS = 10, FIJOS_VER = 2, AV_VER = 2, AHEAD = 10, MAX = 300; // se ven 10 niveles cerrados más adelante, hasta el 300
+  const KEY = 'kiosco-proc', FIJOS = 10, FIJOS_VER = 2, AV_VER = 3, AHEAD = 10, MAX = 300; // se ven 10 niveles cerrados más adelante, hasta el 300
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ORDER = ['persiana', 'envuelto', 'rotativa', 'caja', 'caramelo', 'pedido'];
   const BARRIOS = [
@@ -2656,7 +2676,8 @@ PROC = (() => {
       free: clamp(Math.round(Sx * (.75 - .4 * f)), 3, 7), W: Sx <= 6 ? 120 : 80, minRatio: d < .1 ? 0 : 1.6, pool: names }, mechs, d, false);
   }
   // Movimientos: margen sobre el mínimo que se achica con la curva (fácil: +58 %; el más difícil del barrio: +20 %, menos en barrios avanzados)
-  const movesAv = (n, par) => par + Math.max(3, Math.ceil(par * Math.max(.12, .65 - .45 * tension(n) - .01 * Math.min(BARRIOS.indexOf(barrioOf(n)), 8))));
+  // (02/12/2026, feedback del equipo: pasaban todo con 3 estrellas y 5 a 10 movimientos de sobra) margen más corto: fácil +38 %, el más difícil +8 %
+  const movesAv = (n, par) => par + Math.max(2, Math.ceil(par * Math.max(.08, .38 - .3 * tension(n) - .01 * Math.min(BARRIOS.indexOf(barrioOf(n)), 8))));
   async function make(n) {
     if (n <= FIJOS) return calLevel(n);
     const r = azar(90210 + n);
@@ -3085,8 +3106,8 @@ const CFG = (() => {
     const midDia = G && G.mode === 'dia' && !G.over && !$('#game').classList.contains('off');
     modal(`<div class="sign"><h1>Configuración</h1></div><div class="body">
       <button class="tag cfgbtn" id="cfgTut">Cómo jugar</button>
-      <button class="tag cfgbtn" id="cfgReset">Borrar progreso</button>
-      ${P12.prueba ? `<div class="cfgsec">Debug</div>
+      ${P12.prueba ? `<button class="tag cfgbtn" id="cfgReset">Borrar progreso</button>
+      <div class="cfgsec">Debug</div>
       <button class="tag cfgbtn" id="cfgAso">Asociado: ${P12.asociado ? 'SÍ' : 'NO'}</button>
       <button class="tag cfgbtn" id="cfgV0">Vidas: dejar en 0</button>
       <button class="tag cfgbtn" id="cfgVmax">Vidas: llenar</button>
@@ -3177,6 +3198,7 @@ const CFG = (() => {
         HOME.show();
       };
     };
+    if (!P12.prueba) { $('#modal').classList.add('off'); $('#cfgTut').onclick(); }   // en Página/12 el "?" abre Cómo jugar directo
   }
   return { open };
 })();
