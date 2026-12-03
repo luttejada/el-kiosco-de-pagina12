@@ -255,6 +255,11 @@ button.tag:disabled{opacity:.5}
 /* Texto del tutorial: informa, no es botón (papel plano, sin borde ni relieve) */
 .tutbox{position:absolute;left:8px;right:8px;bottom:4px;z-index:65;padding:10px 12px 10px 14px;font-size:17px;line-height:1.3;font-weight:500;
   background:#fbf3dc;color:var(--ink);border-radius:4px;border-left:5px solid var(--red);pointer-events:none;cursor:default}
+/* pasos de Cómo jugar en ventana: cabezal rojo con el número de paso, papel abajo (informa: sin sombra ni relieve) */
+.tutbox{padding:0;overflow:hidden;border:2px solid #c9a04a;border-radius:8px}
+.tutbox .th{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 12px 6px;background:var(--bermellon);color:#ffe08a;font-family:var(--slab);font-size:18px;line-height:1.1}
+.tutbox .th span{font-family:var(--cond);font-weight:600;font-size:14px;color:#ffd9b0;letter-spacing:1px}
+.tutbox p{margin:0;padding:10px 14px 12px;font-size:19px;line-height:1.3}
 .tutpic{display:flex;align-items:flex-end;justify-content:center;gap:4px;min-height:96px;margin:6px 0 4px;position:relative}
 .tutpic img{height:84px;width:auto}
 .tutpic .mini{position:relative;width:170px;height:96px}
@@ -490,7 +495,8 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.bar{grid-column:1;grid-row:4;height:9px;margin:12px 6px 0}
   #game>.order{grid-column:1;grid-row:5;margin:12px 0 0}
   #game>.tips{grid-column:1;grid-row:6;margin-top:14px}
-  #game>.tips>.bubble.side,#game>.tips>.tutbox.side{font-size:15px;line-height:1.35}
+  #game>.tips>.bubble.side{font-size:15px;line-height:1.35}
+  #game>.tips>.tutbox.side p{font-size:22px;line-height:1.3}
   /* la góndola, en su vitrina: azul noche con filete dorado */
   #game::before{content:"";grid-column:2;grid-row:2/-1;border-radius:6px;
     background:radial-gradient(100% 80% at 50% 40%,#15225a,#0b1330);box-shadow:inset 0 0 0 2px #c9a04a,inset 0 0 0 5px #0b1024,inset 0 0 0 6px rgba(201,160,74,.45),inset 0 10px 30px rgba(0,0,0,.55)}
@@ -531,7 +537,9 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.hud .stat .k{font-size:11px}
   #game>.bar{margin-top:8px}
   #game>.tips{margin-top:8px}
-  #game>.tips>.bubble.side,#game>.tips>.tutbox.side{font-size:13px;padding:6px 8px 6px 10px}
+  #game>.tips>.bubble.side{font-size:13px;padding:6px 8px 6px 10px}
+  #game>.tips>.tutbox.side .th{font-size:15px}
+  #game>.tips>.tutbox.side p{font-size:16px;padding:7px 10px 9px}
   #board .shutter .tag{font-size:10px;line-height:1}
   #board .shutter .tag b{font-size:13px}
   #home>.top{height:clamp(52px,15vh,80px);padding-top:8px}
@@ -946,7 +954,7 @@ const COLORS = ['#74b9e6','#ffffff','#c2272d','#f2b632','#2f8a87'];
 // reiniciar, lugar libre, barrio, Aventura, Partida del día, Configuración, Cómo jugar.
 const TIPS = {
   1:'Arrastrá un producto a otro estante. Juntá 3 iguales en un estante y se venden.',
-  2:'Los productos oscuros están atrás. Vaciá el frente del estante y pasan adelante.',
+  2:'Los productos oscuros no se pueden mover. Vaciá el frente de su estante y pasan adelante.',
   3:'Usá pocos movimientos para ganar más estrellas.',
   16:'Hacé las ventas que pide el cartel de la persiana y se abre.',
   31:'Los pliegos de la rotativa funcionan como estantes, aunque se vean cortados.',
@@ -2635,8 +2643,8 @@ const TUT = (() => {
   const STEPS = [
     ['Arrastrá un producto a otro estante.', e => e.how === 'drag', 'drag', [0, 'alfajor', 1]],
     ['También podés tocar un producto y después tocar otro estante.', e => e.how === 'tap', 'tap', [3, 'mate', 2]],
-    ['Juntá 3 productos iguales en un estante. Se venden y suman 100 puntos.', e => e.sold, 'drag', null],
-    ['Los productos oscuros están atrás. Pasan al frente cuando el frente del estante queda vacío.', e => e.revealed, 'drag', null],
+    ['Juntá 3 productos iguales en un estante para venderlos. Cada venta suma 100 puntos.', e => e.sold, 'drag', null],
+    ['Los productos oscuros no se pueden mover. Pasan al frente cuando el frente de su estante queda vacío.', e => e.revealed, 'drag', null],
     ['Vendé todos los productos de la góndola para ganar el nivel.', () => false, 'drag', null]
   ];
   const img = t => `<img src="${SPR(t)}" alt="${nameOf(t)}">`;
@@ -2646,7 +2654,7 @@ const TUT = (() => {
   };
   // [título, dibujo, texto]
   const CARDS = [
-    ['Movimientos', '<div class="stat moves"><span class="k">Movimientos</span><span class="v">12</span></div>', 'Cada movimiento resta 1. Si llegás a 0 antes de vaciar la góndola, perdés.'],
+    ['Movimientos', '<div class="stat moves"><span class="k">Movimientos</span><span class="v">12</span></div>', 'Tenés un límite de movimientos para vender todos los productos. Si llegás a 0 antes, se termina la partida.'],
     ['Estrellas', `<div class="stars">${STAR(true) + STAR(true) + STAR(true)}</div>`, 'Ganá con menos movimientos para sumar más estrellas, hasta 3.'],
     ['Deshacer', `<div class="ico">${ICON.undo}Deshacer</div>`, 'Tocá Deshacer para volver atrás el último movimiento.'],
     ['Pista', `<div class="ico">${ICON.hint}Pista</div>`, 'Tocá Pista para ver un movimiento que sirve. Tenés 3 por nivel.'],
@@ -2660,7 +2668,7 @@ const TUT = (() => {
   // Tarjetas después de jugar. Ganar ya se aprende en el último paso. Las mecánicas no van acá en ninguna versión:
   // cada una tiene su tarjeta antes del nivel donde aparece por primera vez (mechCards).
   // Corta (la de siempre): Movimientos y Estrellas. Larga (para comparar desde Debug): suma Deshacer y Pista.
-  const SHORT = ['Movimientos', 'Estrellas'], LONG = ['Movimientos', 'Estrellas', 'Deshacer', 'Pista'];
+  const SHORT = ['Movimientos'], LONG = ['Movimientos', 'Estrellas', 'Deshacer', 'Pista'];
   const largo = () => { try { return P12.prueba && localStorage.getItem('kiosco-tut-largo') === '1'; } catch (e) { return false; } };
   const deck = () => CARDS.filter(c => (largo() ? LONG : SHORT).includes(c[0]));
   let i = 0, onDone = null, fromCfg = false, box = null, skip = null;
@@ -2673,7 +2681,8 @@ const TUT = (() => {
     if (box) box.remove();
     box = document.createElement('div'); box.className = 'tutbox'; $('#board').appendChild(box);
     // reservo lugar para el texto más largo, así la góndola no salta entre pasos
-    box.textContent = STEPS.reduce((a, s) => s[0].length > a.length ? s[0] : a, '');
+    box.innerHTML = '<div class="th">Cómo jugar<span></span></div><p></p>';
+    box.querySelector('p').textContent = STEPS.reduce((a, s) => s[0].length > a.length ? s[0] : a, '');
     box.style.minHeight = ''; placeTips(); box.style.minHeight = box.offsetHeight + 'px'; layout(); render(true);
     if (skip) skip.remove();
     skip = document.createElement('button'); skip.className = 'tag'; skip.textContent = fromCfg ? 'Cerrar' : 'Saltar';
@@ -2686,7 +2695,7 @@ const TUT = (() => {
   // lo que ya pasó en la góndola: hubo venta, algo de atrás pasó al frente
   let seen = { sold: false, revealed: false }, prev = null, watch = null;
   const state = () => ({ m: compact().m, backs: G.sh.reduce((a, x) => a + x.b.length, 0) });
-  function step() { box.textContent = STEPS[i][0]; clearHint(); }
+  function step() { box.querySelector('p').textContent = STEPS[i][0]; box.querySelector('.th span').textContent = `${i + 1} / ${STEPS.length}`; clearHint(); }
   // la mano: se vuelve a mostrar sola mientras no estés moviendo nada
   function guide() {
     if (!G || G.mode !== 'tut' || G.over || !box) return;
@@ -2722,7 +2731,7 @@ const TUT = (() => {
     if (box) { box.remove(); box = null; }
     const D = deck(), [title, pic, txt] = D[k], lastOne = k === D.length - 1;
     modal(`<div class="sign"><h1>${title}</h1></div><div class="body">
-      <div class="tutpic">${pic}</div><p>${txt}</p><div class="tutstep">${k + 1} / ${D.length}</div>
+      <div class="tutpic">${pic}</div><p>${txt}</p>${D.length > 1 ? `<div class="tutstep">${k + 1} / ${D.length}</div>` : ''}
       <div class="btns">${lastOne ? '' : `<button class="tag" id="tutSkip">${fromCfg ? 'Cerrar' : 'Saltar'}</button>`}<button class="tag red" id="tutNext">${lastOne ? 'Listo' : 'Siguiente'}</button></div></div>`);
     $('#tutNext').onclick = () => lastOne ? finish() : cards(k + 1);
     if ($('#tutSkip')) $('#tutSkip').onclick = finish;
