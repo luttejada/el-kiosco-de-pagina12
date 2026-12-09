@@ -763,6 +763,22 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #ad .adtest{align-self:center;margin-top:12px;height:44px;padding:0 16px;border-radius:6px;border:2px dashed #888;background:transparent;color:#bbb;font-size:14px;cursor:pointer}
 /* botones que muestran un anuncio: llevan el ícono de pantalla con "play" */
 .adico{width:18px;height:18px;flex:none}
+/* ---------- Debug (solo en la prueba) ---------- */
+#dbgTab{position:fixed;left:6px;bottom:6px;z-index:500;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;padding:9px 10px;background:rgba(17,17,17,.78);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;cursor:pointer}
+#dbg{position:fixed;left:0;bottom:0;z-index:501;width:min(100vw,380px);max-height:100vh;max-height:100dvh;overflow:auto;background:rgba(18,22,28,.96);color:#e8e8e8;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px 10px 14px;border-top:2px solid #f2b632;border-right:2px solid #f2b632;box-sizing:border-box;text-align:left}
+#dbg[hidden]{display:none}
+#dbg .dh{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px}
+#dbg .dh b{font-size:13px;letter-spacing:1.5px;color:#f2b632}
+#dbg pre{margin:0 0 6px;padding:6px 8px;background:#0b0e12;border-radius:5px;white-space:pre-wrap;font:inherit;color:#bfe3c0}
+#dbg details{margin:4px 0;border-top:1px solid rgba(255,255,255,.15);padding-top:4px}
+#dbg summary{cursor:pointer;font-weight:700;color:#f2b632;padding:3px 0}
+#dbg .dr{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0;align-items:center}
+#dbg .dr>span{color:#9aa4b0;margin-right:2px}
+#dbg button{font:inherit;color:#fff;background:#2b3440;border:1px solid #566;border-radius:5px;padding:6px 8px;min-height:32px;cursor:pointer}
+#dbg button:hover:not(:disabled){background:#3a4655}
+#dbg button.on{background:#c2272d;border-color:rgba(255,255,255,.6)}
+#dbg button:disabled{opacity:.35;cursor:default}
+#dbg input{font:inherit;width:64px;padding:6px;background:#0b0e12;color:#fff;border:1px solid #566;border-radius:5px;min-height:32px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -1180,11 +1196,21 @@ const APP = (() => {
 const P12 = {
   // Debug (botones de prueba en Configuración): solo en la PC de desarrollo, en GitHub Pages y en el HTML único abierto como archivo, nunca en la versión de Página/12
   prueba: location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$|\.github\.io$/.test(location.hostname),
-  get asociado() {
-    let forzado = false;
-    try { forzado = this.prueba && localStorage.getItem('kiosco-asociado-prueba') === '1'; } catch (e) {}
-    return APP.cfg || forzado || (this.prueba && /[?&]asociado=(1|si|true)/.test(location.search));
+  // Tipo de cuenta: 'aso' (Asociado), 'free' (con sesión, no Asociado) o 'out' (sin sesión).
+  // En la prueba se elige en el panel Debug (queda guardado y recarga el juego) o con ?cuenta=aso|free|out en el link.
+  // Dentro de la App: cfg=1 es Asociado; con userId es 'free'; sin userId es 'out' (modo local).
+  get cuenta() {
+    if (APP.cfg) return 'aso';
+    if (!this.prueba) return APP.app ? 'free' : 'out';
+    const m = location.search.match(/[?&]cuenta=(aso|free|out)\b/);
+    if (m) return m[1];
+    if (/[?&]asociado=(1|si|true)/.test(location.search)) return 'aso';
+    let g = null, viejo = null;
+    try { g = localStorage.getItem('kiosco-cuenta-prueba'); viejo = localStorage.getItem('kiosco-asociado-prueba'); } catch (e) {}
+    return g === 'aso' || g === 'free' || g === 'out' ? g : viejo === '1' ? 'aso' : 'free';
   },
+  get asociado() { return this.cuenta === 'aso'; },
+  get logueado() { return this.cuenta !== 'out'; },
   // resultado de la Partida del día para la App: un objeto (no texto JSON), solo al origen de la App, Medal igual a contracts.medal
   resultado(contracts) {
     const msg = { Medal: contracts.medal, contracts };
@@ -1194,6 +1220,23 @@ const P12 = {
   // eventos internos: solo se anotan en la consola de prueba (a la App va únicamente el resultado de la Partida del día)
   enviar(ev, datos) { if (TEST || /[?&]debug/.test(location.search)) console.log('[P12]', ev, datos); }
 };
+/* ---------- Debug (solo en la prueba: PC, GitHub Pages y el HTML único abierto como archivo) ----------
+   Pedido de Joaco (Slack, 09/12/2026): el debug tiene que poder desbloquear todos los niveles, recargar el juego como
+   Asociado / Free / Deslogueado y frenar o modificar todo lo que el juego tenga. El panel está más abajo (DBGUI);
+   acá quedan solo las opciones que otras partes del juego consultan. En Página/12 (Vercel) P12.prueba es false: todo esto no hace nada. */
+const DBG = (() => {
+  const KEY = 'kiosco-dbg'; let F = {};
+  try { F = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const g = k => P12.prueba && !!F[k];
+  return {
+    get todos() { return g('todos'); },           // todos los niveles de Aventura abiertos
+    get vidasInf() { return g('vidasInf'); },     // perder un nivel no gasta vidas
+    get congelar() { return g('congelar'); },     // el reloj de la próxima vida se frena
+    get adRapido() { return g('adRapido'); },     // los anuncios duran 1 s en vez de 5 s
+    libre: false, stars: 0,                       // libre: salta el candado de Asociados una sola vez; stars: fuerza las estrellas al ganar
+    toggle(k) { F[k] = !F[k]; try { localStorage.setItem(KEY, JSON.stringify(F)); } catch (e) {} return !!F[k]; }
+  };
+})();
 // Versión vidas: en la prueba (PC y GitHub Pages) Asociate no sale del juego: te hace Asociado con una animación.
 // Se deshace en Configuración > Debug. En Página/12 abre la página de socios como siempre.
 const asociate = () => {
@@ -1209,15 +1252,15 @@ const asociate = () => {
    Devuelve una promesa: true si se ganó el premio. Los Asociados nunca ven anuncios: reciben el premio directo. */
 const AD_ICO = '<svg class="adico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M10 8.3v5.4l4.6-2.7z" fill="currentColor"/><path d="M8 21h8"/></svg>';
 const AD = (() => {
-  const SEG = 5, KEY = 'kiosco-anuncios';
-  let on = false;
+  const KEY = 'kiosco-anuncios';
+  let on = false, SEG = 5;
   // cuántos anuncios vio hoy (para la invitación a asociarse y para Debug)
   function hoy() { let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {} if (d.fecha !== APP.hoy()) d = { fecha: APP.hoy(), vistos: 0, total: d.total || 0 }; return d; }
   function suma() { const d = hoy(); d.vistos++; d.total = (d.total || 0) + 1; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function ver(premio) {
     if (P12.asociado) return Promise.resolve(true);
     if (on) return Promise.resolve(false);
-    on = true; clearSel();
+    on = true; clearSel(); SEG = DBG.adRapido ? 1 : 5;
     const el = $('#ad');
     el.innerHTML = `<div class="adtop"><span class="adlbl">Anuncio</span><span class="adt" id="adT">${SEG}</span></div>
       <div class="adbar"><i id="adBar"></i></div>
@@ -1261,7 +1304,7 @@ const limitado = () => !!G && G.mode === 'av' && !P12.asociado;
 // Aventura: los niveles 1 a 10 son para todos; desde el 11, solo Asociados (Joaco en Slack, 27/11/2026; Lutte, 01/12/2026).
 // Las vidas valen para todos dentro de lo que cada uno puede jugar.
 const AV_LIBRES = 10;
-const avLibre = n => P12.asociado || n <= AV_LIBRES;
+const avLibre = n => P12.asociado || n <= AV_LIBRES || DBG.todos || DBG.libre;
 const AV_ASO = 'Los niveles 1 a 10 de Aventura son para todos. Desde el nivel 11, Aventura es exclusiva para Asociados de Página/12.';
 // cartel de lo exclusivo para Asociados: Asociate abre la página de Página/12 en otra pestaña, así no se pierde el juego
 const exclusivo = txt => modal(`<div class="sign"><h1>Exclusivo para Asociados</h1></div><div class="body"><p>${txt}</p>
@@ -1384,9 +1427,13 @@ var VIDAS = (() => {
       const d = Date.parse(r.headers.get('Date') || ''); if (d) { off = d - Date.now(); pintar(); }
     }).catch(() => {});
   } catch (e) {}
+  let lastSync = 0;
   function sync() {
     load();
     const aso = P12.asociado, now = ahora();
+    // Debug: con el reloj congelado, el tiempo que pasa se le suma a la hora de inicio y la próxima vida nunca llega
+    if (DBG.congelar && lastSync && V.t != null) V.t += now - lastSync;
+    lastSync = now;
     if (aso !== V.aso) { V.n = aso ? MAXA : Math.min(V.n, MAXN); V.t = null; V.aso = aso; }
     // si la hora volvió para atrás más de 1 minuto (reloj atrasado a mano), la vida que se estaba cargando empieza de nuevo
     if (V.visto && now < V.visto - 60000 && V.t != null) V.t = now;
@@ -1409,7 +1456,7 @@ var VIDAS = (() => {
   if (V.juego && (V.juego.tab === TAB || !(V.juego.hb && ahora() - V.juego.hb < 15000))) {
     V.n = Math.max(0, V.n - 1); if (!P12.asociado && V.t == null) V.t = ahora(); V.juego = null; store();
   }
-  const hay = () => (sync(), V.n > 0);
+  const hay = () => (sync(), V.n > 0 || DBG.vidasInf);
   const falta = () => (sync(), V.t == null ? 0 : Math.max(0, V.t + REC - ahora()));
   // cuánto falta para la próxima vida, en minutos ("13 min"); en el último minuto, en segundos ("45 s"). Ver documentos/INVESTIGACION.md
   const reloj = ms => ms > 60000 ? Math.ceil(ms / 60000) + ' min' : Math.max(1, Math.ceil(ms / 1000)) + ' s';
@@ -1421,6 +1468,7 @@ var VIDAS = (() => {
   // perdió un nivel de Aventura: devuelve el aviso para la tarjeta
   function perder() {
     sync(); V.juego = null;
+    if (DBG.vidasInf) { store(); return nota('Debug: vidas infinitas, no se gastó ninguna.'); }
     if (!P12.asociado && PERFIL.perdona()) { store(); bump(0); return nota(`Esta no cuenta: seguís con ${vidasTxt(V.n)}.`); }
     V.n = Math.max(0, V.n - 1);
     if (!P12.asociado && V.t == null) V.t = ahora();
@@ -1500,7 +1548,11 @@ var VIDAS = (() => {
   function sumarAd() { sync(); V.n = Math.min(MAXN, V.n + 1); if (V.n >= MAXN) V.t = null; store(); bump(1); }
   function poner(k) { sync(); V.n = Math.max(0, Math.min(max(), k)); V.t = V.n < MAXN && !P12.asociado ? ahora() : null; store(); pintar(); }
   function reset() { V = { n: max(), t: null, aso: P12.asociado, juego: null, visto: ahora() }; store(); }
-  return { sumarAd, hay, perder, ganar, enCurso, latido, pintar, sinVidas, sync, poner, reset, MAXN, MAXA, get n() { sync(); return V.n; } };
+  // debug: la próxima vida llega ya (adelanta el reloj 20 minutos)
+  function adelantar() { sync(); if (V.t != null) { V.t -= REC; store(); } sync(); pintar(); }
+  // debug: salir o recargar en medio de un nivel no cobra la vida
+  function sinCobro() { load(); V.juego = null; store(); }
+  return { falta, adelantar, sinCobro, sumarAd, hay, perder, ganar, enCurso, latido, pintar, sinVidas, sync, poner, reset, MAXN, MAXA, get n() { sync(); return V.n; } };
 })();
 
 // invitación a asociarse cuando le va bien (3 estrellas en Aventura), si el perfil dice que es buen momento
@@ -1525,7 +1577,7 @@ function resumenSemana() {
 // Asociate de prueba: animación de bienvenida
 const ASOC = {
   debug() {
-    try { localStorage.setItem('kiosco-asociado-prueba', '1'); } catch (e) {}
+    try { localStorage.setItem('kiosco-cuenta-prueba', 'aso'); } catch (e) {}
     VIDAS.sync();
     const chispas = Array.from({ length: 18 }, (_, i) => {
       const a = i / 18 * Math.PI * 2, d = 70 + Math.random() * 50;
@@ -2108,6 +2160,7 @@ function checkEnd() {
 function starsFor() {
   // El mínimo (par) es el de una máquina que ve todo: una persona casi nunca lo iguala.
   // 3 estrellas: usar hasta la mitad del margen; 2: hasta el 80 %; 1: el resto.
+  if (DBG.stars) return DBG.stars;   // debug: Ganar con 1, 2 o 3 estrellas
   const L = G.L, extra = L.moves - L.par;
   // niveles generados: umbrales fijos que dependen solo del mínimo, no de los movimientos que se dieron
   if (L.s3) return G.used <= L.s3 ? 3 : G.used <= L.s2 ? 2 : 1;
@@ -2305,7 +2358,7 @@ function modal(html) {
     if (G && G.proc) {
       // en el modo procedural, el nivel actual siempre sale del modelo (puede tener más movimientos tras perder)
       if ((a === 'next' || a === 'retry') && !VIDAS.hay()) return VIDAS.sinVidas();
-      if (a === 'next') PROC.play(); else if (a === 'retry') (G.n === PROC.S.n ? PROC.play(true) : startLevel(G.n, true, G.L)); else PROC.map();
+      if (a === 'next') { if (DBG.todos && G.n !== PROC.S.n) PROC.replay(G.n + 1); else PROC.play(); } else if (a === 'retry') (G.n === PROC.S.n ? PROC.play(true) : startLevel(G.n, true, G.L)); else PROC.map();
       return;
     }
     if (a === 'next') startLevel(G.n + 1); else if (a === 'retry') startLevel(G.n, true); else { buildMap(); show('#map'); }
@@ -2882,7 +2935,7 @@ PROC = (() => {
     const num = n => `<b${n > 99 ? ' class="n3"' : ''}>${String(n).padStart(2, '0')}</b>`;
     let h = '';
     // se ven los niveles hasta el 100 (o 10 más adelante del actual, si ya pasó el 90); después, casilleros con "?"
-    const last = Math.min(MAX, Math.max(100, S.n + AHEAD));
+    const last = DBG.todos ? MAX : Math.min(MAX, Math.max(100, S.n + AHEAD));
     for (let n = 1; n <= last + (last < MAX ? 5 + (5 - last % 5) % 5 : 0); n++) {
       if ((n - 1) % 20 === 0 && n <= last) h += (n > 1 ? '</div>' : '') + `<div class="sect">${barrioOf(n).name}</div><div class="row">`;
       else if ((n - 1) % 5 === 0) h += '</div><div class="row">';
@@ -2890,6 +2943,7 @@ PROC = (() => {
       if (n < S.n) h += tile(n, ' done', num(n) + stars(S.done[n] || 0), false);
       else if (n === S.n && !avLibre(n)) h += tile(n, ' lock aso', lockIco + num(n) + stars(0), false);
       else if (n === S.n) h += tile(n, ' cur', num(n) + stars(0), false);
+      else if (DBG.todos) h += tile(n, ' dbgopen', num(n) + stars(S.done[n] || 0), false);   // debug: todos los niveles abiertos
       else h += tile(n, ' lock', lockIco + num(n) + stars(0), true);
     }
     h += `</div>${last < MAX ? '<p class="note">Seguí jugando para desbloquear más niveles.</p>' : ''}`;
@@ -2897,13 +2951,21 @@ PROC = (() => {
     const cur = box.querySelector('.lvl.cur');
     if (cur) cur.onclick = () => play();
     box.querySelectorAll('.lvl.aso').forEach(b => b.onclick = () => exclusivo(AV_ASO));
-    box.querySelectorAll('.lvl.done').forEach(b => b.onclick = () => replay(+b.dataset.n));
+    box.querySelectorAll('.lvl.done, .lvl.dbgopen').forEach(b => b.onclick = () => replay(+b.dataset.n));
     show('#map'); VIDAS.pintar(); (cur || box.querySelector('.lvl.aso') || box.querySelector('.lvl:last-of-type')).scrollIntoView({ block: 'center' });
     prepare();
   }
   function reset() { S = fresh(); S.resetAt = Date.now(); pending = null; store(); NUBE.subir(); }
+  // debug: el nivel actual pasa a ser n; los anteriores sin estrellas quedan con 3
+  function ir(n) {
+    n = clamp(Math.round(+n) || 1, 1, MAX);
+    for (let i = 1; i < n; i++) if (!S.done[i]) S.done[i] = 3;
+    S.n = n; S.cur = null; S.fails = 0; store(); NUBE.subir(); prepare();
+  }
+  // debug: todos los niveles anteriores al actual quedan con k estrellas
+  function estrellas(k) { for (let i = 1; i < S.n; i++) S.done[i] = k; store(); NUBE.subir(); }
   NUBE.bajar(true);   // al abrir el juego
-  return { ev, begin, done, play, map, reset, breakNote, barrioOf, makeDia, makeFija, learnDia, MAX, BARRIOS, get S() { return S; } };
+  return { ir, estrellas, replay, ev, begin, done, play, map, reset, breakNote, barrioOf, makeDia, makeFija, learnDia, MAX, BARRIOS, get S() { return S; } };
 })();
 
 /* ---------- Partida del día ----------
@@ -3168,15 +3230,7 @@ const CFG = (() => {
     modal(`<div class="sign"><h1>Configuración</h1></div><div class="body">
       <button class="tag cfgbtn" id="cfgTut">Cómo jugar</button>
       ${P12.prueba ? `<button class="tag cfgbtn" id="cfgReset">Borrar progreso</button>
-      <div class="cfgsec">Debug</div>
-      <button class="tag cfgbtn" id="cfgAso">Asociado: ${P12.asociado ? 'SÍ' : 'NO'}</button>
-      <button class="tag cfgbtn" id="cfgV0">Vidas: dejar en 0</button>
-      <button class="tag cfgbtn" id="cfgVmax">Vidas: llenar</button>
-      <button class="tag cfgbtn" id="cfgPerfil">Ver perfil del jugador</button>
-      <button class="tag cfgbtn" id="cfgSemana">Probar resumen semanal</button>
-      <button class="tag cfgbtn" id="cfgTutLen">Cómo jugar: ${TUT.largo() ? 'largo' : 'corto'}</button>
-      ${midDia ? '' : `<button class="tag cfgbtn" id="cfgDiaAdapt">Partida del día: ${DIA.adapt() ? 'adaptativa' : 'fija'}</button>`}
-      ${midDia ? '' : '<button class="tag cfgbtn" id="cfgDia">Reiniciar Partida del día</button>'}` : ''}
+      <button class="tag cfgbtn" id="cfgDbg">Debug</button>` : ''}
       <div class="btns"><button class="tag red" data-a="close">Cerrar</button></div></div>`);
     if ($('#cfgTut')) $('#cfgTut').onclick = () => {
       // Versión vidas: Cómo jugar usa la pantalla de juego, así que en pleno nivel de Aventura es salir del nivel
@@ -3191,61 +3245,7 @@ const CFG = (() => {
       const back = midDia ? () => DIA.play() : !$('#home').classList.contains('off') ? HOME.show : (G && G.mode === 'test') ? () => { buildMap(); show('#map'); } : P12.asociado ? PROC.map : HOME.show;
       TUT.run(back, true);
     };
-    if ($('#cfgAso')) $('#cfgAso').onclick = () => {
-      try { localStorage.setItem('kiosco-asociado-prueba', P12.asociado ? '0' : '1'); } catch (e) {}
-      VIDAS.sync();
-      if (!$('#home').classList.contains('off')) HOME.show();
-      if (!$('#map').classList.contains('off')) PROC.map();
-      open();
-    };
-    const repintar = () => { if (!$('#home').classList.contains('off')) HOME.show(); if (!$('#map').classList.contains('off')) VIDAS.pintar(); };
-    if ($('#cfgV0')) $('#cfgV0').onclick = () => { VIDAS.poner(0); repintar(); $('#modal').classList.add('off'); };
-    if ($('#cfgVmax')) $('#cfgVmax').onclick = () => { VIDAS.poner(99); repintar(); $('#modal').classList.add('off'); };
-    if ($('#cfgPerfil')) $('#cfgPerfil').onclick = () => {
-      const F = PERFIL.F, d = F.dias[APP.hoy()] || { s: 0, g: 0, p: 0, e: 0, sv: 0 };
-      const h = F.horas.indexOf(Math.max(...F.horas));
-      const fila = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
-      modal(`<div class="sign"><h1>Perfil del jugador</h1><div class="sub">Debug</div></div><div class="body"><div class="semana">
-        ${fila('Riesgo de abandono', Math.round(PERFIL.riesgo() * 100) + ' %')}
-        ${fila('Vidas', VIDAS.n)}
-        ${fila('Sesiones', F.sesiones)}
-        ${fila('Hora en que más juega', F.sesiones ? h + ' h' : '-')}
-        ${fila('Hoy: minutos jugando', Math.round(d.s / 60))}
-        ${fila('Hoy: ganados / perdidos', d.g + ' / ' + d.p)}
-        ${fila('Hoy: veces sin vidas', d.sv)}
-        ${fila('Minutos para volver sin vidas', F.esperas.length ? F.esperas.join(', ') : '-')}
-        ${fila('Derrotas seguidas (nivel actual)', PROC.S.fails)}
-        ${fila('Habilidad (D) / esfuerzo (effP)', PROC.S.D.toFixed(2) + ' / ' + PROC.S.effP.toFixed(2))}
-        ${fila('Racha', PERFIL.racha() + ' días')}
-        ${fila('Invitaciones vistas / cerradas', F.ofertas + ' / ' + F.ofertasCerradas)}
-        ${fila('Toques en Asociate', F.asociate)}
-        ${fila('Perdón de vida usado hoy', F.perdonDia === APP.hoy() ? 'Sí' : 'No')}
-        </div><div class="btns"><button class="tag red" data-a="close">Cerrar</button></div></div>`);
-    };
-    if ($('#cfgSemana')) $('#cfgSemana').onclick = () => {
-      // simula una semana anterior jugada y vuelve a mostrar el resumen
-      const F = PERFIL.F, hoy = APP.hoy(), dow = (new Date(hoy + 'T12:00:00Z').getUTCDay() + 6) % 7, lunes = sumaDias(hoy, -dow);
-      for (let i = 1; i <= 7; i++) if (i !== 3 && i !== 6) F.dias[sumaDias(lunes, -i)] = F.dias[sumaDias(lunes, -i)] || { s: 600, g: 3, p: 1, e: 7, sv: 0 };
-      F.resumen = sumaDias(lunes, -7); PERFIL.store();
-      if (!resumenSemana()) $('#modal').classList.add('off');
-    };
-    if ($('#cfgDia')) $('#cfgDia').onclick = () => {
-      DIA.reset();
-      if (!$('#home').classList.contains('off')) HOME.show();
-      $('#cfgDia').textContent = 'Partida del día reiniciada';
-      $('#cfgDia').disabled = true;
-    };
-    // debug: fija = la misma góndola para todos ese día (la de Página/12); adaptativa = armada según cómo jugás (algoritmo de Aventura)
-    if ($('#cfgDiaAdapt')) $('#cfgDiaAdapt').onclick = () => {
-      try { localStorage.setItem('kiosco-dia-adapt', DIA.adapt() ? '0' : '1'); } catch (e) {}
-      DIA.reset();
-      if (!$('#home').classList.contains('off')) HOME.show();
-      open();
-    };
-    if ($('#cfgTutLen')) $('#cfgTutLen').onclick = () => {
-      try { localStorage.setItem('kiosco-tut-largo', TUT.largo() ? '0' : '1'); } catch (e) {}
-      open();
-    };
+    if ($('#cfgDbg')) $('#cfgDbg').onclick = () => { $('#modal').classList.add('off'); DBGUI.abrir(); };
     if ($('#cfgReset')) $('#cfgReset').onclick = () => {
       modal(`<div class="sign"><h1>¿Borrar progreso?</h1></div><div class="body">
         <p>Se borran tus niveles y estrellas de Aventura${P12.prueba ? ', tus partidas de hoy y tus mejores puntajes de la Partida del día' : ''}. Cómo jugar vuelve a aparecer. No se puede deshacer.</p>
@@ -3430,7 +3430,154 @@ if (TEST) {
     <div class="btns"><button class="tag red" id="btnStart">Empezar</button></div></div>`);
   $('#btnStart').onclick = () => { LOG('empezar'); startLevel(TEST.from); };
 }
-window.__kiosco = { get G() { return G; }, get proc() { return PROC.S; }, PROC, DIA, TUT, HOME, P12, APP, get P() { return P; }, relayout() { layout(); render(true); }, doMove, undo, startLevel, compact, shelfAt, isOpen, freeSlot, shelfRect };
+/* ---------- Panel Debug ----------
+   Pedido de Joaco (Slack, 09/12/2026). Solo existe en la prueba (PC, GitHub Pages, HTML único abierto como archivo).
+   Se abre con la pestaña DEBUG (abajo a la izquierda), con la tecla ` o desde Configuración. Queda abierto mientras se juega. */
+const DBGUI = (() => {
+  if (!P12.prueba) return { abrir() {} };
+  const NOMBRE = { aso: 'Asociado', free: 'Free (con sesión)', out: 'Deslogueado' };
+  const root = document.createElement('div'); root.id = 'dbg'; root.hidden = true;
+  const b = (id, txt) => `<button id="d_${id}">${txt}</button>`;
+  root.innerHTML = `<div class="dh"><b>DEBUG</b><button id="d_x">Cerrar</button></div>
+    <pre id="d_info"></pre>
+    <details open><summary>Cuenta (recarga el juego)</summary><div class="dr">${b('c_aso', 'Asociado')}${b('c_free', 'Free')}${b('c_out', 'Deslogueado')}</div></details>
+    <details open><summary>Niveles de Aventura</summary>
+      <div class="dr">${b('todos', '')}</div>
+      <div class="dr"><input id="d_n" type="number" min="1" max="${PROC.MAX}" value="1" inputmode="numeric" aria-label="Número de nivel">${b('ir', 'Ir al nivel')}${b('jugar', 'Jugar nivel')}</div>
+      <div class="dr">${b('e3', '3★ a los anteriores')}${b('e0', 'Borrar estrellas')}</div></details>
+    <details open><summary>Vidas y reloj</summary>
+      <div class="dr"><span>Poner</span>${b('v0', '0')}${b('v1', '1')}${b('v3', '3')}${b('vmax', 'Llenar')}</div>
+      <div class="dr">${b('vinf', '')}${b('vcong', '')}${b('vadel', 'Llega 1 vida ya')}</div></details>
+    <details open><summary>Nivel en curso</summary>
+      <div class="dr"><span>Movimientos</span>${b('m-3', '−3')}${b('m+3', '+3')}${b('m+10', '+10')}</div>
+      <div class="dr">${b('hint', 'Pistas +1')}${b('undo', 'Deshacer +3')}${b('pts', 'Puntos +500')}</div>
+      <div class="dr"><span>Ganar con</span>${b('g1', '1★')}${b('g2', '2★')}${b('g3', '3★')}${b('perder', 'Perder')}</div>
+      <div class="dr">${b('retry', 'Reiniciar sin cobrar vida')}</div></details>
+    <details><summary>Partida del día</summary>
+      <div class="dr">${b('dreset', 'Reiniciar partidas de hoy')}${b('dadapt', '')}${b('drec', 'Borrar récords')}</div></details>
+    <details><summary>Anuncios</summary>
+      <div class="dr">${b('adr', '')}${b('adreset', 'Reiniciar contador de hoy')}</div></details>
+    <details><summary>Pantallas y datos</summary>
+      <div class="dr">${b('tut', 'Ver Cómo jugar')}${b('tutlen', '')}${b('olvidar', 'Olvidar tutoriales')}</div>
+      <div class="dr">${b('semana', 'Resumen semanal')}${b('perfil', 'Perfil del jugador')}${b('borrar', 'Borrar progreso')}</div></details>`;
+  const tab = document.createElement('button'); tab.id = 'dbgTab'; tab.textContent = 'DEBUG';
+  tab.setAttribute('aria-label', 'Abrir el panel Debug');
+  document.body.append(root, tab);
+
+  const D = id => document.getElementById('d_' + id);
+  const juego = () => !$('#game').classList.contains('off');
+  const act = () => !!G && !G.over && juego() && (G.mode === 'av' || G.mode === 'dia');
+  const num = () => Math.max(1, Math.min(PROC.MAX, Math.round(+$('#d_n').value) || 1));
+  const visible = id => !$(id).classList.contains('off');
+  const redibujar = () => { if (visible('#map')) PROC.map(); else if (visible('#home')) HOME.show(); };
+  const lsGet = k => { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
+  const lsFlip = k => { try { localStorage.setItem(k, lsGet(k) ? '0' : '1'); } catch (e) {} };
+  const SN = v => v ? 'SÍ' : 'NO';
+
+  // cambia el tipo de cuenta y recarga el juego (una pestaña recargada en pleno nivel de Aventura cobraría 1 vida: acá no)
+  function cuenta(c) {
+    VIDAS.sinCobro();
+    try { localStorage.setItem('kiosco-cuenta-prueba', c); localStorage.removeItem('kiosco-asociado-prueba'); sessionStorage.setItem('kiosco-dbg-abierto', '1'); } catch (e) {}
+    const u = new URL(location.href); ['asociado', 'cuenta'].forEach(k => u.searchParams.delete(k));
+    location.replace(u.href);
+  }
+  const ganar = k => { if (!act()) return; DBG.stars = k; try { win(); } finally { DBG.stars = 0; } };
+  const mov = k => {
+    if (!act()) return;
+    const L = G.L, extra = L.moves - L.par, s3 = L.s3 || L.par + Math.floor(extra * .5), s2 = L.s2 || L.par + Math.floor(extra * .8);   // las estrellas no cambian
+    G.L = Object.assign({}, L, { moves: Math.max(G.used + 1, L.moves + k), s3, s2 }); hud();
+  };
+  const ACC = {
+    c_aso: () => cuenta('aso'), c_free: () => cuenta('free'), c_out: () => cuenta('out'),
+    todos: () => { DBG.toggle('todos'); if (visible('#map')) PROC.map(); },
+    ir: () => { PROC.ir(num()); redibujar(); },
+    jugar: () => { VIDAS.sinCobro(); DBG.libre = true; try { PROC.replay(num()); } finally { DBG.libre = false; } },
+    e3: () => { PROC.estrellas(3); redibujar(); }, e0: () => { PROC.estrellas(0); redibujar(); },
+    v0: () => VIDAS.poner(0), v1: () => VIDAS.poner(1), v3: () => VIDAS.poner(3), vmax: () => VIDAS.poner(99),
+    vinf: () => DBG.toggle('vidasInf'), vcong: () => DBG.toggle('congelar'), vadel: () => VIDAS.adelantar(),
+    'm-3': () => mov(-3), 'm+3': () => mov(3), 'm+10': () => mov(10),
+    hint: () => { if (act()) { G.hints += 1; hud(); } }, undo: () => { if (act()) { G.undos += 3; hud(); } }, pts: () => { if (act()) { G.score += 500; hud(); } },
+    g1: () => ganar(1), g2: () => ganar(2), g3: () => ganar(3),
+    perder: () => { if (act()) { G.cont = true; perderNivel('moves'); } },
+    retry: () => { if (G && juego() && G.mode === 'av') { VIDAS.sinCobro(); startLevel(G.n, true, G.L, 'av'); } },
+    dreset: () => { DIA.reset(); redibujar(); },
+    dadapt: () => { lsFlip('kiosco-dia-adapt'); DIA.reset(); redibujar(); },
+    drec: () => DIA.resetRecords(),
+    adr: () => DBG.toggle('adRapido'),
+    adreset: () => { try { localStorage.removeItem('kiosco-anuncios'); } catch (e) {} },
+    tut: () => { CFG.open(); $('#cfgTut').click(); },
+    tutlen: () => lsFlip('kiosco-tut-largo'),
+    olvidar: () => { P.tut = false; P.avIntro = false; P.vistas = {}; save(); },
+    semana: () => {
+      // simula una semana anterior jugada y vuelve a mostrar el resumen
+      const F = PERFIL.F, hoy = APP.hoy(), dow = (new Date(hoy + 'T12:00:00Z').getUTCDay() + 6) % 7, lunes = sumaDias(hoy, -dow);
+      for (let i = 1; i <= 7; i++) if (i !== 3 && i !== 6) F.dias[sumaDias(lunes, -i)] = F.dias[sumaDias(lunes, -i)] || { s: 600, g: 3, p: 1, e: 7, sv: 0 };
+      F.resumen = sumaDias(lunes, -7); PERFIL.store();
+      if (!resumenSemana()) $('#modal').classList.add('off');
+    },
+    perfil: () => {
+      const F = PERFIL.F, d = F.dias[APP.hoy()] || { s: 0, g: 0, p: 0, e: 0, sv: 0 };
+      const h = F.horas.indexOf(Math.max(...F.horas));
+      const fila = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+      modal(`<div class="sign"><h1>Perfil del jugador</h1><div class="sub">Debug</div></div><div class="body"><div class="semana">
+        ${fila('Riesgo de abandono', Math.round(PERFIL.riesgo() * 100) + ' %')}
+        ${fila('Vidas', VIDAS.n)}
+        ${fila('Sesiones', F.sesiones)}
+        ${fila('Hora en que más juega', F.sesiones ? h + ' h' : '-')}
+        ${fila('Hoy: minutos jugando', Math.round(d.s / 60))}
+        ${fila('Hoy: ganados / perdidos', d.g + ' / ' + d.p)}
+        ${fila('Hoy: veces sin vidas', d.sv)}
+        ${fila('Minutos para volver sin vidas', F.esperas.length ? F.esperas.join(', ') : '-')}
+        ${fila('Derrotas seguidas (nivel actual)', PROC.S.fails)}
+        ${fila('Habilidad (D) / esfuerzo (effP)', PROC.S.D.toFixed(2) + ' / ' + PROC.S.effP.toFixed(2))}
+        ${fila('Racha', PERFIL.racha() + ' días')}
+        ${fila('Invitaciones vistas / cerradas', F.ofertas + ' / ' + F.ofertasCerradas)}
+        ${fila('Toques en Asociate', F.asociate)}
+        ${fila('Perdón de vida usado hoy', F.perdonDia === APP.hoy() ? 'Sí' : 'No')}
+        </div><div class="btns"><button class="tag red" data-a="close">Cerrar</button></div></div>`);
+    },
+    borrar: () => { CFG.open(); $('#cfgReset').click(); }
+  };
+  const mm = ms => Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0');
+  function refrescar() {
+    if (root.hidden) return;
+    const aso = P12.asociado, n = VIDAS.n, S = PROC.S, ad = AD.hoy();
+    const estr = Object.values(S.done).reduce((a, x) => a + x, 0);
+    $('#d_info').textContent = [
+      `Cuenta: ${NOMBRE[P12.cuenta]}`,
+      `Vidas: ${n}/${aso ? VIDAS.MAXA : VIDAS.MAXN}${DBG.vidasInf ? ' (infinitas)' : ''}${!aso && n < VIDAS.MAXN ? ' · próxima en ' + mm(VIDAS.falta()) : ''}${DBG.congelar ? ' · reloj congelado' : ''}`,
+      `Aventura: nivel ${S.n} · ${estr} estrellas${DBG.todos ? ' · todos abiertos' : ''}`,
+      act() ? `En juego: ${G.mode === 'av' ? 'Aventura' : 'Partida del día'}${G.mode === 'av' ? ' ' + G.n : ''} · movs ${G.used}/${G.L.moves} · pistas ${G.hints} · deshacer ${G.undos} · puntos ${G.score}` : 'En juego: nada',
+      `Anuncios vistos hoy: ${ad.vistos}`].join('\n');
+    ['aso', 'free', 'out'].forEach(c => $('#d_c_' + c).classList.toggle('on', P12.cuenta === c));
+    const t = (id, txt, on) => { const e = D(id); e.textContent = txt; e.classList.toggle('on', on); };
+    t('todos', 'Todos los niveles abiertos: ' + SN(DBG.todos), DBG.todos);
+    t('vinf', 'Vidas infinitas: ' + SN(DBG.vidasInf), DBG.vidasInf);
+    t('vcong', 'Reloj de vidas congelado: ' + SN(DBG.congelar), DBG.congelar);
+    t('adr', 'Anuncios de 1 s: ' + SN(DBG.adRapido), DBG.adRapido);
+    t('dadapt', 'Partida del día: ' + (DIA.adapt() ? 'adaptativa' : 'fija'), DIA.adapt());
+    t('tutlen', 'Cómo jugar: ' + (TUT.largo() ? 'largo' : 'corto'), TUT.largo());
+    ['m-3', 'm+3', 'm+10', 'hint', 'undo', 'pts', 'g1', 'g2', 'g3', 'perder'].forEach(k => D(k).disabled = !act());
+    $('#d_retry').disabled = !(G && juego() && G.mode === 'av');
+  }
+  root.addEventListener('click', ev => {
+    const e = ev.target.closest('button'); if (!e) return;
+    if (e.id === 'd_x') return cerrar();
+    const f = ACC[e.id.slice(2)]; if (f) { f(); refrescar(); }
+  });
+  function abrir() { root.hidden = false; tab.hidden = true; try { sessionStorage.setItem('kiosco-dbg-abierto', '1'); } catch (e) {} refrescar(); }
+  function cerrar() { root.hidden = true; tab.hidden = false; try { sessionStorage.removeItem('kiosco-dbg-abierto'); } catch (e) {} }
+  tab.onclick = abrir;
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== '`' || /^(INPUT|TEXTAREA)$/.test((ev.target || {}).tagName || '')) return;
+    root.hidden ? abrir() : cerrar();
+  });
+  setInterval(refrescar, 500);
+  try { if (sessionStorage.getItem('kiosco-dbg-abierto')) abrir(); } catch (e) {}
+  return { abrir, cerrar };
+})();
+
+window.__kiosco = { DBG, DBGUI, VIDAS, get G() { return G; }, get proc() { return PROC.S; }, PROC, DIA, TUT, HOME, P12, APP, get P() { return P; }, relayout() { layout(); render(true); }, doMove, undo, startLevel, compact, shelfAt, isOpen, freeSlot, shelfRect };
 })();
 </script>
 </body>
