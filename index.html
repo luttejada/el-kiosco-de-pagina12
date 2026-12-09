@@ -280,6 +280,7 @@ button.tag:disabled{opacity:.5}
 .card .sign{margin:0;border-radius:0;border-width:0 0 3px}
 .card .body{padding:14px 18px 18px}
 .card p{margin:6px 0;font-size:16px;line-height:1.35;font-weight:500}
+.card p.mech{font-size:21px;line-height:1.3}
 .card .big{font-family:var(--slab);font-size:34px;margin:4px 0}
 .stars{display:flex;justify-content:center;gap:6px;margin:8px 0 4px}
 .stars svg{width:54px;height:54px}
@@ -850,7 +851,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
    Estado compacto: {m: ventas hechas, sh: [{f:[t|null x3], b:[[t|null x3], ...], k: ventas para abrir la persiana (0 = abierto)}],
                      cols, rows (para saber qué estantes están pegados; los que pasan de cols*rows son pliegos de la rotativa),
                      goal: {t, n} (pedido: n ventas del producto t; opcional), g: ventas del pedido hechas}
-   Productos especiales: 'caja' (ocupa un lugar, no se mueve, se abre con una venta en su estante o en uno pegado)
+   Productos especiales: 'caja' (ocupa un lugar, no se mueve, se abre con una venta en un estante pegado: un estante con caja no puede vender)
                          'caramelo' (completa cualquier venta: 2 iguales + 1 caramelo, o 3 caramelos) */
 (function (root) {
   const E = {};
@@ -1125,7 +1126,7 @@ const MECH = {
   persiana: { name: 'Persiana', vol: 'Nuevo: persiana', title: 'Bajó la persiana', tip: TIPS[16] },
   envuelto: { name: 'Envuelto', vol: 'Nuevo: envueltos', title: 'Llegó envuelto en diario', tip: TIPS[35] },
   rotativa: { name: 'Rotativa', vol: 'Nuevo: rotativa', title: 'Arrancó la rotativa', tip: TIPS[31] },
-  caja: { name: 'Caja', vol: 'Nuevo: caja', title: 'Llegó el reparto', tip: 'La caja no se mueve. Se abre con una venta en su estante o en un estante pegado.' },
+  caja: { name: 'Caja', vol: 'Nuevo: caja', title: 'Llegó el reparto', tip: 'La caja no se mueve. Se abre con una venta en un estante pegado: arriba, abajo o al costado.' },
   caramelo: { name: 'Caramelo', vol: 'Nuevo: caramelo', title: 'Vuelto en caramelos', tip: 'El caramelo completa cualquier venta: juntalo con 2 productos iguales.' },
   pedido: { name: 'Pedido', vol: 'Nuevo: pedido', title: 'Llegó un pedido', tip: 'Hacé las ventas del pedido para ganar. No hace falta vaciar la góndola.' }
 };
@@ -1654,7 +1655,7 @@ function startLevel(n, quiet, Lobj, mode) {
   $('#btnUndo').hidden = $('#btnHint').hidden = mode === 'tut';
   const ord = $('#hOrder'); ord.hidden = !G.goal; ord.classList.remove('done');
   if (G.goal) { $('#hOrderImg').src = SPR(G.goal.t); $('#hOrderImg').alt = nameOf(G.goal.t); }
-  $('.bar').hidden = !!G.goal;
+  $('.bar').hidden = false;   // también en los niveles con pedido: las estrellas se ganan por movimientos
   // Aventura: la barra muestra los movimientos que quedan y una estrella en cada límite (3, 2 y 1 estrella).
   // Cuando la barra baja de una estrella, esa estrella se apaga.
   $('.bar').classList.toggle('est', mode === 'av' || mode === 'dia');
@@ -3326,7 +3327,7 @@ const TUT = (() => {
     ['Persiana', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'La persiana cierra un estante. Hacé las ventas que pide su cartel y se abre.'],
     ['Envuelto', '<div class="swap"><img src="sprites/envuelto.webp" alt="Envuelto"><img src="sprites/mate.webp" alt="Mate"></div>', 'El envuelto es un producto tapado con diario. Se abre con una venta en su estante o en un estante pegado: arriba, abajo o al costado.'],
     ['Rotativa', `<div class="belt"><div class="beltbar"></div><div class="carts"><div class="cartp">${img('mate')}</div><div class="cartp">${img('alfajor')}</div><div class="cartp">${img('sifon')}</div></div></div>`, 'Los pliegos de la rotativa funcionan como estantes, aunque se vean cortados. Esperar no gasta movimientos.'],
-    ['Caja', img('caja'), 'La caja ocupa un lugar y no se mueve. Se abre con una venta en su estante o en un estante pegado.'],
+    ['Caja', img('caja'), 'La caja ocupa un lugar y no se mueve. Se abre con una venta en un estante pegado: arriba, abajo o al costado.'],
     ['Caramelo', img('mate') + img('mate') + img('caramelo'), 'El caramelo completa cualquier venta: juntalo con 2 productos iguales.'],
     ['Pedido', `<div class="order"><span>Pedido</span>${img('mate')}<b>0/3</b></div>`, 'Si el nivel tiene pedido, ganás cuando hacés las ventas del pedido.']
   ];
@@ -3415,7 +3416,7 @@ const TUT = (() => {
   function mechCards(list, then, k = 0) {
     const [title, pic, txt] = CARDS.find(c => c[0] === MECH[list[k]].name), lastOne = k === list.length - 1;
     modal(`<div class="sign"><h1>${title}</h1></div><div class="body">
-      <div class="tutpic">${pic}</div><p>${txt}</p>
+      <div class="tutpic">${pic}</div><p class="mech">${txt}</p>
       <div class="btns"><button class="tag red" id="tutNext">${lastOne ? 'Listo' : 'Siguiente'}</button></div></div>`);
     $('#tutNext').onclick = () => lastOne ? then() : mechCards(list, then, k + 1);
   }
