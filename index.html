@@ -1253,6 +1253,9 @@ const asociate = () => {
    El botón de borde punteado es solo para probar (no aparece en Página/12): termina el anuncio en el acto y da el premio.
    Devuelve una promesa: true si se ganó el premio. Los Asociados nunca ven anuncios: reciben el premio directo. */
 const AD_ICO = '<svg class="adico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M10 8.3v5.4l4.6-2.7z" fill="currentColor"/><path d="M8 21h8"/></svg>';
+/* Primer lanzamiento en la App de Página/12: SIN anuncios (Santi Peñalver vía Joaco, Slack, 09/12/2026). Las vidas quedan; las recompensas por anuncio se van.
+   Todo el código de anuncios queda guardado y apagado con ADS = false, porque más adelante van a volver. Para probarlo: ?ads=1 en el link (solo en la prueba). */
+const ADS = P12.prueba && /[?&]ads=1/.test(location.search);
 const AD = (() => {
   const KEY = 'kiosco-anuncios';
   let on = false, SEG = 5;
@@ -1318,7 +1321,7 @@ const exclusivo = txt => modal(`<div class="sign"><h1>Exclusivo para Asociados</
    Nunca endurece niveles ni quita vidas de más para empujar a pagar. */
 const VIDA_IMG = 'skin/img/vidas/vida.webp';
 // la invitación dice siempre lo mismo, con los mismos números, en todos los carteles
-const OFERTA_TXT = 'Asociate y jugá con 15 vidas y sin anuncios.';
+const OFERTA_TXT = ADS ? 'Asociate y jugá con 15 vidas y sin anuncios.' : 'Asociate y jugá con 15 vidas.';
 const vidasTxt = k => k === 1 ? '1 vida' : `${k} vidas`;
 const fechaCorta = d => d.slice(8, 10) + '/' + d.slice(5, 7);
 const sumaDias = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
@@ -1524,7 +1527,7 @@ var VIDAS = (() => {
   function sinVidas() {
     PERFIL.sinVidas();
     const dia = DIA.acceso() === 'ok' && DIA.left();
-    const adVida = (AD.hoy().vidas || 0) < AYUDA.VIDAS_AD_DIA;
+    const adVida = ADS && (AD.hoy().vidas || 0) < AYUDA.VIDAS_AD_DIA;
     modal(`<div class="sign"><h1>Sin vidas</h1></div><div class="body sinvidas">
       <div class="big"><img src="${VIDA_IMG}" alt=""></div>
       <p>Tomate un mate. La próxima vida llega en:</p>
@@ -1587,7 +1590,7 @@ const ASOC = {
     }).join('');
     modal(`<div class="sign"><h1>¡Ya sos Asociado!</h1></div><div class="body asocel">
       <div class="corazon"><div class="rayos"></div><img src="${VIDA_IMG}" alt="">${chispas}</div>
-      <p>Gracias por bancar a Página/12. Ahora tenés 15 vidas y no ves anuncios.</p>
+      <p>Gracias por bancar a Página/12. Ahora tenés 15 vidas.</p>
       <div class="btns"><button class="tag red" id="asoOk">Seguir</button></div></div>`);
     $('#asoOk').onclick = () => {
       $('#modal').classList.add('off');
@@ -1881,7 +1884,7 @@ const UNDO_ICO = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="curr
 const HINT_ICO = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>';
 function ayudasHud() {
   const lim = limitado(), u = $('#btnUndo'), h = $('#btnHint');
-  const uAd = lim && G.undos <= 0, hAd = lim && G.hints <= 0 && G.hintAds < AYUDA.PISTAS_AD_MAX;
+  const uAd = ADS && lim && G.undos <= 0, hAd = ADS && lim && G.hints <= 0 && G.hintAds < AYUDA.PISTAS_AD_MAX;
   const uHtml = uAd ? `${AD_ICO}<span class="lbl">+${AYUDA.DESHACER_AD} Deshacer</span>` : lim ? `${UNDO_ICO}<span class="lbl">Deshacer: <b>${G.undos}</b></span>` : `${UNDO_ICO}Deshacer`;
   const hHtml = hAd ? `${AD_ICO}<span class="lbl">+${AYUDA.PISTAS_AD} Pista</span>` : `${HINT_ICO}<span class="lbl">Pistas: <b id="hHints">${G.hints}</b></span>`;
   if (u.dataset.k !== uHtml) { u.innerHTML = uHtml; u.dataset.k = uHtml; }
@@ -1889,7 +1892,7 @@ function ayudasHud() {
   u.classList.toggle('conad', uAd); h.classList.toggle('conad', hAd);
   u.setAttribute('aria-label', uAd ? `Ver un anuncio: +${AYUDA.DESHACER_AD} Deshacer` : 'Deshacer');
   h.setAttribute('aria-label', hAd ? `Ver un anuncio: +${AYUDA.PISTAS_AD} Pista` : 'Pista');
-  u.disabled = !G.hist.length || G.over;
+  u.disabled = !G.hist.length || G.over || (lim && G.undos <= 0 && !uAd);
   h.disabled = G.over || (G.hints <= 0 && !hAd);
 }
 const isOpen = i => G.sh[i].k <= G.m && !G.lock.has(i) && (!G.sh[i].belt || cartVisible(i));
@@ -2270,7 +2273,7 @@ async function win() {
 // 1 vez por intento, en vez de perder 1 vida. Las estrellas no cambian (los límites quedan como estaban).
 const MAS_MOV = 3;
 function lose(why) {
-  if (why === 'moves' && G.mode === 'av' && !G.cont) return ofrecerMas();
+  if (why === 'moves' && G.mode === 'av' && !G.cont && (ADS || P12.asociado)) return ofrecerMas();
   perderNivel(why);
 }
 function ofrecerMas() {
@@ -2374,8 +2377,9 @@ function snap() {
 }
 function undo() {
   if (!G || G.over || G.lock.size || !G.hist.length || AD.on) return;
+  if (limitado() && G.undos <= 0 && !ADS) return;
   if (G.mode === 'av' && !G.undoOk) return confirmUndo();   // una vez por nivel: después no vuelve a preguntar
-  if (limitado() && G.undos <= 0) {
+  if (ADS && limitado() && G.undos <= 0) {
     const g0 = G;
     return AD.ver(`+${AYUDA.DESHACER_AD} Deshacer`).then(ok => { if (!ok || G !== g0) return; G.undos += AYUDA.DESHACER_AD; LOG('premio_anuncio', { premio: 'deshacer' }); hud(); undo(); });
   }
@@ -2435,7 +2439,7 @@ function showMove(mv, how = 'drag') {
 }
 $('#btnHint').onclick = function pista() {
   if (!G || G.lock.size || G.over || AD.on) return;
-  if (limitado() && G.hints <= 0 && G.hintAds < AYUDA.PISTAS_AD_MAX) {
+  if (ADS && limitado() && G.hints <= 0 && G.hintAds < AYUDA.PISTAS_AD_MAX) {
     const g0 = G;
     return AD.ver(`+${AYUDA.PISTAS_AD} Pista`).then(ok => { if (!ok || G !== g0) return; G.hintAds++; G.hints += AYUDA.PISTAS_AD; LOG('premio_anuncio', { premio: 'pista' }); hud(); pista(); });
   }
@@ -3078,7 +3082,7 @@ const DIA = (() => {
   }
   // Versión anuncios: quien no es Asociado puede jugar 1 partida más por día mirando un anuncio (decisión propia, sin fuente)
   const OTRA_MAX = 1;
-  const puedeOtraAd = () => !P12.asociado && acceso() === 'ok' && !S.enCurso && (S.extra || 0) < OTRA_MAX && left() === 0;
+  const puedeOtraAd = () => ADS && !P12.asociado && acceso() === 'ok' && !S.enCurso && (S.extra || 0) < OTRA_MAX && left() === 0;
   function otraConAnuncio() {
     if (!puedeOtraAd()) return HOME.show();
     AD.ver('+1 partida').then(ok => { if (!ok) return; S = load(); S.extra = (S.extra || 0) + 1; store(); LOG('premio_anuncio', { premio: 'partida' }); play(); });
@@ -3457,8 +3461,8 @@ const DBGUI = (() => {
       <div class="dr">${b('retry', 'Reiniciar sin cobrar vida')}</div></details>
     <details><summary>Partida del día</summary>
       <div class="dr">${b('dreset', 'Reiniciar partidas de hoy')}${b('dadapt', '')}${b('drec', 'Borrar récords')}</div></details>
-    <details><summary>Anuncios</summary>
-      <div class="dr">${b('adr', '')}${b('adreset', 'Reiniciar contador de hoy')}</div></details>
+    ${ADS ? `<details><summary>Anuncios</summary>
+      <div class="dr">${b('adr', '')}${b('adreset', 'Reiniciar contador de hoy')}</div></details>` : ''}
     <details><summary>Pantallas y datos</summary>
       <div class="dr">${b('tut', 'Ver Cómo jugar')}${b('tutlen', '')}${b('olvidar', 'Olvidar tutoriales')}</div>
       <div class="dr">${b('semana', 'Resumen semanal')}${b('perfil', 'Perfil del jugador')}${b('borrar', 'Borrar progreso')}</div></details>`;
@@ -3550,13 +3554,13 @@ const DBGUI = (() => {
       `Vidas: ${n}/${aso ? VIDAS.MAXA : VIDAS.MAXN}${DBG.vidasInf ? ' (infinitas)' : ''}${!aso && n < VIDAS.MAXN ? ' · próxima en ' + mm(VIDAS.falta()) : ''}${DBG.congelar ? ' · reloj congelado' : ''}`,
       `Aventura: nivel ${S.n} · ${estr} estrellas${DBG.todos ? ' · todos abiertos' : ''}`,
       act() ? `En juego: ${G.mode === 'av' ? 'Aventura' : 'Partida del día'}${G.mode === 'av' ? ' ' + G.n : ''} · movs ${G.used}/${G.L.moves} · pistas ${G.hints} · deshacer ${G.undos} · puntos ${G.score}` : 'En juego: nada',
-      `Anuncios vistos hoy: ${ad.vistos}`].join('\n');
+      ...(ADS ? [`Anuncios vistos hoy: ${ad.vistos}`] : [])].join('\n');
     ['aso', 'free', 'out'].forEach(c => $('#d_c_' + c).classList.toggle('on', P12.cuenta === c));
     const t = (id, txt, on) => { const e = D(id); e.textContent = txt; e.classList.toggle('on', on); };
     t('todos', 'Todos los niveles abiertos: ' + SN(DBG.todos), DBG.todos);
     t('vinf', 'Vidas infinitas: ' + SN(DBG.vidasInf), DBG.vidasInf);
     t('vcong', 'Reloj de vidas congelado: ' + SN(DBG.congelar), DBG.congelar);
-    t('adr', 'Anuncios de 1 s: ' + SN(DBG.adRapido), DBG.adRapido);
+    if (ADS) t('adr', 'Anuncios de 1 s: ' + SN(DBG.adRapido), DBG.adRapido);
     t('dadapt', 'Partida del día: ' + (DIA.adapt() ? 'adaptativa' : 'fija'), DIA.adapt());
     t('tutlen', 'Cómo jugar: ' + (TUT.largo() ? 'largo' : 'corto'), TUT.largo());
     ['m-3', 'm+3', 'm+10', 'hint', 'undo', 'pts', 'g1', 'g2', 'g3', 'perder'].forEach(k => D(k).disabled = !act());
