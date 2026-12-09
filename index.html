@@ -1195,7 +1195,9 @@ const APP = (() => {
 })();
 const P12 = {
   // Debug (botones de prueba en Configuración): solo en la PC de desarrollo, en GitHub Pages y en el HTML único abierto como archivo, nunca en la versión de Página/12
-  prueba: location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$|\.github\.io$/.test(location.hostname),
+  // Ahora se ve en cualquier lugar donde se suba (protos, generaciondigitalgames.com, HTML único) y se apaga solo en la versión de Página/12:
+  // dentro de la App (date + userId), en pagina12.com.ar o en los proyectos de Vercel p12*.vercel.app
+  prueba: !(APP.app || /(^|\.)pagina12\.com\.ar$|^p12[a-z0-9-]*\.vercel\.app$/.test(location.hostname)),
   // Tipo de cuenta: 'aso' (Asociado), 'free' (con sesión, no Asociado) o 'out' (sin sesión).
   // En la prueba se elige en el panel Debug (queda guardado y recarga el juego) o con ?cuenta=aso|free|out en el link.
   // Dentro de la App: cfg=1 es Asociado; con userId es 'free'; sin userId es 'out' (modo local).
