@@ -498,6 +498,11 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 .card .sign{box-shadow:inset 0 -2px 0 #c9a04a}
 .tapa{border:3px solid #c9a04a}
 .tapa .redline{background:var(--bermellon)}
+/* Cartel de cada mecánica nueva en compu: más grande en todo (recuadro, dibujo y texto), sin agregar texto.
+   Pedido de Fran (feedback 09/12/2026). Base: Xbox Accessibility Guideline 101: en PC el texto mide 18 px o más a 1080p. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 700px) { #modal .card{zoom:1.35} }
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 820px) { #modal .card{zoom:1.6} }
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 980px) { #modal .card{zoom:1.8} }
 
 /* ---------- vertical: las piezas caen sobre el marco ---------- */
 @media (orientation: portrait), (max-width: 599px) {
@@ -1424,7 +1429,8 @@ var VIDAS = (() => {
   load();
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) {} };
   const max = () => P12.asociado ? MAXA : MAXN;
-  const medianoche = t => { const d = new Date(t); d.setHours(24, 0, 0, 0); return d.getTime(); };
+  // 00:00 de Argentina (UTC-3, sin horario de verano), no la del dispositivo
+  const medianoche = t => { const D = 864e5, H = 3 * 36e5; return (Math.floor((t - H) / D) + 1) * D + H; };
   // Hora del servidor: si alguien adelanta el reloj del celular, las vidas no se recargan antes.
   // Se toma del encabezado Date de un archivo del mismo sitio; sin conexión se usa la hora del dispositivo.
   let off = 0;
