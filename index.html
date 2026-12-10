@@ -244,6 +244,20 @@ button.tag:disabled{opacity:.5}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @keyframes glow{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,247,214,.2),inset 0 8px 12px rgba(0,0,0,.18)}50%{box-shadow:inset 0 0 0 3px #fff7d6,inset 0 8px 12px rgba(0,0,0,.18)}}
 
+/* ---------- VFX / juice (revisión 10/12) ---------- */
+#fx{position:absolute;inset:0;z-index:150;pointer-events:none;overflow:hidden}
+#fx>*{position:absolute;pointer-events:none}
+.fxp{width:8px;height:8px;border-radius:2px;will-change:transform,opacity}
+.fxring{border-radius:50%;border:3px solid #ffd75a;box-shadow:0 0 10px rgba(255,215,90,.7);will-change:transform,opacity}
+.fxrays{border-radius:50%;background:repeating-conic-gradient(rgba(255,215,90,.9) 0 7deg,transparent 7deg 20deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 70%);mask:radial-gradient(circle,#000 18%,transparent 70%);will-change:transform,opacity}
+.fxflash{inset:0}
+.shelf.cand{outline:3px dashed rgba(255,215,90,.95);outline-offset:-3px}
+.shelf.nolugar{outline:3px dashed #e0443f;outline-offset:-3px}
+#game>.bottom .tag:active{transform:translateY(2px) scale(.97);filter:brightness(.9)}
+.order.pulse{animation:bump .5s ease-out}
+@media (prefers-reduced-motion:reduce){#fx{display:none}}
+
 .pt{position:absolute;z-index:60;width:8px;height:8px;border-radius:2px;pointer-events:none}
 .float{position:absolute;z-index:61;pointer-events:none;font-family:var(--slab);font-size:22px;color:var(--cream);
   text-shadow:0 2px 0 var(--red-d),0 0 2px var(--red-d),0 0 6px rgba(0,0,0,.4)}
@@ -1706,7 +1720,7 @@ function showTapa() {
     ${tipTapa ? `<p>${G.tip}</p>` : ''}
     <div class="btns"><button class="tag small" data-t="map">${G.mode === 'dia' ? 'Inicio' : 'Niveles'}</button><button class="tag red" data-t="play">Jugar</button></div></div>`;
   m.classList.remove('off');
-  m.querySelector('[data-t="play"]').onclick = () => { m.classList.add('off'); LOG('jugar'); if (G.mode === 'dia') DIA.begin(); };
+  m.querySelector('[data-t="play"]').onclick = () => { m.classList.add('off'); LOG('jugar'); FX.enter(); if (G.mode === 'dia') DIA.begin(); };
   m.querySelector('[data-t="map"]').onclick = () => { m.classList.add('off'); goMap(); };
 }
 // vuelve a la pantalla del modo que se está jugando: el mapa de Aventura o el inicio (Partida del día)
@@ -1864,11 +1878,14 @@ function render(instant) {
   });
   hud();
 }
+const popNum = el => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{ scale: 1 }, { scale: 1.3 }, { scale: 1 }], { duration: 220, easing: 'ease-out' }); };
 function hud() {
   const left = G.L.moves - G.used;
   $('#hLvl').textContent = G.mode === 'tut' ? '–' : G.n;
+  if ($('#hMoves').textContent !== String(left)) popNum($('#hMoves'));
   $('#hMoves').textContent = left;
   $('#hMovesBox').classList.toggle('low', left <= 3);
+  if ($('#hScore').textContent !== String(G.score)) popNum($('#hScore'));
   $('#hScore').textContent = G.score;
   $('#hScoreBox').hidden = G.mode === 'av'; $('#hScoreBox').parentNode.classList.toggle('sinpts', G.mode === 'av');   // en Aventura los puntos no cuentan para nada: las estrellas salen de los movimientos
   $('#gameVidas').hidden = G.mode !== 'av'; VIDAS.pintar();   // vidas: solo en Aventura, fuera del HUD del nivel (son de la cuenta, no del nivel)
@@ -1947,7 +1964,7 @@ $('#board').addEventListener('pointermove', e => {
   const p = bxy(e);
   if (!drag.moved && Math.hypot(p.x - drag.x0, p.y - drag.y0) < 7) return;
   const el = els.get(drag.it.id);
-  if (!drag.moved) { drag.moved = true; clearSel(); clearHint(); el.classList.add('drag'); LOG('agarrar', { modo: 'arrastre', i: el.shelf, s: el.slot, tipo: drag.it.t }); }
+  if (!drag.moved) { drag.moved = true; clearSel(); clearHint(); el.classList.add('drag'); FX.cands(el.shelf); LOG('agarrar', { modo: 'arrastre', i: el.shelf, s: el.slot, tipo: drag.it.t }); }
   el.style.transform = `translate(${p.x - G.geo.vw / 2}px,${p.y - G.geo.ih * .75}px) scale(1.15)`;
   el.lx = p.x - G.geo.vw / 2; el.ly = p.y - G.geo.ih * .75;
   const t = shelfAt(p.x, p.y);
@@ -1956,7 +1973,7 @@ $('#board').addEventListener('pointermove', e => {
 function endDrag(e) {
   if (!drag) return;
   const d = drag; drag = null;
-  G.shelfEls.forEach(s => s.classList.remove('target'));
+  G.shelfEls.forEach(s => s.classList.remove('target')); FX.cands(null);
   const p = bxy(e);
   if (d.moved) {
     const el = els.get(d.it.id); el.classList.remove('drag');
@@ -1966,13 +1983,13 @@ function endDrag(e) {
       if (s >= 0) return doMove(el.shelf, el.slot, t, s, 'drag');
     }
     LOG('soltar_mal', { modo: 'arrastre', de: el.shelf, a: t, motivo: dropWhy(t, el.shelf) });
-    render(); return;
+    render(); if (!['mismo', 'fuera'].includes(dropWhy(t, el.shelf))) FX.nope(d.it.id); return;
   }
   // toque
   if (d.it && (!G.sel || G.sel.shelf === els.get(d.it.id).shelf)) {
     const el = els.get(d.it.id);
     if (G.sel === el) { clearSel(); LOG('soltar_mal', { modo: 'toque', de: el.shelf, a: el.shelf, motivo: 'mismo' }); return; }
-    clearSel(); G.sel = el; el.classList.add('sel'); clearHint(); LOG('agarrar', { modo: 'toque', i: el.shelf, s: el.slot, tipo: el.it.t }); return;
+    clearSel(); G.sel = el; el.classList.add('sel'); FX.cands(el.shelf); clearHint(); LOG('agarrar', { modo: 'toque', i: el.shelf, s: el.slot, tipo: el.it.t }); return;
   }
   if (G.sel) {
     const t = shelfAt(p.x, p.y), el = G.sel;
@@ -1981,7 +1998,7 @@ function endDrag(e) {
       if (s >= 0) { clearSel(); return doMove(el.shelf, el.slot, t, s, 'tap'); }
     }
     LOG('soltar_mal', { modo: 'toque', de: el.shelf, a: t, motivo: dropWhy(t, el.shelf) });
-    clearSel();
+    clearSel(); if (!['mismo', 'fuera'].includes(dropWhy(t, el.shelf))) FX.nope(el.it.id);
     if (d.it) { const o = els.get(d.it.id); G.sel = o; o.classList.add('sel'); }
   }
 }
@@ -1990,7 +2007,7 @@ $('#board').addEventListener('pointerup', endDrag);
 function cancelDrag() {
   if (!drag) return;
   const d = drag; drag = null;
-  G.shelfEls.forEach(s => s.classList.remove('target'));
+  G.shelfEls.forEach(s => s.classList.remove('target')); FX.cands(null);
   if (d.moved && d.it) { const el = els.get(d.it.id); if (el) el.classList.remove('drag'); LOG('soltar_mal', { modo: 'arrastre', motivo: 'cortado' }); }
   render();
 }
@@ -2000,7 +2017,7 @@ $('#app').addEventListener('contextmenu', e => { e.preventDefault(); cancelDrag(
 addEventListener('blur', cancelDrag);
 const dropWhy = (t, from) => t < 0 ? 'fuera' : t === from ? 'mismo' : G.sh[t].k > G.m ? 'persiana' : G.lock.has(t) ? 'animando'
   : (G.sh[t].belt && !cartVisible(t)) ? 'pliego_fuera' : 'lleno';
-function clearSel() { if (G && G.sel) { G.sel.classList.remove('sel'); G.sel = null; } }
+function clearSel() { if (G && G.sel) { G.sel.classList.remove('sel'); G.sel = null; FX.cands(null); } }
 
 /* ---------- movidas y resolución ---------- */
 // Solo se bloquean los estantes que se están resolviendo (trío o capa que pasa adelante).
@@ -2016,7 +2033,7 @@ function doMove(a, sa, b, sb, how) {
   LOG('mover', { a, sa, b, sb, tipo: G.sh[a].f[sa].t, estado: compact(), usados: G.used });
   const it = G.sh[a].f[sa]; G.sh[a].f[sa] = null; G.sh[b].f[sb] = it; G.used++;
   const mel = els.get(it.id); if (mel && mel.lx == null) { mel.lx = slotXY(a, sa, 0).x; mel.ly = slotXY(a, sa, 0).y; }
-  render();
+  render(); FX.land(it.id);
   const todo = [b, a].filter(i => needsResolve(G.sh[i]));
   todo.forEach(i => G.lock.add(i));
   if (todo.length) render();
@@ -2051,7 +2068,7 @@ async function resolveShelf(i, g0) {
       trio.forEach(it => { const el = els.get(it.id); el.classList.remove('match'); el.classList.add('pop'); });
       const pts = G.L.pts || 100;   // en la Partida del día vale más si el nivel tiene mecánicas
       LOG('trio', { i, tipo: sold }); G.score += pts; G.m++; x.f = [null, null, null];
-      if (G.goal && sold === G.goal.t) G.g++;
+      if (G.goal && sold === G.goal.t) { G.g++; FX.order(G.g >= G.goal.n); }
       if (G.mode !== 'av') floatText(i, '+' + pts);
       await wait(300);
       if (G !== g0) return;
@@ -2076,7 +2093,7 @@ function openBoxes(i, g0) {
     y.f = y.f.map(it => {
       if (!it || it.t !== KE.BOX) return it;
       const el = els.get(it.id);
-      if (el) { el.classList.add('boxgone'); setTimeout(() => { el.remove(); els.delete(it.id); }, 360); }
+      if (el) { el.classList.add('boxgone'); FX.box(el); setTimeout(() => { el.remove(); els.delete(it.id); }, 360); }
       return null;
     });
    
@@ -2135,18 +2152,7 @@ function unwrap(it) {
     p.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v + 20}px) rotate(${Math.random() * 300}deg)`, opacity: 0 }], { duration: 650 }).onfinish = () => p.remove();
   }
 }
-function burst(i) {
-  const r = shelfRect(i), cx = r.x + r.w / 2, cy = r.y + r.h * .45, board = $('#board');
-  for (let k = 0; k < 16; k++) {
-    const p = document.createElement('div'); p.className = 'pt';
-    p.style.background = COLORS[k % COLORS.length]; p.style.left = cx + 'px'; p.style.top = cy + 'px';
-    board.appendChild(p);
-    const a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 50;
-    p.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 },
-               { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v - 20}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }],
-              { duration: 600 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.4,1)' }).onfinish = () => p.remove();
-  }
-}
+function burst(i) { FX.sale(i); }
 function floatText(i, txt) {
   const r = shelfRect(i), f = document.createElement('div'); f.className = 'float'; f.textContent = txt;
   f.style.left = (r.x + r.w / 2) + 'px'; f.style.top = (r.y + r.h * .3) + 'px';
@@ -2154,6 +2160,141 @@ function floatText(i, txt) {
   f.animate([{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-14px) scale(1.1)', opacity: 1, offset: .25 },
              { transform: 'translate(-50%,-40px) scale(1)', opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => f.remove();
 }
+/* ---------- VFX / juice ----------
+   Reglas (documentos/INVESTIGACION.md, 10/12): cada acción responde al instante; la respuesta crece con la jugada (combo);
+   un efecto grande por vez; todo dura menos de 1 s en la partida y nada frena el juego; 8 a 30 partículas; el movimiento
+   se apaga con "reducir movimiento"; no se agrega ningún texto. */
+const FX = (() => {
+  const RMq = matchMedia('(prefers-reduced-motion: reduce)');
+  const rm = () => RMq.matches;
+  const GOLD = ['#ffd75a', '#f2b632', '#fff3b0'], MIX = ['#c2272d', '#74b9e6', '#f2b632', '#ffffff', '#2f8a87'];
+  let live = 0, layer = null;
+  const lay = () => layer && layer.isConnected ? layer : (layer = Object.assign(document.createElement('div'), { id: 'fx' }), $('#app').appendChild(layer), layer);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pt = el => { const a = $('#app').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - a.left + r.width / 2) / Z, y: (r.top - a.top + r.height / 2) / Z, w: r.width / Z, h: r.height / Z }; };
+  const shelfPt = i => G && G.shelfEls && G.shelfEls[i] ? pt(G.shelfEls[i]) : null;
+  const add = (cls, css, kf, opt) => {
+    if (live > 140) return null;
+    const d = document.createElement('div'); d.className = cls; Object.assign(d.style, css); lay().appendChild(d); live++;
+    d.animate(kf, Object.assign({ fill: 'forwards' }, opt)).onfinish = () => { d.remove(); live--; };
+    return d;
+  };
+  const vib = p => { try { navigator.vibrate && !rm() && navigator.vibrate(p); } catch (e) {} };
+  // aro que se abre y se apaga
+  const ring = (p, size, color) => rm() || add('fxring', { left: p.x - size / 2 + 'px', top: p.y - size / 2 + 'px', width: size + 'px', height: size + 'px', borderColor: color || '' },
+    [{ transform: 'scale(.3)', opacity: .95 }, { transform: 'scale(1.25)', opacity: 0 }], { duration: 460, easing: 'ease-out' });
+  // papelitos que salen de un punto y caen
+  const confetti = (p, n, o = {}) => {
+    if (rm()) return;
+    const cols = o.cols || MIX, v = o.v || 60, up = o.up == null ? 40 : o.up;
+    for (let k = 0; k < n; k++) {
+      const a = rnd(0, 6.283), s = rnd(.4, 1) * v, dx = Math.cos(a) * s, dy = Math.sin(a) * s - up, w = rnd(7, 12);
+      add('fxp', { left: p.x + 'px', top: p.y + 'px', width: w + 'px', height: w * rnd(.6, 1.1) + 'px', background: cols[k % cols.length] },
+        [{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 },
+         { transform: `translate(calc(-50% + ${dx * .7}px),calc(-50% + ${dy * .7}px)) rotate(${rnd(90, 260)}deg)`, opacity: 1, offset: .45 },
+         { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy + rnd(30, 60)}px)) rotate(${rnd(200, 520)}deg)`, opacity: 0 }],
+        { duration: rnd(600, 950), easing: 'cubic-bezier(.2,.7,.4,1)' });
+    }
+  };
+  const flash = (color, a) => rm() || add('fxflash', { background: color }, [{ opacity: 0 }, { opacity: a }, { opacity: 0 }], { duration: 380, easing: 'ease-out' });
+  const shake = (el, px) => { if (rm() || !el) return; el.animate([{ translate: '0 0' }, { translate: `${-px}px 0` }, { translate: `${px}px ${px / 2}px` }, { translate: `${-px / 2}px 0` }, { translate: '0 0' }], { duration: 260, easing: 'ease-out' }); };
+  let combo = 0, tCombo = 0;
+  return {
+    // venta: aro + papelitos; cada venta seguida (menos de 3 s) suma más papelitos y un aro más grande
+    sale(i) {
+      const now = performance.now(); combo = now - tCombo < 3000 ? combo + 1 : 1; tCombo = now;
+      const p = shelfPt(i); if (!p) return;
+      const c = Math.min(combo, 5);
+      ring(p, p.w * (.8 + c * .12), c >= 3 ? '#fff3b0' : '');
+      confetti(p, 8 + c * 3, { v: 55 + c * 8, cols: c >= 4 ? GOLD.concat(MIX) : MIX });
+      if (c >= 3 && !rm()) $('#board').animate([{ scale: 1 }, { scale: 1.012 }, { scale: 1 }], { duration: 200, easing: 'ease-out' });   // un golpe leve cuando venís encadenando
+      vib(c >= 3 ? 18 : 10);
+    },
+    // producto pedido: el cartel salta y salen papelitos; si se completa, aro verde
+    order(done) {
+      const o = $('#hOrder'); o.classList.remove('pulse'); o.offsetWidth; o.classList.add('pulse');
+      const p = pt(o); confetti(p, done ? 14 : 6, { cols: done ? ['#6fbf5a', '#cfe3b5', '#ffd75a'] : GOLD, v: 40, up: 10 });
+      if (done) ring(p, 70, '#6fbf5a');
+    },
+    // caja que se abre
+    box(el) { const p = pt(el); ring(p, 56); confetti(p, 8, { cols: ['#d9a35f', '#b9803e', '#f6e7c4', '#ffd75a'], v: 45 }); },
+    // dónde se puede soltar: borde dorado punteado en los estantes con lugar
+    cands(from) {
+      if (!G) return;
+      G.shelfEls.forEach((d, i) => d.classList.toggle('cand', from != null && i !== from && isOpen(i) && G.sh[i].f.includes(null)));
+    },
+    // el producto aterriza: se aplasta un poco y levanta un polvito
+    land(id) {
+      const el = els.get(id); if (!el || rm()) return;
+      const img = el.querySelector('img'); if (!img) return;
+      img.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.14,.86)', offset: .4 }, { transform: 'scale(.96,1.06)', offset: .7 }, { transform: 'scale(1,1)' }], { duration: 300, delay: 160, easing: 'ease-out' });
+    },
+    // movimiento que no se puede hacer: el producto se sacude
+    nope(id) { const el = els.get(id); if (el) shake(el, 4); },
+    // deshacer: cada producto viaja de donde estaba a donde vuelve; lo que reaparece entra con un fundido
+    undoBefore() { const m = new Map(); els.forEach((el, id) => m.set(id, el.getBoundingClientRect())); return m; },
+    undoAfter(before) {
+      if (rm()) return;
+      els.forEach((el, id) => {
+        const o = before.get(id), n = el.getBoundingClientRect();
+        if (!o) return el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+        const dx = (o.left - n.left) / Z, dy = (o.top - n.top) / Z;
+        if (Math.abs(dx) + Math.abs(dy) < 2) return;
+        el.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 320, easing: 'cubic-bezier(.3,1.2,.5,1)' });
+        ring(pt(el), 40);
+      });
+    },
+    // empieza el nivel: los productos entran de a poco, de arriba para abajo
+    enter() {
+      if (rm()) return;
+      els.forEach(el => {
+        const d = (el.shelf || 0) * 35 + (el.slot || 0) * 15 + (el.layer || 0) * 40;
+        el.animate([{ opacity: 0, translate: '0 -16px' }, { opacity: 1, translate: '0 0' }], { duration: 320, delay: d, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'backwards' });
+      });
+    },
+    // góndola vacía: papelitos que bajan por los costados y un destello
+    win() {
+      if (rm()) return;
+      const a = $('#app').getBoundingClientRect(), W = a.width / Z;
+      flash('rgba(255,236,150,.55)', .35);
+      for (let k = 0; k < 26; k++) {
+        const side = Math.random() < .5, x = side ? rnd(0, W * .22) : rnd(W * .78, W), sw = rnd(-30, 30);
+        add('fxp', { left: x + 'px', top: '-10px', background: MIX[k % MIX.length], width: rnd(8, 13) + 'px', height: rnd(6, 11) + 'px' },
+          [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${sw}px,${rnd(300, 520)}px) rotate(${rnd(200, 600)}deg)`, opacity: 1, offset: .8 }, { transform: `translate(${sw * 1.2}px,${rnd(520, 640)}px) rotate(700deg)`, opacity: 0 }],
+          { duration: rnd(1000, 1500), delay: rnd(0, 250), easing: 'ease-in' });
+      }
+      vib([20, 40, 30]);
+    },
+    // estrella: destello de rayos detrás; la tercera suelta papelitos de la tarjeta
+    star(el, n, total) {
+      if (!el) return; const p = pt(el);
+      if (!rm()) add('fxrays', { left: p.x - 40 + 'px', top: p.y - 40 + 'px', width: '80px', height: '80px' },
+        [{ transform: 'scale(.3) rotate(0)', opacity: 1 }, { transform: 'scale(1.5) rotate(40deg)', opacity: 0 }], { duration: 650, easing: 'ease-out' });
+      confetti(p, 5, { cols: GOLD, v: 36, up: 20 });
+      if (n === 2 && total === 3) { const c = $('#modal .card'); if (c) { const q = pt(c); confetti({ x: q.x - q.w / 2, y: q.y - q.h / 2 + 20 }, 12, { v: 70, up: 60 }); confetti({ x: q.x + q.w / 2, y: q.y - q.h / 2 + 20 }, 12, { v: 70, up: 60 }); } }
+    },
+    // medalla de la Partida del día: rayos; la plata suma papelitos y el oro más
+    medal(el, m) {
+      if (!el) return; const p = pt(el);
+      if (!rm()) add('fxrays', { left: p.x - 60 + 'px', top: p.y - 60 + 'px', width: '120px', height: '120px' },
+        [{ transform: 'scale(.3) rotate(0)', opacity: 1 }, { transform: 'scale(1.6) rotate(40deg)', opacity: 0 }], { duration: 800, easing: 'ease-out' });
+      if (m === 'silver') confetti(p, 12, { v: 70 });
+      if (m === 'gold') { confetti(p, 18, { v: 90, cols: GOLD.concat(MIX) }); const c = $('#modal .card'); if (c) { const q = pt(c); confetti({ x: q.x - q.w / 2, y: q.y - q.h / 2 + 20 }, 6, { v: 60, up: 60 }); confetti({ x: q.x + q.w / 2, y: q.y - q.h / 2 + 20 }, 6, { v: 60, up: 60 }); } }
+    },
+    // perder: golpe leve en la góndola y un velo rojo; si no hay lugar, los estantes llenos se marcan en rojo punteado
+    lose(why) {
+      if (rm()) return 0;
+      shake($('#board'), 5); flash('rgba(194,39,45,.5)', .28); vib([40, 50, 40]);
+      if (why === 'stuck') {
+        const full = G.shelfEls.filter((d, i) => G.sh[i].k <= G.m && !G.sh[i].f.includes(null));
+        full.forEach(d => d.classList.add('nolugar')); setTimeout(() => full.forEach(d => d.classList.remove('nolugar')), 1100);
+        return 900;
+      }
+      return 450;
+    },
+    resetCombo() { combo = 0; }
+  };
+})();
 function compact() {
   return { m: G.m, g: G.g, goal: G.goal, cols: G.L.cols, rows: G.L.rows,
     sh: G.sh.map(x => ({ f: x.f.map(i => i ? i.t : null), b: x.b.map(r => r.map(i => i ? i.t : null)), k: x.k })) };
@@ -2226,6 +2367,7 @@ async function win() {
     P.open = Math.max(P.open, Math.min(LEVELS.length, G.n + 1)); save();
   }
  
+  FX.win();
   await wait(350);
   if (G !== g0) return;
   LOG('gana', { usados: G.used, estrellas: stars, puntos: G.score });
@@ -2264,11 +2406,12 @@ async function win() {
   await wait(250);
   }
   // Partida del día: aparece la medalla. Aventura: se llenan las estrellas ganadas
-  if (G.mode === 'dia') { const md = $('#rMedal'); if (md) { md.style.visibility = ''; md.classList.add('on'); } return; }
+  if (G.mode === 'dia') { const md = $('#rMedal'); if (md) { md.style.visibility = ''; md.classList.add('on'); FX.medal(md, G.medal); } return; }
   for (let i = 0; i < stars; i++) {
     if (!alive()) return;
     const old = $('#rStars').children[i];
     old.outerHTML = STAR(true).replace('<svg ', '<svg class="on" ');
+    FX.star($('#rStars').children[i], i, stars);
     await wait(280);
   }
 }
@@ -2301,7 +2444,7 @@ function ofrecerMas() {
     });
   };
 }
-function perderNivel(why) {
+async function perderNivel(why) {
   const quedan = compact().sh.reduce((a, x) => a + x.f.filter(Boolean).length + x.b.reduce((c, r) => c + r.filter(Boolean).length, 0), 0);
   LOG('pierde', { motivo: why, usados: G.used, quedan });
   G.over = true;
@@ -2314,6 +2457,8 @@ function perderNivel(why) {
   const nota = G.mode === 'av' ? VIDAS.perder() : '';
   // sin vidas no se ofrece Reiniciar (sería un botón que no puede hacer lo que dice): el aviso ya dice cuándo vuelve una vida
   const reintento = G.mode !== 'av' || VIDAS.n > 0;
+  const g1 = G; await wait(FX.lose(why));   // se ve la góndola trabada un instante antes del cartel
+  if (G !== g1) return;
   modal(resultCard(why === 'moves' ? 'Sin movimientos' : why === 'quit' ? 'Partida terminada' : 'Sin lugar libre', G.L.moves - G.used, G.score,
     (why === 'stuck' ? '<p>Ningún producto se puede mover. Dejá lugar libre en algún estante.</p>' : '') + falto + (G.mode === 'dia' ? DIA.note : '') + nota,
     G.mode === 'dia' ? DIA.endButtons()
@@ -2391,8 +2536,9 @@ function undo() {
   const s = G.hist.pop();
   clearTimeout(G.endT); clearHint(); clearSel();
   Object.assign(G, { sh: s.sh, used: G.mode === 'av' ? G.used : s.used, score: s.score, m: s.m, g: s.g || 0 });   // en Aventura el movimiento deshecho sigue contando
+  const antes = FX.undoBefore();
   document.querySelectorAll('#board .it, #board .pt, #board .float').forEach(e => e.remove()); els.clear();
-  render(true);
+  render(true); FX.undoAfter(antes);
   if (G.mode === 'dia') DIA.guardar();
 }
 
