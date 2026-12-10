@@ -500,9 +500,8 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 .tapa .redline{background:var(--bermellon)}
 /* Cartel de cada mecánica nueva en compu: más grande en todo (recuadro, dibujo y texto), sin agregar texto.
    Pedido de Fran (feedback 09/12/2026). Base: Xbox Accessibility Guideline 101: en PC el texto mide 18 px o más a 1080p. */
-@media (orientation: landscape) and (min-width: 900px) and (min-height: 700px) { #modal .card{zoom:1.35} }
-@media (orientation: landscape) and (min-width: 900px) and (min-height: 820px) { #modal .card{zoom:1.6} }
-@media (orientation: landscape) and (min-width: 900px) and (min-height: 980px) { #modal .card{zoom:1.8} }
+/* --cz lo calcula zoomUI: el recuadro ocupa casi dos tercios del alto de la ventana (alto 500 px = 1, tope 2,4) */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 600px) { #modal .card{zoom:var(--cz,1)} }
 
 /* ---------- vertical: las piezas caen sobre el marco ---------- */
 @media (orientation: portrait), (max-width: 599px) {
@@ -565,7 +564,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.bar{grid-column:1;grid-row:4;height:9px;margin:12px 6px 0}
   #game>.order{grid-column:1;grid-row:5;margin:12px 0 0}
   #game>.tips{grid-column:1;grid-row:6;margin-top:14px}
-  #game>.tips>.bubble.side{font-size:15px;line-height:1.35}
+  #game>.tips>.bubble.side{font-size:clamp(17px,calc(1.2vw / var(--z)),26px);line-height:1.3}
   #game>.tips>.tutbox.side p{font-size:22px;line-height:1.3}
   /* la góndola, en su vitrina: azul noche con filete dorado */
   #game::before{content:"";grid-column:2;grid-row:2/-1;border-radius:6px;
@@ -2473,6 +2472,7 @@ const LAND = matchMedia('(orientation: landscape) and (min-width: 600px)');
 let Z = 1;
 function zoomUI() {
   const z = Math.max(1, Math.min(innerWidth / 1920, innerHeight / 1080));
+  document.documentElement.style.setProperty('--cz', String(+Math.max(1, Math.min(2.4, innerHeight / 500 / z)).toFixed(2)));
   if (Math.abs(z - Z) < .001 && document.documentElement.style.zoom) return;
   Z = z; document.documentElement.style.zoom = z === 1 ? '' : String(z);
   document.documentElement.style.setProperty('--z', String(z));
