@@ -91,6 +91,10 @@ body{font-family:var(--cond);color:var(--ink);
   box-shadow:inset 0 0 0 3px #1d5e5c, inset 0 6px 18px rgba(0,0,0,.35)}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .35s, transform .35s}
 .screen.off{opacity:0;pointer-events:none;transform:scale(.98)}
+/* la góndola dice sola si recibe toques, sin heredarlo de la pantalla: el 11/12 el navegador la dejó trabada
+   en "none" heredado de cuando la pantalla estaba apagada (no se podía mover nada; los botones sí andaban) */
+#board{pointer-events:auto}
+.screen.off #board{pointer-events:none}
 
 /* Cartel rojo enlozado */
 /* Hundido (sombra hacia adentro), sin borde oscuro: es un cartel, no un botón */
