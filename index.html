@@ -777,6 +777,19 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.vidabox .vt{font-size:14px}
   #game>#gameVidas{margin:54px auto 8px!important}   /* debajo del botón Volver, no encima */
 }
+/* estrellas de Aventura con el número de movimientos sin usar que pide cada una (11/12/2026): más grandes para que entre */
+.bar .mk.num b{position:absolute;left:0;right:0;top:54%;transform:translateY(-50%);text-align:center;
+  font:800 13px/1 var(--ui,system-ui),sans-serif;color:#2a1206;pointer-events:none}
+#game .hud>.bar .mk.num{width:40px;height:40px}
+#game .hud>.bar .mk.num b{font-size:14px}
+@media (orientation: portrait), (max-width: 599px) {
+  #game .hud>.bar .mk.num{width:36px;height:36px}
+  #game .hud>.bar .mk.num b{font-size:14px}
+}
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
+  #game .hud>.bar .mk.num{width:34px;height:34px}
+  #game .hud>.bar .mk.num b{font-size:13px}
+}
 /* ---------- Versión anuncios: pantalla de anuncio simulada (pantalla completa, encima de todo) ---------- */
 #ad{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;background:#111;color:#eee;font-family:Arial,Helvetica,sans-serif;
   padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
@@ -886,7 +899,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
                      cols, rows (para saber qué estantes están pegados; los que pasan de cols*rows son pliegos de la rotativa),
                      goal: {t, n} (pedido: n ventas del producto t; opcional), g: ventas del pedido hechas}
    Productos especiales: 'caja' (ocupa un lugar, no se mueve, se abre con una venta en un estante pegado: un estante con caja no puede vender)
-                         'caramelo' (completa cualquier venta: 2 iguales + 1 caramelo, o 3 caramelos) */
+                         'caramelo' (completa cualquier venta: 2 iguales + 1 caramelo, o 3 caramelos; desde el 11/12/2026 no se mueve: se vende en su estante) */
 (function (root) {
   const E = {};
   const BOX = E.BOX = 'caja', WILD = E.WILD = 'caramelo';
@@ -971,7 +984,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
       if (!E.isOpen(s, a)) return;
       const done = new Set();
       x.f.forEach((t, sa) => {
-        if (t == null || t === BOX || done.has(t)) return;
+        if (t == null || t === BOX || t === WILD || done.has(t)) return;   // la caja y el caramelo no se mueven
         done.add(t);
         const ds = new Set();
         const srcN = E.cnt(x.f);
@@ -1067,9 +1080,15 @@ function procGen(KE, q) {
     pool = shuffle(pool, r);
     const boxes = q.boxes || 0;
     const sh = Array.from({ length: ALL }, (_, i) => ({ f: [null, null, null], b: [], k: 0 }));
-    // pliegos: hasta 2 productos cada uno, sin capas de atrás
+    // pliegos: hasta 2 productos cada uno. Desde el 11/12/2026 (feedback: la rotativa era un estante "gratis" para descargar)
+    // algunos pliegos traen productos oscuros atrás, como los estantes: un pliego con algo atrás tiene 1 o 2 adelante.
     let p = 0;
-    for (let i = S; i < ALL; i++) { const n = Math.floor(r() * 3); for (let s = 0; s < n && p < pool.length; s++) sh[i].f[s] = pool[p++]; }
+    const conAtras = q.beltBack ? Math.min(NB, Math.floor(pool.length / 9)) : 0;
+    for (let i = S; i < ALL; i++) {
+      const atras = i - S < conAtras, n = atras ? 1 + Math.floor(r() * 2) : Math.floor(r() * 3);
+      for (let s = 0; s < n && p < pool.length; s++) sh[i].f[s] = pool[p++];
+      if (atras && pool.length - p >= 2) { const row = [null, null, null]; shuffle([0, 1, 2], r).slice(0, 2).forEach(k => { row[k] = pool[p++]; }); sh[i].b.push(row); }
+    }
     const frontN = Math.min(pool.length - p, 3 * S - q.free - boxes);
     if (frontN < 0) return null;
     for (const sl of shuffle([...Array(3 * S).keys()], r).slice(0, frontN)) sh[Math.floor(sl / 3)].f[sl % 3] = pool[p++];
@@ -1152,16 +1171,16 @@ const TIPS = {
   3:'Usá pocos movimientos para ganar más estrellas.',
   16:'Hacé las ventas que pide el cartel de la persiana y se abre.',
   31:'Los pliegos de la rotativa funcionan como estantes, aunque se vean cortados.',
-  35:'Un envuelto se abre con una venta en su estante o en un estante pegado.'
+  35:'Un paquete envuelto se abre con una venta en su estante o en un estante pegado.'
 };
-const NEW = {1:'Para arrancar', 2:'Nuevo: productos de atrás', 3:'Estrellas', 16:'Nuevo: persiana', 31:'Nuevo: rotativa', 35:'Nuevo: envueltos'};
+const NEW = {1:'Para arrancar', 2:'Nuevo: productos de atrás', 3:'Estrellas', 16:'Nuevo: persiana', 31:'Nuevo: rotativa', 35:'Nuevo: paquetes envueltos'};
 // Mecánicas de Aventura: cartel de la tapa del nivel que la presenta (volanta, titular y una línea de ayuda)
 const MECH = {
   persiana: { name: 'Persiana', vol: 'Nuevo: persiana', title: 'Bajó la persiana', tip: TIPS[16] },
-  envuelto: { name: 'Envuelto', vol: 'Nuevo: envueltos', title: 'Llegó envuelto en diario', tip: TIPS[35] },
+  envuelto: { name: 'Paquete envuelto', vol: 'Nuevo: paquetes envueltos', title: 'Llegó envuelto en diario', tip: TIPS[35] },
   rotativa: { name: 'Rotativa', vol: 'Nuevo: rotativa', title: 'Arrancó la rotativa', tip: TIPS[31] },
   caja: { name: 'Caja', vol: 'Nuevo: caja', title: 'Llegó el reparto', tip: 'La caja no se mueve. Se abre con una venta en un estante pegado: arriba, abajo o al costado.' },
-  caramelo: { name: 'Caramelo', vol: 'Nuevo: caramelo', title: 'Vuelto en caramelos', tip: 'El caramelo completa cualquier venta: juntalo con 2 productos iguales.' },
+  caramelo: { name: 'Caramelo', vol: 'Nuevo: caramelo', title: 'Vuelto en caramelos', tip: 'El caramelo no se mueve. Llevá 2 productos iguales a su estante y se venden con él.' },
   pedido: { name: 'Pedido', vol: 'Nuevo: pedido', title: 'Llegó un pedido', tip: 'Hacé las ventas del pedido para ganar. No hace falta vaciar la góndola.' }
 };
 const HEADS = {
@@ -1200,6 +1219,14 @@ const TITLES = (() => {
   return out;
 })();
 const STAR_ORO = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gOro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7cf"/><stop offset=".4" stop-color="#ffe08a"/><stop offset=".65" stop-color="#e9a93a"/><stop offset="1" stop-color="#b36a1c"/></linearGradient></defs><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z" fill="url(#gOro)" stroke="#2a1206" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+// Estrellas de Aventura (11/12/2026, feedback del equipo): ganar con 0 movimientos sin usar da 0 estrellas.
+// 1 estrella: terminar con 1 o más sin usar; 2 y 3: límites más cerca del mínimo (par). Siempre distintos entre sí.
+function starLims(par, moves) {
+  const mg = moves - par, s1 = moves - 1;
+  const s2 = Math.max(par, Math.min(s1 - 1, par + Math.floor(mg * .7)));
+  const s3 = Math.max(par, Math.min(s2 - 1, par + Math.floor(mg * .4)));
+  return { s3, s2, s1 };
+}
 const STAR = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z" fill="${on ? '#f2b632' : 'rgba(0,0,0,.12)'}" stroke="${on ? '#8f5527' : '#6b4a2b'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 
 /* ---------- progreso ---------- */
@@ -1516,13 +1543,10 @@ var VIDAS = (() => {
     store(); bump(-1);
     return nota(txt);
   }
-  // ganó un nivel de Aventura: los Asociados suman 1 vida la PRIMERA vez que sacan 3 estrellas en ese nivel
-  // (si no, repetir un nivel fácil daría vidas sin fin)
-  function ganar(stars, ya3) {
-    sync(); V.juego = null;
-    let txt = '';
-    if (P12.asociado && stars === 3 && !ya3 && V.n < MAXA) { V.n++; txt = nota(`¡3 estrellas, 1 vida más! Tenés ${vidasTxt(V.n)}.`); }
-    store(); if (txt) bump(1); return txt;
+  // ganó un nivel de Aventura. Hasta el 11/12/2026 los Asociados sumaban 1 vida con 3 estrellas; se sacó (feedback del equipo:
+  // recuperar vidas era demasiado fácil). Las vidas vuelven solo a las 00:00.
+  function ganar() {
+    sync(); V.juego = null; store(); return '';
   }
   // Indicador de vidas: el mismo bloque en inicio (#homeVidas), mapa (#mapVidas) y nivel (#gameVidas, solo en Aventura; fuera del HUD porque las vidas son de la cuenta, no del nivel).
   // Se arma una vez y después solo cambian los textos (así no se cortan las animaciones de +1 / −1).
@@ -1680,8 +1704,10 @@ function startLevel(n, quiet, Lobj, mode) {
   const mk = (t, w) => t == null ? null : { id: id++, t, w };
   G = { n, L, sh: L.shelves.map((x, i) => ({ f: x.f.map((t, s) => mk(t, wk.has(`${i}:0:${s}`))),
           b: x.b.map((r, l) => r.map((t, s) => mk(t, wk.has(`${i}:${l + 1}:${s}`)))), k: x.k, belt: !!x.belt })),
-        m: 0, g: 0, goal: L.goal || null, used: 0, score: 0, off: 0, hints: 3, lock: new Set(), endT: 0, hist: [], sel: null, over: false, total: 0,
+        m: 0, g: 0, goal: L.goal || null, used: 0, score: 0, pen: 0, off: 0, hints: 3, lock: new Set(), endT: 0, hist: [], sel: null, over: false, total: 0,
         mode, proc: mode === 'av', tip: Lobj ? (Lobj.tip || null) : (TIPS[n] || null) };
+  // Partida del día (11/12/2026, feedback: apareció un obstáculo sin explicación): la ayuda de su mecánica queda siempre abajo de la góndola
+  if (mode === 'dia') { const ms = (L.mechs || []).filter(m => MECH[m]); G.tip = ms.length ? ms.map(m => MECH[m].tip).join(' ') : null; }
   if (mode === 'av' && !P12.asociado) G.hints = AYUDA.PISTAS;
   G.undos = AYUDA.DESHACER; G.hintAds = 0;
   $('#hLvlK').textContent = 'Nivel';
@@ -1696,9 +1722,17 @@ function startLevel(n, quiet, Lobj, mode) {
   $('.bar').querySelectorAll('.mk').forEach(e => e.remove());
   // Partida del día: lo mismo, con la medalla de cada límite (oro = 3 estrellas, plata = 2, bronce = jugar).
   if (mode === 'av' || mode === 'dia') {
-    const s3 = L.s3 || (L.par + Math.floor((L.moves - L.par) * .5)), s2 = L.s2 || (L.par + Math.floor((L.moves - L.par) * .8));
-    [[3, s3], [2, s2], [1, L.moves]].forEach(([k, s]) => $('.bar').insertAdjacentHTML('beforeend',
-      `<span class="mk${k === 1 ? ' first' : ''}${mode === 'dia' ? ' med' : ''}" data-s="${s}" style="left:${(100 * (L.moves - s) / L.moves).toFixed(2)}%" aria-hidden="true">${mode === 'dia' ? MEDAL_SVG(['bronze', 'silver', 'gold'][k - 1]) : STAR_ORO()}</span>`));
+    const lim = mode === 'av' ? starLims(L.par, L.moves0 || L.moves) : null;   // con movimientos de regalo tras perder, los límites no cambian
+    const s3 = mode === 'av' ? lim.s3 : L.s3 || (L.par + Math.floor((L.moves - L.par) * .5)), s2 = mode === 'av' ? lim.s2 : L.s2 || (L.par + Math.floor((L.moves - L.par) * .8));
+    const s1 = mode === 'av' ? lim.s1 : L.moves;
+    // posición: los movimientos que quedan en cada límite. Si quedan muy pegadas, se separan (19 % del ancho en Aventura) sin cambiar el orden:
+    // el número de adentro dice el límite exacto (feedback 11/12: se encimaban y no se sabía cuántas eran).
+    const pos = [s1, s2, s3].map(x => 100 * (L.moves - x) / L.moves), GAP = mode === 'av' ? 19 : 14;
+    if (mode === 'av') pos[0] = Math.max(pos[0], 5);
+    for (let j = 1; j < 3; j++) pos[j] = Math.max(pos[j], pos[j - 1] + GAP);
+    if (pos[2] > 97) { pos[2] = 97; for (let j = 1; j >= 0; j--) pos[j] = Math.min(pos[j], pos[j + 1] - GAP); }
+    [[3, s3, pos[2]], [2, s2, pos[1]], [1, s1, pos[0]]].forEach(([k, x, p]) => $('.bar').insertAdjacentHTML('beforeend',
+      `<span class="mk${k === 1 && mode === 'dia' ? ' first' : ''}${mode === 'dia' ? ' med' : ' num'}" data-s="${x}" style="left:${Math.max(0, p).toFixed(2)}%" aria-hidden="true">${mode === 'dia' ? MEDAL_SVG(['bronze', 'silver', 'gold'][k - 1]) : STAR_ORO() + `<b>${L.moves - x}</b>`}</span>`));
   }
   G.nReg = L.cols * L.rows; G.nb = L.belt || 0;
   G.total = G.sh.reduce((a, x) => a + cnt(x.f) + x.b.reduce((c, r) => c + cnt(r), 0), 0);
@@ -1720,6 +1754,10 @@ function startLevel(n, quiet, Lobj, mode) {
   if (G.proc || G.mode === 'dia') { PROC.begin(); PERFIL.jugo(); }
   if (TEST && G.mode === 'test') { G.att = TEST.att[n]; LOG('nivel', { n, movs: L.moves, par: L.par, estado: compact() }); }
   if (!quiet) showTapa();
+  else if (mode === 'dia') {   // al retomar una partida empezada también sale la tarjeta de la mecánica que todavía no vio
+    const nuevas = (L.mechs || []).filter(m => MECH[m] && !P.vistas[m]);
+    if (nuevas.length) { nuevas.forEach(m => P.vistas[m] = true); save(); TUT.mechCards(nuevas, () => $('#modal').classList.add('off')); }
+  }
 }
 function showTapa() {
   const lv = G.mode !== 'test', juego = G.mode === 'dia' || G.mode === 'av';
@@ -1804,7 +1842,7 @@ function elFor(it) {
     el.style.setProperty('--d', (2.2 + Math.random() * 1.6).toFixed(2) + 's');
     el.style.setProperty('--l', (-Math.random() * 3).toFixed(2) + 's');
     el.style.width = G.geo.vw + 'px'; el.style.height = G.geo.ih + 'px';
-    el.innerHTML = `<div class="bob"><img src="${it.w ? 'sprites/envuelto.webp' : SPR(it.t)}" alt="${it.w ? 'Producto envuelto en diario' : nameOf(it.t)}" draggable="false"></div>`;
+    el.innerHTML = `<div class="bob"><img src="${it.w ? 'sprites/envuelto.webp' : SPR(it.t)}" alt="${it.w ? 'Paquete envuelto' : nameOf(it.t)}" draggable="false"></div>`;
     if (it.w) el.classList.add('wrapped'); else el.dataset.t = it.t;
     el.it = it;
     $('#board').appendChild(el); els.set(it.id, el);
@@ -1818,7 +1856,7 @@ function place(it, i, s, layer, instant) {
     // en la cinta la posición la mueve el bucle de animación
     if (!el.onbelt && !instant) el.fly = { x: el.lx, y: el.ly, t: performance.now() };
     el.onbelt = true; el.classList.add('onbelt');
-    if (instant) setXY(el, p.x, p.y, 1);
+    if (instant) setXY(el, p.x, p.y, p.sc);
   } else {
     if (el.onbelt) { el.onbelt = false; el.classList.remove('onbelt'); el.fly = null; }
     if (instant) el.style.transition = 'none';
@@ -1864,18 +1902,18 @@ function tick(t) {
     d.style.left = r.x + 'px'; d.style.top = r.y + 'px';
     const vis = cartVisible(i); if (d.vis != null && d.vis !== vis) SND.play('rotativa-pliego'); d.vis = vis;
     d.classList.toggle('away', !vis);
-    G.sh[i].f.forEach((it, s) => {
+    [G.sh[i].f, ...G.sh[i].b].forEach((row, l) => row.forEach((it, s) => {
       if (!it) return;
       const el = els.get(it.id);
       if (!el || !el.onbelt || el.classList.contains('drag') || el.classList.contains('pop')) return;
-      const p = slotXY(i, s, 0);
+      const p = slotXY(i, s, Math.min(l, 2));
       let x = p.x, y = p.y;
       if (el.fly) {
         const k = Math.min(1, (t - el.fly.t) / 320), e = 1 - Math.pow(1 - k, 3);
         if (k >= 1 || el.fly.x == null) el.fly = null; else { x = el.fly.x + (x - el.fly.x) * e; y = el.fly.y + (y - el.fly.y) * e; }
       }
-      el.lx = x; el.ly = y; el.style.transform = `translate(${x}px,${y}px)`; el.style.setProperty('--t', `translate(${x}px,${y}px)`);
-    });
+      el.lx = x; el.ly = y; el.style.transform = `translate(${x}px,${y}px)${p.sc !== 1 ? ` scale(${p.sc})` : ''}`; el.style.setProperty('--t', `translate(${x}px,${y}px)`);
+    }));
   }
 }
 requestAnimationFrame(tick);
@@ -1906,8 +1944,9 @@ function hud() {
   $('#hMovesBox').classList.toggle('low', left <= 3);
   if (left === 1 && G.lastLeft === 2 && !G.over) SND.play('ultimo-movimiento');
   G.lastLeft = left;
-  if ($('#hScore').textContent !== String(G.score)) popNum($('#hScore'));
-  $('#hScore').textContent = G.score;
+  const pts = G.score - (G.over ? 0 : G.pen || 0);   // Partida del día: cada pista resta 100 (al terminar ya está descontado)
+  if ($('#hScore').textContent !== String(pts)) popNum($('#hScore'));
+  $('#hScore').textContent = pts;
   $('#hScoreBox').hidden = G.mode === 'av'; $('#hScoreBox').parentNode.classList.toggle('sinpts', G.mode === 'av');   // en Aventura los puntos no cuentan para nada: las estrellas salen de los movimientos
   $('#gameVidas').hidden = G.mode !== 'av'; VIDAS.pintar();   // vidas: solo en Aventura, fuera del HUD del nivel (son de la cuenta, no del nivel)
   ayudasHud();
@@ -1916,7 +1955,8 @@ function hud() {
     $('#hBar').style.width = (100 * left / G.L.moves) + '%';
     $('.bar').querySelectorAll('.mk').forEach(e => e.classList.toggle('off', G.used > +e.dataset.s));
   } else $('#hBar').style.width = (100 * (1 - leftItems / G.total)) + '%';
-  $('#hLvlBox').hidden = G.mode === 'dia'; $('#hLvlBox').parentNode.classList.toggle('sinlvl', G.mode === 'dia');   // la Partida del día es siempre la misma góndola: no lleva número
+  const sinLvl = G.mode === 'dia' || G.mode === 'tut';   // Cómo jugar tampoco: no es un nivel (feedback 11/12)
+  $('#hLvlBox').hidden = sinLvl; $('#hLvlBox').parentNode.classList.toggle('sinlvl', sinLvl);   // la Partida del día es siempre la misma góndola: no lleva número
 
   if (G.goal) { $('#hOrderN').textContent = `${Math.min(G.g, G.goal.n)}/${G.goal.n}`; $('#hOrder').classList.toggle('done', G.g >= G.goal.n); }
 }
@@ -1934,10 +1974,10 @@ function ayudasHud() {
   u.setAttribute('aria-label', uAd ? `Ver un anuncio: +${AYUDA.DESHACER_AD} Deshacer` : 'Deshacer');
   h.setAttribute('aria-label', hAd ? `Ver un anuncio: +${AYUDA.PISTAS_AD} Pista` : 'Pista');
   u.disabled = !G.hist.length || G.over || (lim && G.undos <= 0 && !uAd);
-  h.disabled = G.over || (G.hints <= 0 && !hAd);
+  h.disabled = G.over || (G.hints <= 0 && !hAd) || (G.mode === 'av' && G.L.moves - G.used <= 1);
 }
 const isOpen = i => G.sh[i].k <= G.m && !G.lock.has(i) && (!G.sh[i].belt || cartVisible(i));
-const movable = it => it && it.t !== KE.BOX; // la caja no se mueve
+const movable = it => it && it.t !== KE.BOX && it.t !== KE.WILD; // la caja y el caramelo no se mueven
 function freeSlot(i, px) {
   const x = G.sh[i]; let best = -1, bd = 1e9;
   x.f.forEach((v, s) => {
@@ -1973,7 +2013,7 @@ $('#board').addEventListener('pointerdown', e => {
       if (d < bd) { bd = d; best = o; } });
     if (best && !(G.sel && best.shelf !== G.sel.shelf && G.sh[best.shelf].f.includes(null))) it = best.it;
   }
-  if (!it && el && el.it && el.it.t === KE.BOX) LOG('toque_caja', { i: el.shelf });
+  if (!it && el && el.it && (el.it.t === KE.BOX || el.it.t === KE.WILD)) LOG('toque_caja', { i: el.shelf });
   else if (!it && el && el.layer > 0) LOG('toque_atras', { i: el.shelf });
   else if (!it && el && G.sh[el.shelf].k > G.m) { LOG('toque_persiana', { i: el.shelf }); SND.play('persiana-toque'); }
   else if (!it && !G.sel) LOG('toque_vacio', { x: Math.round(p.x), y: Math.round(p.y), i: shelfAt(p.x, p.y) });
@@ -2436,6 +2476,8 @@ function starsFor() {
   // 3 estrellas: usar hasta la mitad del margen; 2: hasta el 80 %; 1: el resto.
   if (DBG.stars) return DBG.stars;   // debug: Ganar con 1, 2 o 3 estrellas
   const L = G.L, extra = L.moves - L.par;
+  // Aventura (11/12/2026): 0 a 3 estrellas; ganar justo con el último movimiento da 0
+  if (G.mode === 'av') { const m = starLims(L.par, L.moves0 || L.moves); return G.used <= m.s3 ? 3 : G.used <= m.s2 ? 2 : G.used <= m.s1 ? 1 : 0; }
   // niveles generados: umbrales fijos que dependen solo del mínimo, no de los movimientos que se dieron
   if (L.s3) return G.used <= L.s3 ? 3 : G.used <= L.s2 ? 2 : 1;
   if (G.used <= L.par + Math.floor(extra * .5)) return 3;
@@ -2449,8 +2491,9 @@ function resultCard(title, movesLeft, score, extra, btns, won) {
   if (G.mode === 'dia') return `<div class="sign"><h1>${title}</h1></div><div class="body">
     <div class="desglose" id="rRow">
       ${won ? `<div><span>Puntos por ventas</span><b>${score}</b></div>
-      <div><span>Movimientos sin usar: ${movesLeft} × 20</span><b id="rBonus">+0</b></div>` : ''}
-      <div class="tot"><span>Total</span><b id="rScore">${score}</b></div></div>
+      <div><span>Movimientos sin usar: ${movesLeft} × 20</span><b id="rBonus">+0</b></div>
+      ${G.pen ? `<div><span>Pistas: ${G.pen / 100} × −100</span><b>−${G.pen}</b></div>` : ''}` : ''}
+      <div class="tot"><span>Total</span><b id="rScore">${won ? Math.max(0, score - (G.pen || 0)) : score}</b></div></div>
     ${G.medal ? DIA.medalHTML(G.medal, !!G.won) : ''}
     ${extra || ''}
     <div class="btns">${btns}</div></div>`;
@@ -2482,7 +2525,7 @@ async function win() {
     G.score += Math.floor(rest / 3) * (G.L.pts || 100);
   }
   const left = G.L.moves - G.used, stars = starsFor(), base = G.score;
-  G.score += left * 20; hud();
+  G.score = Math.max(0, G.score + left * 20 - (G.pen || 0)); hud();
   const ya3 = G.proc && (PROC.S.done[G.n] || 0) >= 3;   // ya tenía 3 estrellas en este nivel (antes de anotar esta partida)
   if (G.proc) PROC.done(true, stars);
   else if (G.mode === 'dia') G.medal = DIA.done(true, stars);
@@ -2500,7 +2543,7 @@ async function win() {
   const tope = G.proc && !avLibre(G.n + 1);   // terminó el último nivel para todos: el que sigue es de Asociados
   PERFIL.nivel(true, stars);
   modal(resultCard(G.goal ? '¡Pedido listo!' : '¡Góndola vacía!', left, base,
-    tope ? '<p>Terminaste los 10 niveles de Aventura para todos. Para jugar desde el nivel 11, asociate a Página/12.</p>' : G.proc ? VIDAS.ganar(stars, ya3) + PROC.breakNote() + ofertaTres(stars) : G.mode === 'dia' ? DIA.note : '',
+    tope ? '<p>Terminaste los 10 niveles de Aventura para todos. Para jugar desde el nivel 11, asociate a Página/12.</p>' : G.proc ? VIDAS.ganar() + ofertaTres(stars) : G.mode === 'dia' ? DIA.note : '',
     G.mode === 'dia' ? DIA.endButtons()
     : tope ? '<button class="tag" data-a="map">Niveles</button><button class="tag red" data-a="asociate">Asociate</button>'
     : `<button class="tag" data-a="retry">Reiniciar</button>${G.proc && !last ? '<button class="tag" data-a="map">Niveles</button>' : ''}${last ? (TEST ? '<button class="tag red" data-a="fin">Terminar</button>' : '<button class="tag red" data-a="map">Niveles</button>') : '<button class="tag red" data-a="next">Siguiente nivel</button>'}`, true));
@@ -2513,7 +2556,7 @@ async function win() {
   const step = Math.max(55, Math.min(140, 1400 / Math.max(1, left)));
   for (let k = 1; k <= left; k++) {
     if (!alive()) return;
-    $('#rBonus').textContent = '+' + k * 20; $('#rScore').textContent = base + k * 20;
+    $('#rBonus').textContent = '+' + k * 20; $('#rScore').textContent = Math.max(0, base - (G.pen || 0) + k * 20);
     bumpEl($('#rBonus')); bumpEl($('#rScore'));
     await wait(step);
   }
@@ -2545,7 +2588,8 @@ async function win() {
 // 1 vez por intento, en vez de perder 1 vida. Las estrellas no cambian (los límites quedan como estaban).
 const MAS_MOV = 3;
 function lose(why) {
-  if (why === 'moves' && G.mode === 'av' && !G.cont && (ADS || P12.asociado)) return ofrecerMas();
+  // +3 movimientos: solo con anuncios (11/12/2026, feedback: sin anuncios no tenía sentido, también para Asociados)
+  if (why === 'moves' && G.mode === 'av' && !G.cont && ADS) return ofrecerMas();
   perderNivel(why);
 }
 function ofrecerMas() {
@@ -2574,6 +2618,7 @@ async function perderNivel(why) {
   const quedan = compact().sh.reduce((a, x) => a + x.f.filter(Boolean).length + x.b.reduce((c, r) => c + r.filter(Boolean).length, 0), 0);
   LOG('pierde', { motivo: why, usados: G.used, quedan });
   G.over = true;
+  if (G.mode === 'dia') G.score = Math.max(0, G.score - (G.pen || 0));
   if (G.proc) PROC.done(false);
   if (G.mode === 'dia') G.medal = DIA.done(false, 0);
   PERFIL.nivel(false);
@@ -2602,6 +2647,12 @@ function confirmUndo() {
   modal(`<div class="sign"><h1>¿Deshacer?</h1><div class="sub">Nivel ${G.n}</div></div><div class="body">
     <p>El último movimiento vuelve atrás, pero sigue contando.</p>
     <div class="btns"><button class="tag" data-a="close">Cancelar</button><button class="tag red" data-a="undook">Deshacer</button></div></div>`);
+}
+function confirmHint() {
+  const av = G.mode === 'av';
+  modal(`<div class="sign"><h1>¿Usar una pista?</h1>${av ? `<div class="sub">Nivel ${G.n}</div>` : ''}</div><div class="body">
+    <p>La pista te muestra un movimiento que sirve. ${av ? 'Cuesta 1 movimiento.' : 'Cuesta 100 puntos.'}</p>
+    <div class="btns"><button class="tag" data-a="close">Cancelar</button><button class="tag red" data-a="pistaok">Usar pista</button></div></div>`);
 }
 function confirmRetry() {
   const av = G.mode === 'av';
@@ -2635,6 +2686,7 @@ function modal(html) {
     if (a === 'nextdia') return DIA.play();
     if (a === 'restart') return restartKeep();
     if (a === 'undook') { if (G) { G.undoOk = true; undo(); } return; }
+    if (a === 'pistaok') { if (G) { G.hintOk = true; $('#btnHint').onclick(); } return; }
     if (G && G.proc) {
       // en el modo procedural, el nivel actual siempre sale del modelo (puede tener más movimientos tras perder)
       if ((a === 'next' || a === 'retry') && !VIDAS.hay()) return VIDAS.sinVidas();
@@ -2680,7 +2732,7 @@ function findHint() {
     const f = s.sh[b].f; if (!f.includes(null)) continue;
     const c = {}; f.forEach(t => t && t !== KE.BOX && (c[t] = (c[t] || 0) + 1));
     for (const t in c) if (c[t] === 2) for (let a = 0; a < s.sh.length; a++) {
-      if (a === b || s.sh[a].k > s.m) continue; const sa = s.sh[a].f.indexOf(t); if (sa >= 0) return [a, sa, b, f.indexOf(null)];
+      if (t === KE.WILD || a === b || s.sh[a].k > s.m) continue; const sa = s.sh[a].f.indexOf(t); if (sa >= 0) return [a, sa, b, f.indexOf(null)];
     }
   }
   // 2) el solucionador
@@ -2721,12 +2773,19 @@ $('#btnHint').onclick = function pista() {
     return AD.ver(`+${AYUDA.PISTAS_AD} Pista`).then(ok => { if (!ok || G !== g0) return; G.hintAds++; G.hints += AYUDA.PISTAS_AD; LOG('premio_anuncio', { premio: 'pista' }); hud(); pista(); });
   }
   if (G.hints <= 0) return SND.play('sin-ayuda');
+  if (G.mode === 'av' && G.L.moves - G.used <= 1) return SND.play('sin-ayuda');
+  if ((G.mode === 'av' || G.mode === 'dia') && !G.hintOk) return confirmHint();   // la primera vez de cada nivel dice cuánto cuesta
   clearSel();
   $('#btnHint').disabled = true;
   setTimeout(() => {
     const mv = findHint();
     LOG('pista', { mv });
-    if (mv) { G.hints--; SND.play('pista'); showMove(mv); hintTimer = setTimeout(clearHint, 6000); }
+    if (mv) {
+      G.hints--; SND.play('pista'); showMove(mv); hintTimer = setTimeout(clearHint, 6000);
+      // costo (11/12/2026, feedback del equipo): 1 movimiento en Aventura, 100 puntos en la Partida del día
+      if (G.mode === 'av') { G.used++; bumpEl($('#hMovesBox')); }
+      if (G.mode === 'dia') { G.pen += 100; floatText(mv[2], '−100'); DIA.guardar(); }
+    }
     else floatText(0, 'Sin salida: reiniciá');
     hud();
   }, 30);
@@ -2859,24 +2918,26 @@ function testEnd() {
       de 1x3 a 3x3, primero los productos de atrás y después las estrellas). No los toca el algoritmo; sirven para calibrarlo.
       Si perdés uno, se repite con 2 movimientos más.
    2) Desde el 11, niveles generados con una curva fija por barrio, iguales para todos (ver paramsAv, 27/11/2026): en los altos se espera perder.
-   3) Cada barrio tiene 20 niveles. Los barrios 2 a 7 presentan una mecánica nueva; los siguientes las mezclan (GDD, sección 15).
+   3) Desde el 11/12/2026: 8 barrios de 10 niveles (80 en total; antes eran 15 de 20 = 300, feedback del equipo: repetitivo).
+      Los barrios 2 a 7 presentan una mecánica nueva y desde el 4.º nivel la mezclan con las anteriores; el 8.º mezcla todas.
    Reglas éticas (GDD, sección 6.4): todo se mide y se guarda solo en este dispositivo; la dificultad no depende
    de anuncios ni compras; nunca se cambia un nivel a mitad de partida; cada nivel generado tiene solución comprobada. */
 PROC = (() => {
-  const KEY = 'kiosco-proc', FIJOS = 10, FIJOS_VER = 2, AV_VER = 3, AHEAD = 10, MAX = 300; // se ven 10 niveles cerrados más adelante, hasta el 300
+  const KEY = 'kiosco-proc', FIJOS = 10, FIJOS_VER = 2, AV_VER = 4, AHEAD = 10, MAX = 80, POR_BARRIO = 10; // 80 niveles en barrios de 10
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ORDER = ['persiana', 'envuelto', 'rotativa', 'caja', 'caramelo', 'pedido'];
   const BARRIOS = [
     ['Boedo'], ['Almagro', 'persiana'], ['San Telmo', 'envuelto'], ['Barracas', 'rotativa'], ['La Boca', 'caja'], ['Abasto', 'caramelo'], ['Once', 'pedido'],
-    ['Villa Crespo', null, ['persiana', 'caja']], ['Chacarita', null, ['envuelto', 'caramelo']], ['Palermo', null, ['rotativa', 'pedido']],
-    ['Caballito', null, ['caja', 'envuelto', 'persiana']], ['Flores', null, ['caramelo', 'rotativa', 'pedido']],
-    ['Parque Patricios', null, ['persiana', 'envuelto', 'rotativa']], ['Pompeya', null, ['caja', 'caramelo', 'pedido']], ['Mataderos', null, ORDER]
-  ].map(([name, nuevo, set], i) => ({ name, nuevo: nuevo || null, set: set || [], from: i * 20 + 1 }));
-  const barrioOf = n => BARRIOS[Math.min(BARRIOS.length - 1, Math.floor((n - 1) / 20))];
+    ['Mataderos', null, ORDER]
+  ].map(([name, nuevo, set], i) => ({ name, nuevo: nuevo || null, set: set || [], from: i * POR_BARRIO + 1 }));
+  const barrioOf = n => BARRIOS[Math.min(BARRIOS.length - 1, Math.floor((n - 1) / POR_BARRIO))];
   const fresh = () => ({ n: 1, D: .45, effP: 1.25, done: {}, cal: [], recent: [], cur: null, fails: 0, seen: {}, lv: {} });
   let S = fresh();
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   S.lv = S.lv || {}; // niveles ya ganados: quedan fijos en su número para rejugarlos
+  if (S.n > MAX + 1) { S.n = MAX + 1; S.cur = null; }   // venía de cuando había 300 niveles
+  for (const k in S.done) if (+k > MAX) delete S.done[k];
+  for (const k in S.lv) if (+k > MAX || (S.lv[k] && S.lv[k].av && S.lv[k].av < AV_VER)) delete S.lv[k];   // los de la estructura vieja se rearman
   // el nivel 1 a 10 que estaba armado antes del 27/11/2026 (generado o de la calibración vieja) se cambia por el fijo
   if (S.cur && (S.n <= FIJOS ? S.cur.fijo !== FIJOS_VER : S.cur.av !== AV_VER)) S.cur = null;   // y los del 11 en adelante, por los de la curva fija
   const store = () => { if (TEST) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -2922,7 +2983,7 @@ PROC = (() => {
       let cambio = false;
       if (a && Number.isInteger(a.n) && a.n >= 1 && a.done && typeof a.done === 'object') {
         const done = {};
-        for (const k in a.done) { const n = +k, v = a.done[k]; if (Number.isInteger(n) && n >= 1 && n <= MAX && [1, 2, 3].includes(v)) done[n] = v; }
+        for (const k in a.done) { const n = +k, v = a.done[k]; if (Number.isInteger(n) && n >= 1 && n <= MAX && [0, 1, 2, 3].includes(v)) done[n] = v; }
         const rr = +a.resetAt || 0, lr = S.resetAt || 0, n = Math.min(a.n, MAX + 1);
         last = JSON.stringify({ schemaVersion: 1, partida_finalizada: false, adventure: { n, done, resetAt: rr } });
         if (rr > lr) { S = fresh(); S.resetAt = rr; pending = null; cambio = true; }   // se borró el progreso en otro dispositivo
@@ -2993,8 +3054,8 @@ PROC = (() => {
   function skillOf(won, stars) {
     if (!won || !M) return 0;
     // 3 estrellas justas = 0,6; cuanto más abajo del límite de 3 estrellas, más cerca de 1. 2 estrellas = 0,3; 1 = 0,1
-    const L = G.L, s3 = L.s3 || (L.par + Math.floor((L.moves - L.par) * .5));
-    const sEff = stars === 3 ? .6 + .4 * clamp((s3 - G.used) / Math.max(1, s3 - L.par)) : stars === 2 ? .3 : .1;
+    const L = G.L, s3 = starLims(L.par, L.moves0 || L.moves).s3;
+    const sEff = stars === 3 ? .6 + .4 * clamp((s3 - G.used) / Math.max(1, s3 - L.par)) : stars === 2 ? .3 : stars === 1 ? .1 : 0;
     const sMiss = M.chances ? 1 - clamp(M.miss / M.chances / .5) : .7;
     const sHelp = 1 - clamp((M.undo + M.hint) / 4);
     const sPace = clamp((8 - (M.moves ? M.dur / 1000 / M.moves : 8)) / 6);
@@ -3012,16 +3073,14 @@ PROC = (() => {
   // Qué mecánicas usa el nivel n
   function mechsFor(n, r) {
     const b = barrioOf(n), k = n - b.from + 1;
+    // (11/12/2026) más mezcla: niveles 2 y 3 del barrio, solo la nueva; desde el 4, la nueva con 1 anterior; desde el 7, a veces con 2
     if (b.nuevo) {
-      if (k <= 5) return [b.nuevo];                                // niveles 1 a 5 del barrio: solo la mecánica nueva
+      if (k <= 3) return [b.nuevo];
       const old = ORDER.slice(0, ORDER.indexOf(b.nuevo)).sort(() => r() - .5);
-      const out = r() < .75 ? [b.nuevo] : [];
-      for (const m of old) if (out.length < 2 && r() < .3) out.push(m);
-      return out.length ? out : [b.nuevo];
+      return [b.nuevo, ...old.slice(0, k >= 7 && r() < .4 ? 2 : 1)];
     }
     if (!b.set.length) return [];
-    const max = b.set.length > 3 ? 3 : 2, out = b.set.filter(() => r() < .55).sort(() => r() - .5).slice(0, max);
-    return out.length ? out : [b.set[(r() * b.set.length) | 0]];
+    return b.set.slice().sort(() => r() - .5).slice(0, k <= 5 ? 2 : 3);   // último barrio: 2 o 3 mecánicas
   }
   // Cantidad de cada mecánica según la dificultad d
   function mechQ(q, mechs, d, intro) {
@@ -3029,6 +3088,7 @@ PROC = (() => {
     q.locks = has('persiana') ? [intro ? 1 : d > .7 ? 3 : 2] : [];
     q.wraps = has('envuelto') ? (intro ? 2 : 2 + Math.round(2 * d)) : 0;
     q.belt = has('rotativa') ? 5 : 0;                            // 5 pliegos: con menos, la cinta queda con huecos largos
+    q.beltBack = has('rotativa') && !intro;                      // pliegos con productos oscuros atrás (11/12/2026)
     q.boxes = has('caja') ? (intro ? 1 : d > .45 ? 2 : 1) : 0;
     q.wild = has('caramelo') ? (intro ? 1 : d > .6 ? 2 : 1) : 0;
     q.goal = has('pedido') ? (intro ? 2 : d > .5 ? 3 : 2) : 0;
@@ -3061,16 +3121,16 @@ PROC = (() => {
   // las 3 estrellas se facilitan con niveles más fáciles (D), no regalando movimientos.
   const s3For = par => par + Math.max(2, Math.round(par * .25)), s2For = par => par + Math.max(4, Math.round(par * .5));
   // Movimientos: los suficientes para no perder jugando como venís jugando, y siempre algunos más que el límite de 2 estrellas.
-  /* Aventura desde el nivel 11 (27/11/2026): cada barrio es un pack de 20 niveles con una curva fija, igual para todos.
+  /* Aventura desde el nivel 11 (27/11/2026): cada barrio es un pack de 10 niveles (eran 20 hasta el 11/12/2026) con una curva fija, igual para todos.
      No depende de cómo juega cada uno ni del dispositivo (misma góndola en celular y compu, como máximo 3x3).
      La curva sube, respira y cierra difícil: en los niveles altos se espera perder. Los barrios siguientes arrancan más arriba.
      Al perder se repite el mismo nivel; cada 3 derrotas seguidas da 2 movimientos más (las estrellas no cambian). */
-  const CURVA = [.15, .25, .35, .3, .45, .5, .4, .55, .65, .8, .35, .45, .55, .5, .65, .7, .6, .8, .9, 1];
-  const tension = n => CURVA[(n - 1) % 20];
+  const CURVA = [.2, .35, .3, .45, .55, .45, .65, .75, .85, 1];   // sube, respira y cierra con el más difícil del barrio
+  const tension = n => CURVA[(n - 1) % POR_BARRIO];
   const azar = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   function paramsAv(n, mechs, r) {
     const bi = BARRIOS.indexOf(barrioOf(n)), t = tension(n);
-    const d = clamp(.3 + .03 * Math.min(bi, 10) + .4 * t - .06 * mechs.length);
+    const d = clamp(.3 + .045 * bi + .4 * t - .06 * mechs.length);
     const bands = [[2, 2, 0, .15], [2, 3, .15, .35], [3, 3, .35, 1.001]];
     const [cols, rows, lo, hi] = bands[bands.findIndex(x => d < x[3])], f = clamp((d - lo) / (hi - lo)), Sx = cols * rows;
     const names = Object.keys(NAMES); for (let i = names.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [names[i], names[j]] = [names[j], names[i]]; }
@@ -3079,7 +3139,7 @@ PROC = (() => {
   }
   // Movimientos: margen sobre el mínimo que se achica con la curva (fácil: +58 %; el más difícil del barrio: +20 %, menos en barrios avanzados)
   // (02/12/2026, feedback del equipo: pasaban todo con 3 estrellas y 5 a 10 movimientos de sobra) margen más corto: fácil +38 %, el más difícil +8 %
-  const movesAv = (n, par) => par + Math.max(2, Math.ceil(par * Math.max(.08, .38 - .3 * tension(n) - .01 * Math.min(BARRIOS.indexOf(barrioOf(n)), 8))));
+  const movesAv = (n, par) => par + Math.max(3, Math.ceil(par * Math.max(.08, .38 - .3 * tension(n) - .015 * BARRIOS.indexOf(barrioOf(n)))));
   async function make(n) {
     if (n <= FIJOS) return calLevel(n);
     const r = azar(90210 + n);
@@ -3208,8 +3268,8 @@ PROC = (() => {
       // perder con todos los movimientos usados = necesitaba más que los que tenía
       S.effP = Math.min(2, S.effP * .65 + (G.L.moves / G.L.par + .15) * .35);
       if (!cal) {                                                  // el mismo nivel; versión vidas: cada 2 derrotas seguidas, 2 movimientos más
-        if (S.cur && S.fails % 2 === 0) S.cur = Object.assign({}, S.cur, { moves: S.cur.moves + 2 });
-      } else if (S.cur) S.cur = Object.assign({}, S.cur, { moves: S.cur.moves + 2 }); // niveles 1 a 10: el mismo, con 2 movimientos más
+        if (S.cur && S.fails % 2 === 0) S.cur = Object.assign({}, S.cur, { moves: S.cur.moves + 2, moves0: S.cur.moves0 || S.cur.moves });
+      } else if (S.cur) S.cur = Object.assign({}, S.cur, { moves: S.cur.moves + 2, moves0: S.cur.moves0 || S.cur.moves }); // niveles 1 a 10: el mismo, con 2 movimientos más
     }
     store(); prepare(); NUBE.subir();
   }
@@ -3228,7 +3288,7 @@ PROC = (() => {
     // se ven los niveles hasta el 100 (o 10 más adelante del actual, si ya pasó el 90); después, casilleros con "?"
     const last = DBG.todos ? MAX : Math.min(MAX, Math.max(100, S.n + AHEAD));
     for (let n = 1; n <= last + (last < MAX ? 5 + (5 - last % 5) % 5 : 0); n++) {
-      if ((n - 1) % 20 === 0 && n <= last) h += (n > 1 ? '</div>' : '') + `<div class="sect">${barrioOf(n).name}</div><div class="row">`;
+      if ((n - 1) % POR_BARRIO === 0 && n <= last) h += (n > 1 ? '</div>' : '') + `<div class="sect">${barrioOf(n).name}</div><div class="row">`;
       else if ((n - 1) % 5 === 0) h += '</div><div class="row">';
       if (n > last) { h += `<button class="tag lvl lock q" disabled aria-label="Nivel cerrado"><b>?</b>${stars(0)}</button>`; continue; }
       if (n < S.n) h += tile(n, ' done', num(n) + stars(S.done[n] || 0), false);
@@ -3401,7 +3461,7 @@ const DIA = (() => {
     if (S.enCurso) {                                               // partida empezada: sigue donde quedó
       const e = S.enCurso; cur = { k: e.k, started: true };
       startLevel(e.k + 1, true, e.L, 'dia');
-      if (e.snap) { Object.assign(G, { sh: e.snap.sh, used: e.snap.used, score: e.snap.score, m: e.snap.m, g: e.snap.g || 0 }); G.hints = e.hints; }
+      if (e.snap) { Object.assign(G, { sh: e.snap.sh, used: e.snap.used, score: e.snap.score, m: e.snap.m, g: e.snap.g || 0, pen: e.snap.pen || 0, hintOk: !!e.snap.pen }); G.hints = e.hints; }
       return;
     }
     const k = S.jugadas.length;
@@ -3422,7 +3482,7 @@ const DIA = (() => {
   // después de cada movimiento: se guarda la góndola como quedó
   function guardar() {
     if (!started() || !S.enCurso || G.mode !== 'dia' || G.over) return;
-    S.enCurso.snap = { sh: G.sh.map(x => ({ f: x.f.map(cloneIt), b: x.b.map(r => r.map(cloneIt)), k: x.k, belt: x.belt })), used: G.used, score: G.score, m: G.m, g: G.g };
+    S.enCurso.snap = { sh: G.sh.map(x => ({ f: x.f.map(cloneIt), b: x.b.map(r => r.map(cloneIt)), k: x.k, belt: x.belt })), used: G.used, score: G.score, m: G.m, g: G.g, pen: G.pen || 0 };
     S.enCurso.hints = G.hints; store();
   }
   const medalOf = (won, stars) => won && stars === 3 ? 'gold' : won && stars === 2 ? 'silver' : 'bronze';
@@ -3582,7 +3642,7 @@ function AVINTRO(then, k = 0) {
     ['Vidas', `<div class="vidas" style="padding:6px 0"><span class="hs">${(P12.asociado ? [0] : [0, 1, 2]).map(() => `<img src="${VIDA_IMG}" alt="" style="width:44px;height:44px">`).join('')}</span>${P12.asociado ? '<span class="num">10</span>' : ''}</div>`,
       `Tenés ${P12.asociado ? 10 : 3} vidas. Perdés 1 si te quedás sin movimientos o sin lugar libre, o si salís de un nivel después de mover un producto.`],
     ['Recuperar vidas', `<div class="vidabox encarta"><div class="vh"><img src="${VIDA_IMG}" alt=""><b>${P12.asociado ? 10 : 2}</b></div><div class="vk">Vidas</div>${P12.asociado ? '' : '<div class="vt">Todas a las 00:00</div>'}</div>`,
-      P12.asociado ? 'Cada nivel con 3 estrellas te suma 1 vida. Y si te quedan 3, te regalamos 5.'
+      P12.asociado ? 'A las 00:00 recuperás todas las vidas. Y si te quedan 3, te regalamos 5.'
         : 'A las 00:00 recuperás todas las vidas, aunque no estés jugando.'],
     ['Obstáculos', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'Van a aparecer obstáculos, como esta persiana. Cada vez que llegue uno nuevo, te contamos cómo se pasa.']
   ];
@@ -3603,7 +3663,7 @@ const TUT = (() => {
   // [texto, cuándo se cumple, cómo la muestra la mano, movimiento sugerido mientras se pueda: origen, producto, destino]
   const STEPS = [
     ['Arrastrá un producto a otro estante.', e => e.how === 'drag', 'drag', [0, 'alfajor', 1]],
-    ['También podés tocar un producto y después tocar otro estante.', e => e.how === 'tap', 'tap', [3, 'mate', 2]],
+    ['También podés tocar un producto y después tocar otro estante.', e => !!e.how, 'tap', [3, 'mate', 2]],   // si seguís arrastrando, también avanza
     ['Juntá 3 productos iguales en un estante para venderlos. Cada venta suma 100 puntos.', e => e.sold, 'drag', null],
     ['Los productos oscuros no se pueden mover. Pasan al frente cuando el frente de su estante queda vacío.', e => e.revealed, 'drag', null],
     ['Vendé todos los productos de la góndola para ganar el nivel.', () => false, 'drag', null]
@@ -3618,12 +3678,12 @@ const TUT = (() => {
     ['Movimientos', '<div class="stat moves"><span class="k">Movimientos</span><span class="v">12</span></div>', 'Tenés un límite de movimientos para vender todos los productos. Si llegás a 0 antes, se termina la partida.'],
     ['Estrellas', `<div class="stars">${STAR(true) + STAR(true) + STAR(true)}</div>`, 'Ganá con menos movimientos para sumar más estrellas, hasta 3.'],
     ['Deshacer', `<div class="ico">${ICON.undo}Deshacer</div>`, 'Tocá Deshacer para volver atrás el último movimiento.'],
-    ['Pista', `<div class="ico">${ICON.hint}Pista</div>`, 'Tocá Pista para ver un movimiento que sirve. Tenés 3 por nivel.'],
+    ['Pista', `<div class="ico">${ICON.hint}Pista</div>`, 'Tocá Pista para ver un movimiento que sirve. En Aventura cuesta 1 movimiento; en la Partida del día, 100 puntos.'],
     ['Persiana', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'La persiana cierra un estante. Hacé las ventas que pide su cartel y se abre.'],
-    ['Envuelto', '<div class="swap"><img src="sprites/envuelto.webp" alt="Envuelto"><img src="sprites/mate.webp" alt="Mate"></div>', 'El envuelto es un producto tapado con diario. Se abre con una venta en su estante o en un estante pegado: arriba, abajo o al costado.'],
+    ['Paquete envuelto', '<div class="swap"><img src="sprites/envuelto.webp" alt="Paquete envuelto"><img src="sprites/mate.webp" alt="Mate"></div>', 'El paquete envuelto es un producto tapado con diario. Se abre con una venta en su estante o en un estante pegado: arriba, abajo o al costado.'],
     ['Rotativa', `<div class="belt"><div class="beltbar"></div><div class="carts"><div class="cartp">${img('mate')}</div><div class="cartp">${img('alfajor')}</div><div class="cartp">${img('sifon')}</div></div></div>`, 'Los pliegos de la rotativa funcionan como estantes, aunque se vean cortados. Esperar no gasta movimientos.'],
     ['Caja', img('caja'), 'La caja ocupa un lugar y no se mueve. Se abre con una venta en un estante pegado: arriba, abajo o al costado.'],
-    ['Caramelo', img('mate') + img('mate') + img('caramelo'), 'El caramelo completa cualquier venta: juntalo con 2 productos iguales.'],
+    ['Caramelo', img('mate') + img('mate') + img('caramelo'), 'El caramelo no se mueve. Llevá 2 productos iguales a su estante y se venden con él.'],
     ['Pedido', `<div class="order"><span>Pedido</span>${img('mate')}<b>0/3</b></div>`, 'Si el nivel tiene pedido, ganás cuando hacés las ventas del pedido.']
   ];
   // Tarjetas después de jugar. Ganar ya se aprende en el último paso. Las mecánicas no van acá en ninguna versión:
@@ -3684,9 +3744,8 @@ const TUT = (() => {
     if (now.backs < prev.backs) seen.revealed = true;
     prev = now;
     const e = { how, sold: seen.sold, revealed: seen.revealed };
-    let moved = false;
-    while (i < STEPS.length - 1 && STEPS[i][1](e)) { i++; moved = true; e.how = null; }
-    if (moved) { SND.play('tutorial-ok'); step(); }
+    // un paso por movimiento: cada texto se ve aunque lo que pide ya haya pasado antes (feedback 11/12)
+    if (i < STEPS.length - 1 && STEPS[i][1](e)) { i++; SND.play('tutorial-ok'); step(); }
   }
   function cards(k = 0) {
     if (box) { box.remove(); box = null; }
