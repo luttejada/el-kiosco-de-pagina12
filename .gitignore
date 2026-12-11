@@ -3,3 +3,7 @@
 
 .vercel
 .env*
+
+# originales de sonido (WAV pesados): el juego usa sonidos/web
+sonidos/sfx/
+sonidos/musica/

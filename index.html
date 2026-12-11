@@ -359,6 +359,18 @@ button.tag:disabled{opacity:.5}
 .tutstep{font-size:12px;color:#6b4a2b;letter-spacing:1px;margin-top:6px}
 /* Configuración */
 .cfgbtn{display:flex;width:100%;margin:8px 0}
+/* Sonidos y Música: interruptor + volumen; toda la fila del interruptor se puede tocar (44 px de alto o más) */
+.snd{margin:4px 0 12px}
+.sndrow{display:flex;align-items:center;gap:12px;min-height:48px}
+.sw{display:flex;align-items:center;gap:10px;min-height:44px;min-width:128px;cursor:pointer;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{position:relative;flex:none;width:48px;height:28px;border-radius:14px;background:#b9ad93;box-shadow:inset 0 2px 3px rgba(0,0,0,.3);transition:background .15s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .15s}
+.sw input:checked+i{background:var(--red,#c0262d)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:3px solid #f2b632;outline-offset:2px}
+.sndrow input[type=range]{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--red,#c0262d);cursor:pointer}
+.sndrow:has(.sw input:not(:checked)) input[type=range]{opacity:.45}
 .rec{font-weight:700;color:var(--red,#c0262d);text-transform:uppercase;letter-spacing:.8px}
 .avtiles{display:flex;gap:8px;justify-content:center}
 .avtiles .lvl{width:56px;height:56px;pointer-events:none}
@@ -1291,14 +1303,14 @@ const AD = (() => {
       <div class="admid"><div class="adbox">Acá va un anuncio<small>Anuncio de prueba · ${SEG} s</small></div>
         <div class="adpremio" id="adPremio">${premio}</div></div>
       ${P12.prueba ? '<button class="adtest" id="adTest">Saltar ya (prueba)</button>' : ''}`;
-    el.classList.remove('off');
+    el.classList.remove('off'); SND.play('anuncio-abre');
     LOG('anuncio', { premio });
     return new Promise(res => {
       const t0 = performance.now();
       let fin = false, raf = 0;
       const cerrar = () => { if (!on) return; on = false; cancelAnimationFrame(raf); el.classList.add('off'); el.innerHTML = ''; suma(); res(true); };
       const terminar = () => {
-        if (fin) return; fin = true;
+        if (fin) return; fin = true; SND.play('anuncio-recompensa');
         $('#adBar').style.width = '100%';
         $('#adPremio').classList.add('ok'); $('#adPremio').textContent = '✓ ' + premio;
         $('#adT').outerHTML = '<button class="adx" id="adX" aria-label="Cerrar anuncio">✕</button>';
@@ -1533,6 +1545,7 @@ var VIDAS = (() => {
   // el corazón late y muestra −1 o +1 al lado, en el indicador que se ve
   function bump(k) {
     pintar();
+    if (k) SND.play(k < 0 ? 'perder-vida' : k >= 3 ? 'vidas-regalo' : 'ganar-vida', { delay: k < 0 && G && !$('#game').classList.contains('off') ? 1.1 : 0 });
     const e = [$('#gameVidas'), $('#mapVidas'), $('#homeVidas')].find(x => x && x.offsetParent && !x.hidden);
     if (!e) return;
     e.classList.remove('bump'); e.offsetWidth; e.classList.add('bump');
@@ -1605,6 +1618,7 @@ const ASOC = {
       const a = i / 18 * Math.PI * 2, d = 70 + Math.random() * 50;
       return `<span class="chispa" style="--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d)}px;animation-delay:${(Math.random() * .25).toFixed(2)}s">${STAR(true)}</span>`;
     }).join('');
+    SND.play('bienvenida');
     modal(`<div class="sign"><h1>¡Ya sos Asociado!</h1></div><div class="body asocel">
       <div class="corazon"><div class="rayos"></div><img src="${VIDA_IMG}" alt="">${chispas}</div>
       <p>Gracias por bancar a Página/12. Ahora tenés 10 vidas.</p>
@@ -1844,7 +1858,8 @@ function tick(t) {
   for (let i = G.nReg; i < G.sh.length; i++) {
     const r = shelfRect(i), d = G.shelfEls[i];
     d.style.left = r.x + 'px'; d.style.top = r.y + 'px';
-    d.classList.toggle('away', !cartVisible(i));
+    const vis = cartVisible(i); if (d.vis != null && d.vis !== vis) SND.play('rotativa-pliego'); d.vis = vis;
+    d.classList.toggle('away', !vis);
     G.sh[i].f.forEach((it, s) => {
       if (!it) return;
       const el = els.get(it.id);
@@ -1885,6 +1900,8 @@ function hud() {
   if ($('#hMoves').textContent !== String(left)) popNum($('#hMoves'));
   $('#hMoves').textContent = left;
   $('#hMovesBox').classList.toggle('low', left <= 3);
+  if (left === 1 && G.lastLeft === 2 && !G.over) SND.play('ultimo-movimiento');
+  G.lastLeft = left;
   if ($('#hScore').textContent !== String(G.score)) popNum($('#hScore'));
   $('#hScore').textContent = G.score;
   $('#hScoreBox').hidden = G.mode === 'av'; $('#hScoreBox').parentNode.classList.toggle('sinpts', G.mode === 'av');   // en Aventura los puntos no cuentan para nada: las estrellas salen de los movimientos
@@ -1954,7 +1971,7 @@ $('#board').addEventListener('pointerdown', e => {
   }
   if (!it && el && el.it && el.it.t === KE.BOX) LOG('toque_caja', { i: el.shelf });
   else if (!it && el && el.layer > 0) LOG('toque_atras', { i: el.shelf });
-  else if (!it && el && G.sh[el.shelf].k > G.m) LOG('toque_persiana', { i: el.shelf });
+  else if (!it && el && G.sh[el.shelf].k > G.m) { LOG('toque_persiana', { i: el.shelf }); SND.play('persiana-toque'); }
   else if (!it && !G.sel) LOG('toque_vacio', { x: Math.round(p.x), y: Math.round(p.y), i: shelfAt(p.x, p.y) });
   drag = { it, x0: p.x, y0: p.y, moved: false, id: e.pointerId };
   $('#board').setPointerCapture(e.pointerId);
@@ -1964,7 +1981,7 @@ $('#board').addEventListener('pointermove', e => {
   const p = bxy(e);
   if (!drag.moved && Math.hypot(p.x - drag.x0, p.y - drag.y0) < 7) return;
   const el = els.get(drag.it.id);
-  if (!drag.moved) { drag.moved = true; clearSel(); clearHint(); el.classList.add('drag'); FX.cands(el.shelf); LOG('agarrar', { modo: 'arrastre', i: el.shelf, s: el.slot, tipo: drag.it.t }); }
+  if (!drag.moved) { drag.moved = true; clearSel(); clearHint(); el.classList.add('drag'); FX.cands(el.shelf); SND.play(drag.it.w ? 'envuelto-mover' : 'agarrar'); LOG('agarrar', { modo: 'arrastre', i: el.shelf, s: el.slot, tipo: drag.it.t }); }
   el.style.transform = `translate(${p.x - G.geo.vw / 2}px,${p.y - G.geo.ih * .75}px) scale(1.15)`;
   el.lx = p.x - G.geo.vw / 2; el.ly = p.y - G.geo.ih * .75;
   const t = shelfAt(p.x, p.y);
@@ -1989,7 +2006,7 @@ function endDrag(e) {
   if (d.it && (!G.sel || G.sel.shelf === els.get(d.it.id).shelf)) {
     const el = els.get(d.it.id);
     if (G.sel === el) { clearSel(); LOG('soltar_mal', { modo: 'toque', de: el.shelf, a: el.shelf, motivo: 'mismo' }); return; }
-    clearSel(); G.sel = el; el.classList.add('sel'); FX.cands(el.shelf); clearHint(); LOG('agarrar', { modo: 'toque', i: el.shelf, s: el.slot, tipo: el.it.t }); return;
+    clearSel(); G.sel = el; el.classList.add('sel'); FX.cands(el.shelf); clearHint(); SND.play(el.it.w ? 'envuelto-mover' : 'agarrar'); LOG('agarrar', { modo: 'toque', i: el.shelf, s: el.slot, tipo: el.it.t }); return;
   }
   if (G.sel) {
     const t = shelfAt(p.x, p.y), el = G.sel;
@@ -2033,7 +2050,7 @@ function doMove(a, sa, b, sb, how) {
   LOG('mover', { a, sa, b, sb, tipo: G.sh[a].f[sa].t, estado: compact(), usados: G.used });
   const it = G.sh[a].f[sa]; G.sh[a].f[sa] = null; G.sh[b].f[sb] = it; G.used++;
   const mel = els.get(it.id); if (mel && mel.lx == null) { mel.lx = slotXY(a, sa, 0).x; mel.ly = slotXY(a, sa, 0).y; }
-  render(); FX.land(it.id);
+  render(); FX.land(it.id); SND.play('soltar', { delay: .12 });
   const todo = [b, a].filter(i => needsResolve(G.sh[i]));
   todo.forEach(i => G.lock.add(i));
   if (todo.length) render();
@@ -2068,8 +2085,9 @@ async function resolveShelf(i, g0) {
       trio.forEach(it => { const el = els.get(it.id); el.classList.remove('match'); el.classList.add('pop'); });
       const pts = G.L.pts || 100;   // en la Partida del día vale más si el nivel tiene mecánicas
       LOG('trio', { i, tipo: sold }); G.score += pts; G.m++; x.f = [null, null, null];
+      if (G.sh.some(y => y.k && y.k === G.m)) SND.play('persiana-sube', { delay: .35 }); else if (G.sh.some(y => y.k > G.m)) SND.play('persiana-contador', { delay: .3 });
       if (G.goal && sold === G.goal.t) { G.g++; FX.order(G.g >= G.goal.n); }
-      if (G.mode !== 'av') floatText(i, '+' + pts);
+      if (G.mode !== 'av') { floatText(i, '+' + pts); SND.play('puntos', { delay: .25 }); }
       await wait(300);
       if (G !== g0) return;
       trio.forEach(it => { const el = els.get(it.id); if (el) el.remove(); els.delete(it.id); });
@@ -2080,7 +2098,7 @@ async function resolveShelf(i, g0) {
       continue;
     }
     // pasa adelante y se puede agarrar enseguida (la animación sigue sola); solo se espera si forma una venta
-    if (n === 0 && x.b.length) { x.f = x.b.shift(); render(); if (isTrio(x)) await wait(300); continue; }
+    if (n === 0 && x.b.length) { x.f = x.b.shift(); SND.play('capa-avanza'); render(); if (isTrio(x)) await wait(300); continue; }
     break;
   }
 }
@@ -2136,7 +2154,7 @@ function neighbors(i) {
   return out;
 }
 function unwrap(it) {
-  it.w = false; it.wasW = true;
+  it.w = false; it.wasW = true; SND.play('envuelto-desata');
   const el = els.get(it.id); if (!el) return;
   const img = el.querySelector('img');
   el.classList.remove('wrapped');
@@ -2160,6 +2178,106 @@ function floatText(i, txt) {
   f.animate([{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-14px) scale(1.1)', opacity: 1, offset: .25 },
              { transform: 'translate(-50%,-40px) scale(1)', opacity: 0 }], { duration: 900, easing: 'ease-out' }).onfinish = () => f.remove();
 }
+/* ---------- Sonido y música ----------
+   Reglas (documentos/INVESTIGACION.md, 11/12): Sonidos y Música con control propio (interruptor y volumen); el audio
+   arranca recién con el primer toque (política de autoplay de Chrome y Safari); la elección queda guardada.
+   Efectos: sonidos/web/<nombre>.mp3, se cargan una vez y suenan por Web Audio. Música: musica-1 y musica-2 en loop,
+   cada una se funde con la otra en sus últimos XF segundos. Los WAV originales quedan en sonidos/sfx y sonidos/musica. */
+const SND = (() => {
+  const DIR = 'sonidos/web/', XF = 4, KEY = 'kiosco-sonido';
+  const NAMES = ['agarrar', 'soltar', 'movimiento-invalido', 'trio-venta', 'trio-desaparecen', 'capa-avanza', 'puntos', 'trio-seguido-2',
+    'persiana-sube', 'persiana-toque', 'persiana-contador', 'rotativa-loop', 'rotativa-pliego', 'envuelto-desata', 'envuelto-mover',
+    'deshacer', 'pista', 'sin-ayuda', 'perder-vida', 'ganar-vida', 'vidas-regalo', 'nivel-ganado', 'estrella-1', 'estrella-2', 'estrella-3',
+    'bonus-movimientos', 'nivel-perdido', 'gondola-trabada', 'ultimo-movimiento', 'boton', 'boton-atras', 'nivel-abierto', 'nivel-bloqueado',
+    'nivel-desbloquea', 'bienvenida', 'asociate', 'pausa', 'tutorial-paso', 'tutorial-ok', 'anuncio-abre', 'anuncio-recompensa'];
+  // volumen de cada efecto: los que suenan todo el tiempo van más bajos que los de festejo
+  const VOL = { agarrar: .45, soltar: .5, boton: .4, 'boton-atras': .4, puntos: .35, 'trio-desaparecen': .4, 'persiana-contador': .5,
+    'rotativa-loop': .22, 'rotativa-pliego': .35, 'capa-avanza': .55, 'envuelto-mover': .45, 'movimiento-invalido': .55, 'ultimo-movimiento': .6 };
+  const C = Object.assign({ sfx: true, mus: true, vs: .8, vm: .5 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })());
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(C)); } catch (e) {} };
+  let ctx = null, gS, gM, buf = {}, loading = false, loopSrc = null;
+  const tracks = [];   // [{a: <audio>, g: GainNode}]
+  let cur = -1, fading = false, musOn = false;
+  function init() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC();
+    gS = ctx.createGain(); gS.connect(ctx.destination);
+    gM = ctx.createGain(); gM.connect(ctx.destination);
+    apply();
+    if (ctx.state === 'suspended') ctx.resume();
+    if (!loading) { loading = true; NAMES.forEach(n => fetch(DIR + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).then(b => { buf[n] = b; }).catch(() => {})); }
+    music();
+  }
+  // el primer toque (o tecla) habilita el audio
+  ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, init, { capture: true, passive: true }));
+  function apply() {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    gS.gain.setTargetAtTime(C.sfx ? C.vs : 0, t, .02);
+    gM.gain.setTargetAtTime(C.mus ? C.vm : 0, t, .05);
+  }
+  function play(n, o = {}) {
+    if (!ctx || !C.sfx || !C.vs || !buf[n] || document.hidden) return;
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = buf[n]; if (o.rate) s.playbackRate.value = o.rate;
+    g.gain.value = (VOL[n] || .8) * (o.vol || 1);
+    s.connect(g); g.connect(gS); s.start(ctx.currentTime + (o.delay || 0));
+  }
+  // rotativa: zumbido en loop mientras se ve una cinta en juego
+  function loop(on) {
+    if (on && !loopSrc && ctx && C.sfx && buf['rotativa-loop']) {
+      const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf['rotativa-loop']; s.loop = true;
+      g.gain.value = 0; g.gain.setTargetAtTime(VOL['rotativa-loop'], ctx.currentTime, .3);
+      s.connect(g); g.connect(gS); s.start(); loopSrc = { s, g };
+    } else if ((!on || !C.sfx) && loopSrc) {
+      const { s, g } = loopSrc; loopSrc = null;
+      g.gain.setTargetAtTime(0, ctx.currentTime, .15); setTimeout(() => { try { s.stop(); } catch (e) {} }, 700);
+    }
+  }
+  // música: 1 → 2 → 1 …; cada tema se funde con el siguiente en sus últimos XF segundos
+  function track(i) {
+    if (tracks[i]) return tracks[i];
+    const a = new Audio(DIR + 'musica-' + (i + 1) + '.mp3'); a.preload = 'auto';
+    const g = ctx.createGain(); g.gain.value = 0;
+    try { ctx.createMediaElementSource(a).connect(g); } catch (e) {}
+    g.connect(gM);
+    return (tracks[i] = { a, g });
+  }
+  function start(i, fade) {
+    const t = track(i), now = ctx.currentTime;
+    t.a.currentTime = 0;
+    t.g.gain.cancelScheduledValues(now); t.g.gain.setValueAtTime(fade ? 0 : 1, now);
+    if (fade) t.g.gain.linearRampToValueAtTime(1, now + XF);
+    const p = t.a.play(); if (p && p.catch) p.catch(() => {});
+    cur = i;
+  }
+  function music() {
+    if (!ctx) return;
+    const want = C.mus && C.vm > 0 && !document.hidden;
+    if (want && !musOn) {
+      musOn = true;
+      if (cur < 0) start(0, false); else { const p = tracks[cur].a.play(); if (p && p.catch) p.catch(() => {}); if (fading) { const o = tracks[1 - cur]; o.a.play().catch(() => {}); } }
+    } else if (!want && musOn) {
+      musOn = false; tracks.forEach(t => t && t.a.pause());
+    }
+  }
+  setInterval(() => {
+    if (!musOn || cur < 0 || fading) return;
+    const a = tracks[cur].a;
+    if (a.duration && a.currentTime >= a.duration - XF) {
+      fading = true;
+      const old = tracks[cur], now = ctx.currentTime;
+      old.g.gain.cancelScheduledValues(now); old.g.gain.setValueAtTime(old.g.gain.value, now); old.g.gain.linearRampToValueAtTime(0, now + XF);
+      start(1 - cur, true);
+      setTimeout(() => { old.a.pause(); fading = false; }, XF * 1000 + 200);
+    }
+  }, 200);
+  document.addEventListener('visibilitychange', () => { music(); if (document.hidden) loop(false); });
+  function set(k, v) { C[k] = v; store(); apply(); music(); if (k === 'sfx' && !v) loop(false); }
+  return { play, loop, set, get C() { return C; } };
+})();
+
 /* ---------- VFX / juice ----------
    Reglas (documentos/INVESTIGACION.md, 10/12): cada acción responde al instante; la respuesta crece con la jugada (combo);
    un efecto grande por vez; todo dura menos de 1 s en la partida y nada frena el juego; 8 a 30 partículas; el movimiento
@@ -2202,7 +2320,8 @@ const FX = (() => {
   return {
     // venta: aro + papelitos; cada venta seguida (menos de 3 s) suma más papelitos y un aro más grande
     sale(i) {
-      const now = performance.now(); combo = now - tCombo < 3000 ? combo + 1 : 1; tCombo = now;
+      const now = performance.now(); SND.play(now - tCombo < 1200 ? 'trio-seguido-2' : 'trio-venta'); SND.play('trio-desaparecen', { delay: .18 });
+      combo = now - tCombo < 3000 ? combo + 1 : 1; tCombo = now;
       const p = shelfPt(i); if (!p) return;
       const c = Math.min(combo, 5);
       ring(p, p.w * (.8 + c * .12), c >= 3 ? '#fff3b0' : '');
@@ -2230,7 +2349,7 @@ const FX = (() => {
       img.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.14,.86)', offset: .4 }, { transform: 'scale(.96,1.06)', offset: .7 }, { transform: 'scale(1,1)' }], { duration: 300, delay: 160, easing: 'ease-out' });
     },
     // movimiento que no se puede hacer: el producto se sacude
-    nope(id) { const el = els.get(id); if (el) shake(el, 4); },
+    nope(id) { const el = els.get(id); if (el) shake(el, 4); SND.play('movimiento-invalido'); },
     // deshacer: cada producto viaja de donde estaba a donde vuelve; lo que reaparece entra con un fundido
     undoBefore() { const m = new Map(); els.forEach((el, id) => m.set(id, el.getBoundingClientRect())); return m; },
     undoAfter(before) {
@@ -2254,6 +2373,7 @@ const FX = (() => {
     },
     // góndola vacía: papelitos que bajan por los costados y un destello
     win() {
+      SND.play('nivel-ganado');
       if (rm()) return;
       const a = $('#app').getBoundingClientRect(), W = a.width / Z;
       flash('rgba(255,236,150,.55)', .35);
@@ -2267,7 +2387,7 @@ const FX = (() => {
     },
     // estrella: destello de rayos detrás; la tercera suelta papelitos de la tarjeta
     star(el, n, total) {
-      if (!el) return; const p = pt(el);
+      if (!el) return; SND.play('estrella-' + Math.min(3, n + 1)); const p = pt(el);
       if (!rm()) add('fxrays', { left: p.x - 40 + 'px', top: p.y - 40 + 'px', width: '80px', height: '80px' },
         [{ transform: 'scale(.3) rotate(0)', opacity: 1 }, { transform: 'scale(1.5) rotate(40deg)', opacity: 0 }], { duration: 650, easing: 'ease-out' });
       confetti(p, 5, { cols: GOLD, v: 36, up: 20 });
@@ -2275,7 +2395,7 @@ const FX = (() => {
     },
     // medalla de la Partida del día: rayos; la plata suma papelitos y el oro más
     medal(el, m) {
-      if (!el) return; const p = pt(el);
+      if (!el) return; SND.play(m === 'gold' ? 'estrella-3' : m === 'silver' ? 'estrella-2' : 'estrella-1'); const p = pt(el);
       if (!rm()) add('fxrays', { left: p.x - 60 + 'px', top: p.y - 60 + 'px', width: '120px', height: '120px' },
         [{ transform: 'scale(.3) rotate(0)', opacity: 1 }, { transform: 'scale(1.6) rotate(40deg)', opacity: 0 }], { duration: 800, easing: 'ease-out' });
       if (m === 'silver') confetti(p, 12, { v: 70 });
@@ -2283,6 +2403,7 @@ const FX = (() => {
     },
     // perder: golpe leve en la góndola y un velo rojo; si no hay lugar, los estantes llenos se marcan en rojo punteado
     lose(why) {
+      if (why === 'stuck') { SND.play('gondola-trabada'); SND.play('nivel-perdido', { delay: .7 }); } else SND.play('nivel-perdido');
       if (rm()) return 0;
       shake($('#board'), 5); flash('rgba(194,39,45,.5)', .28); vib([40, 50, 40]);
       if (why === 'stuck') {
@@ -2383,6 +2504,7 @@ async function win() {
   const alive = () => G === g0 && card.isConnected && !$('#modal').classList.contains('off');
   await wait(550);
   // cada movimiento que sobró pasa a los puntos (+20). En Aventura no hay puntos: se pasa directo a las estrellas
+  if (G.mode !== 'av' && left > 0) SND.play('bonus-movimientos');
   if (G.mode === 'dia') {
   const step = Math.max(55, Math.min(140, 1400 / Math.max(1, left)));
   for (let k = 1; k <= left; k++) {
@@ -2493,6 +2615,7 @@ function restartKeep() {
 }
 function modal(html) {
   const m = $('#modal'); m.innerHTML = `<div class="card" role="dialog" aria-modal="true">${html}</div>`; m.classList.remove('off');
+  if (html.includes('class="oferta"')) SND.play('asociate', { delay: .5 });
   m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
     const a = b.dataset.a;
     if (a === 'stats') return DIA.stats();             // la tarjeta queda abierta: la App muestra sus estadísticas
@@ -2536,6 +2659,7 @@ function undo() {
   const s = G.hist.pop();
   clearTimeout(G.endT); clearHint(); clearSel();
   Object.assign(G, { sh: s.sh, used: G.mode === 'av' ? G.used : s.used, score: s.score, m: s.m, g: s.g || 0 });   // en Aventura el movimiento deshecho sigue contando
+  SND.play('deshacer');
   const antes = FX.undoBefore();
   document.querySelectorAll('#board .it, #board .pt, #board .float').forEach(e => e.remove()); els.clear();
   render(true); FX.undoAfter(antes);
@@ -2592,13 +2716,13 @@ $('#btnHint').onclick = function pista() {
     const g0 = G;
     return AD.ver(`+${AYUDA.PISTAS_AD} Pista`).then(ok => { if (!ok || G !== g0) return; G.hintAds++; G.hints += AYUDA.PISTAS_AD; LOG('premio_anuncio', { premio: 'pista' }); hud(); pista(); });
   }
-  if (G.hints <= 0) return;
+  if (G.hints <= 0) return SND.play('sin-ayuda');
   clearSel();
   $('#btnHint').disabled = true;
   setTimeout(() => {
     const mv = findHint();
     LOG('pista', { mv });
-    if (mv) { G.hints--; showMove(mv); hintTimer = setTimeout(clearHint, 6000); }
+    if (mv) { G.hints--; SND.play('pista'); showMove(mv); hintTimer = setTimeout(clearHint, 6000); }
     else floatText(0, 'Sin salida: reiniciá');
     hud();
   }, 30);
@@ -2660,11 +2784,17 @@ $('#btnMap').onclick = () => {
   goMap();
 };
 document.querySelectorAll('.cfg').forEach(b => b.onclick = () => CFG.open());
-// dentro de Página/12 el botón de Configuración es "?" (Cómo jugar): Borrar progreso y Debug son solo de la prueba
-if (!P12.prueba) document.querySelectorAll('.cfg').forEach(b => {
-  b.setAttribute('aria-label', 'Cómo jugar'); b.classList.add('ayuda');
-  b.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.5"/><circle cx="12" cy="18.6" r=".6" fill="currentColor"/></svg>';
-});
+// Configuración (tuerca) es igual en todos lados: sonido y Cómo jugar. Borrar progreso y Debug son solo de la prueba.
+// Hasta el 11/12 dentro de Página/12 era un "?" que abría Cómo jugar directo; cambió para poder llegar al sonido.
+// sonido de los botones: los que tienen sonido propio (niveles, Deshacer, Pista, Configuración) se saltean
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled || b.closest('#dbg')) return;
+  if (b.matches('#btnHint,#btnUndo,.lvl,.cfg,#tutNext') || b.dataset.a === 'undook') return;
+  const atras = b.matches('#btnMap,#btnHome,#svVolver,#tutSkip,#adX') || ['close', 'map', 'home'].includes(b.dataset.a) || /^(Cancelar|Cerrar|Volver|Seguir jugando)$/.test(b.textContent.trim());
+  SND.play(atras ? 'boton-atras' : 'boton');
+}, true);
+// rotativa: zumbido de fondo mientras se juega un nivel con cinta
+setInterval(() => SND.loop(!!(G && G.nb && !G.over && !$('#game').classList.contains('off') && !AD.on && $('#modal').classList.contains('off'))), 400);
 window.addEventListener('resize', () => { if (G && !$('#game').classList.contains('off')) { placeTips(); layout(); render(true); } });
 
 /* ---------- modo prueba: mouse, envío y pantallas ---------- */
@@ -3083,6 +3213,7 @@ PROC = (() => {
     if (breakShown || Date.now() - sessionT0 < 25 * 60000) return '';
     breakShown = true; return '<p>Llevás 25 minutos jugando. Tu progreso queda guardado.</p>';
   }
+  let mapN = 0;
   function map() {
     NUBE.bajar().then(c => { if (c && !$('#map').classList.contains('off')) map(); });
     const box = $('#mapScroll'), tile = (n, cls, inner, dis) => `<button class="tag lvl${cls}" data-n="${n}" ${dis ? 'disabled aria-disabled="true"' : ''} aria-label="Nivel ${n}">${inner}</button>`;
@@ -3105,9 +3236,10 @@ PROC = (() => {
     h += `</div>${last < MAX ? '<p class="note">Seguí jugando para desbloquear más niveles.</p>' : ''}`;
     box.innerHTML = h;
     const cur = box.querySelector('.lvl.cur');
-    if (cur) cur.onclick = () => play();
-    box.querySelectorAll('.lvl.aso').forEach(b => b.onclick = () => exclusivo(AV_ASO));
-    box.querySelectorAll('.lvl.done, .lvl.dbgopen').forEach(b => b.onclick = () => replay(+b.dataset.n));
+    if (cur) cur.onclick = () => { SND.play('nivel-abierto'); play(); };
+    if (mapN && S.n > mapN) SND.play('nivel-desbloquea', { delay: .3 }); mapN = S.n;
+    box.querySelectorAll('.lvl.aso').forEach(b => b.onclick = () => { SND.play('nivel-bloqueado'); exclusivo(AV_ASO); });
+    box.querySelectorAll('.lvl.done, .lvl.dbgopen').forEach(b => b.onclick = () => { SND.play('nivel-abierto'); replay(+b.dataset.n); });
     show('#map'); VIDAS.pintar(); (cur || box.querySelector('.lvl.aso') || box.querySelector('.lvl:last-of-type')).scrollIntoView({ block: 'center' });
     prepare();
   }
@@ -3383,7 +3515,11 @@ const CFG = (() => {
   function open() {
     // en plena Partida del día no se abre Cómo jugar (usa la pantalla de juego y cortaría la partida)
     const midDia = G && G.mode === 'dia' && !G.over && !$('#game').classList.contains('off');
+    SND.play('pausa');
+    const fila = (k, v, nom) => `<div class="sndrow"><label class="sw"><input type="checkbox" role="switch" aria-label="${nom}" id="${k}On"${SND.C[k] ? 'checked' : ''}><i aria-hidden="true"></i><span>${nom}</span></label>
+      <input type="range" id="${k}Vol" min="0" max="100" step="5" value="${Math.round(SND.C[v] * 100)}" aria-label="Volumen de ${nom}"></div>`;
     modal(`<div class="sign"><h1>Configuración</h1></div><div class="body">
+      <div class="snd">${fila('sfx', 'vs', 'Sonidos')}${fila('mus', 'vm', 'Música')}</div>
       <button class="tag cfgbtn" id="cfgTut">Cómo jugar</button>
       ${P12.prueba ? `<button class="tag cfgbtn" id="cfgReset">Borrar progreso</button>
       <button class="tag cfgbtn" id="cfgDbg">Debug</button>` : ''}
@@ -3401,6 +3537,13 @@ const CFG = (() => {
       const back = midDia ? () => DIA.play() : !$('#home').classList.contains('off') ? HOME.show : (G && G.mode === 'test') ? () => { buildMap(); show('#map'); } : P12.asociado ? PROC.map : HOME.show;
       TUT.run(back, true);
     };
+    // interruptor y volumen: el cambio vale al instante y queda guardado; mover el volumen enciende el interruptor
+    [['sfx', 'vs'], ['mus', 'vm']].forEach(([k, v]) => {
+      const on = $('#' + k + 'On'), vol = $('#' + k + 'Vol');
+      on.onchange = () => { SND.set(k, on.checked); if (k === 'sfx' && on.checked) SND.play('boton'); };
+      vol.oninput = () => { SND.set(v, vol.value / 100); if (!on.checked && +vol.value) { on.checked = true; SND.set(k, true); } };
+      vol.onchange = () => { if (k === 'sfx') SND.play('soltar'); };
+    });
     if ($('#cfgDbg')) $('#cfgDbg').onclick = () => { $('#modal').classList.add('off'); DBGUI.abrir(); };
     if ($('#cfgReset')) $('#cfgReset').onclick = () => {
       modal(`<div class="sign"><h1>¿Borrar progreso?</h1></div><div class="body">
@@ -3415,7 +3558,6 @@ const CFG = (() => {
         HOME.show();
       };
     };
-    if (!P12.prueba) { $('#modal').classList.add('off'); $('#cfgTut').onclick(); }   // en Página/12 el "?" abre Cómo jugar directo
   }
   return { open };
 })();
@@ -3540,7 +3682,7 @@ const TUT = (() => {
     const e = { how, sold: seen.sold, revealed: seen.revealed };
     let moved = false;
     while (i < STEPS.length - 1 && STEPS[i][1](e)) { i++; moved = true; e.how = null; }
-    if (moved) step();
+    if (moved) { SND.play('tutorial-ok'); step(); }
   }
   function cards(k = 0) {
     if (box) { box.remove(); box = null; }
@@ -3548,7 +3690,7 @@ const TUT = (() => {
     modal(`<div class="sign"><h1>${title}</h1></div><div class="body">
       <div class="tutpic">${pic}</div><p>${txt}</p>${D.length > 1 ? `<div class="tutstep">${k + 1} / ${D.length}</div>` : ''}
       <div class="btns">${lastOne ? '' : `<button class="tag" id="tutSkip">${fromCfg ? 'Cerrar' : 'Saltar'}</button>`}<button class="tag red" id="tutNext">${lastOne ? 'Listo' : 'Siguiente'}</button></div></div>`);
-    $('#tutNext').onclick = () => lastOne ? finish() : cards(k + 1);
+    $('#tutNext').onclick = () => { if (!lastOne) SND.play('tutorial-paso'); lastOne ? finish() : cards(k + 1); };
     if ($('#tutSkip')) $('#tutSkip').onclick = finish;
   }
   function finish() {
