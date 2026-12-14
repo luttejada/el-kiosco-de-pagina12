@@ -519,6 +519,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 .note{color:#f6e7c4}
 .row::after,.vrow::after{background:linear-gradient(#5a3a1c,#3b2614);border-bottom:3px solid #1d1006}
 .lvl{background:var(--navy);border:2px solid #e9b53c;border-radius:8px;color:#f6e7c4}
+.lvl .icon.ok{color:#ffd35a;filter:drop-shadow(0 1px 0 #2a1206)}
 .lvl.cur{background:var(--bermellon);border-color:#ffd75a}
 .lvl.lock{filter:grayscale(.7) brightness(.6)}
 
@@ -785,6 +786,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 @media (orientation: portrait), (max-width: 599px) {
   #game .hud>.bar .mk.num{width:36px;height:36px}
   #game .hud>.bar .mk.num b{font-size:14px}
+  #game>.hud .stat.moves .k{font-size:clamp(9px,calc(2.6vw / var(--z)),11px);line-height:1.05}   /* "Movimientos restantes" en 2 líneas, sin tocar el marco */
 }
 @media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
   #game .hud>.bar .mk.num{width:34px;height:34px}
@@ -871,7 +873,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
       <div class="vidabox" id="gameVidas" role="status" hidden></div>
       <div class="hud">
         <div class="stat" id="hLvlBox"><span class="k" id="hLvlK">Nivel</span><span class="v" id="hLvl">1</span></div>
-        <div class="stat moves" id="hMovesBox"><span class="k">Movimientos</span><span class="v" id="hMoves">0</span></div>
+        <div class="stat moves" id="hMovesBox"><span class="k">Movimientos<br>restantes</span><span class="v" id="hMoves">0</span></div>
         <div class="stat" id="hScoreBox"><span class="k">Puntos</span><span class="v" id="hScore">0</span></div>
         <div class="bar" aria-hidden="true"><i id="hBar"></i></div>
       </div>
@@ -1179,7 +1181,7 @@ const MECH = {
   persiana: { name: 'Persiana', vol: 'Nuevo: persiana', title: 'Bajó la persiana', tip: TIPS[16] },
   envuelto: { name: 'Paquete envuelto', vol: 'Nuevo: paquetes envueltos', title: 'Llegó envuelto en diario', tip: TIPS[35] },
   rotativa: { name: 'Rotativa', vol: 'Nuevo: rotativa', title: 'Arrancó la rotativa', tip: TIPS[31] },
-  caja: { name: 'Caja', vol: 'Nuevo: caja', title: 'Llegó el reparto', tip: 'La caja no se mueve. Se abre con una venta en un estante pegado: arriba, abajo o al costado.' },
+  caja: { name: 'Caja', vol: 'Nuevo: caja', title: 'Llegó el reparto', tip: 'La caja no se mueve. Desaparece con una venta en un estante pegado: arriba, abajo o al costado.' },
   caramelo: { name: 'Caramelo', vol: 'Nuevo: caramelo', title: 'Vuelto en caramelos', tip: 'El caramelo no se mueve. Llevá 2 productos iguales a su estante y se venden con él.' },
   pedido: { name: 'Pedido', vol: 'Nuevo: pedido', title: 'Llegó un pedido', tip: 'Hacé las ventas del pedido para ganar. No hace falta vaciar la góndola.' }
 };
@@ -1227,7 +1229,17 @@ function starLims(par, moves) {
   const s3 = Math.max(par, Math.min(s2 - 1, par + Math.floor(mg * .4)));
   return { s3, s2, s1 };
 }
-const STAR = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z" fill="${on ? '#f2b632' : 'rgba(0,0,0,.12)'}" stroke="${on ? '#8f5527' : '#6b4a2b'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+// Ancho del relleno de la barra de estrellas para los movimientos que quedan: tramo a tramo entre las marcas (G.barK).
+function barPct(left) {
+  const K = G.barK; if (!K) return 100 * left / G.L.moves;
+  if (left >= K[K.length - 1][0]) return 100;
+  for (let j = 1; j < K.length; j++) if (left <= K[j][0]) {
+    const [a, pa] = K[j - 1], [b, pb] = K[j];
+    return b === a ? pb : pa + (pb - pa) * (left - a) / (b - a);
+  }
+  return 100;
+}
+const STAR = on =>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z" fill="${on ? '#f2b632' : 'rgba(0,0,0,.12)'}" stroke="${on ? '#8f5527' : '#6b4a2b'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 
 /* ---------- progreso ---------- */
 // tut: ya vio Cómo jugar; avIntro: ya vio la bienvenida de Aventura
@@ -1476,7 +1488,7 @@ var PERFIL = (() => {
 })();
 
 var VIDAS = (() => {
-  const KEY = 'kiosco-vidas', MAXN = 3, MAXA = 10, AVISO = 3, REGALO = 5;
+  const KEY = 'kiosco-vidas', MAXN = 3, MAXA = 10;   // hasta el 14/12 los Asociados recibían 5 de regalo al bajar a 3: se sacó (feedback del equipo, anulaba la espera)
   // n: vidas; t: la medianoche en que se recuperan todas (null si están completas); aso: si era Asociado la última vez; juego: nivel empezado sin terminar
   // visto: la hora más adelantada que vio el juego (para notar si alguien atrasa el reloj)
   let V = { n: MAXN, t: null, aso: false, juego: null, visto: 0 };
@@ -1538,8 +1550,7 @@ var VIDAS = (() => {
     V.n = Math.max(0, V.n - 1);
     if (V.t == null) V.t = medianoche(ahora());
     let txt;
-    if (P12.asociado && V.n <= AVISO) { V.n += REGALO; txt = `Perdiste 1 vida, pero te regalamos ${REGALO} por ser Asociado. Tenés ${vidasTxt(V.n)}.`; }
-    else txt = V.n ? `Perdiste 1 vida. Te quedan ${vidasTxt(V.n)}.` : 'Perdiste tu última vida. A las 00:00 recuperás todas.';
+    txt = V.n ? `Perdiste 1 vida. Te quedan ${vidasTxt(V.n)}.` : 'Perdiste tu última vida. A las 00:00 recuperás todas.';
     store(); bump(-1);
     return nota(txt);
   }
@@ -1731,6 +1742,9 @@ function startLevel(n, quiet, Lobj, mode) {
     if (mode === 'av') pos[0] = Math.max(pos[0], 5);
     for (let j = 1; j < 3; j++) pos[j] = Math.max(pos[j], pos[j - 1] + GAP);
     if (pos[2] > 97) { pos[2] = 97; for (let j = 1; j >= 0; j--) pos[j] = Math.min(pos[j], pos[j + 1] - GAP); }
+    // El relleno pasa por las mismas posiciones que las marcas (feedback 14/12): entre dos marcas se reparte parejo,
+    // así con 3 movimientos llega justo a la estrella del 3 y no queda "entre el 3 y el 2".
+    G.barK = [[0, 0], [L.moves - s1, pos[0]], [L.moves - s2, pos[1]], [L.moves - s3, pos[2]], [L.moves, 100]];
     [[3, s3, pos[2]], [2, s2, pos[1]], [1, s1, pos[0]]].forEach(([k, x, p]) => $('.bar').insertAdjacentHTML('beforeend',
       `<span class="mk${k === 1 && mode === 'dia' ? ' first' : ''}${mode === 'dia' ? ' med' : ' num'}" data-s="${x}" style="left:${Math.max(0, p).toFixed(2)}%" aria-hidden="true">${mode === 'dia' ? MEDAL_SVG(['bronze', 'silver', 'gold'][k - 1]) : STAR_ORO() + `<b>${L.moves - x}</b>`}</span>`));
   }
@@ -1952,7 +1966,7 @@ function hud() {
   ayudasHud();
   const leftItems = G.sh.reduce((a, x) => a + cnt(x.f) + x.b.reduce((c, r) => c + cnt(r), 0), 0);
   if (G.mode === 'av' || G.mode === 'dia') {
-    $('#hBar').style.width = (100 * left / G.L.moves) + '%';
+    $('#hBar').style.width = barPct(left) + '%';
     $('.bar').querySelectorAll('.mk').forEach(e => e.classList.toggle('off', G.used > +e.dataset.s));
   } else $('#hBar').style.width = (100 * (1 - leftItems / G.total)) + '%';
   const sinLvl = G.mode === 'dia' || G.mode === 'tut';   // Cómo jugar tampoco: no es un nivel (feedback 11/12)
@@ -2381,10 +2395,11 @@ const FX = (() => {
     },
     // caja que se abre
     box(el) { const p = pt(el); ring(p, 56); confetti(p, 8, { cols: ['#d9a35f', '#b9803e', '#f6e7c4', '#ffd75a'], v: 45 }); },
-    // dónde se puede soltar: borde dorado punteado en los estantes con lugar
-    cands(from) {
+    // Sin borde en todos los estantes con lugar (feedback 14/12: ensuciaba la góndola al jugar y se mezclaba con
+    // el fondo crema). Queda solo el borde del estante que está debajo del producto (.target).
+    cands() {
       if (!G) return;
-      G.shelfEls.forEach((d, i) => d.classList.toggle('cand', from != null && i !== from && isOpen(i) && G.sh[i].f.includes(null)));
+      G.shelfEls.forEach(d => d.classList.remove('cand'));
     },
     // el producto aterriza: se aplasta un poco y levanta un polvito
     land(id) {
@@ -2645,7 +2660,7 @@ function abandona() {
 }
 function confirmUndo() {
   modal(`<div class="sign"><h1>¿Deshacer?</h1><div class="sub">Nivel ${G.n}</div></div><div class="body">
-    <p>El último movimiento vuelve atrás, pero sigue contando.</p>
+    <p>El último movimiento vuelve atrás, pero no recuperás ese movimiento.</p>
     <div class="btns"><button class="tag" data-a="close">Cancelar</button><button class="tag red" data-a="undook">Deshacer</button></div></div>`);
 }
 function confirmHint() {
@@ -3282,6 +3297,8 @@ PROC = (() => {
     NUBE.bajar().then(c => { if (c && !$('#map').classList.contains('off')) map(); });
     const box = $('#mapScroll'), tile = (n, cls, inner, dis) => `<button class="tag lvl${cls}" data-n="${n}" ${dis ? 'disabled aria-disabled="true"' : ''} aria-label="Nivel ${n}">${inner}</button>`;
     const lockIco = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" style="position:absolute;top:3px;right:3px;width:12px;height:12px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    // nivel ganado: tilde en el lugar del candado (feedback 14/12: con 0 estrellas no tenía ninguna marca)
+    const doneIco = '<svg class="icon ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;top:1px;right:1px;width:12px;height:12px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     const stars = k => `<span class="st">${[1, 2, 3].map(i => STAR(k >= i)).join('').replace(/<svg /g, '<svg width="13" height="13" ')}</span>`;
     const num = n => `<b${n > 99 ? ' class="n3"' : ''}>${String(n).padStart(2, '0')}</b>`;
     let h = '';
@@ -3291,7 +3308,7 @@ PROC = (() => {
       if ((n - 1) % POR_BARRIO === 0 && n <= last) h += (n > 1 ? '</div>' : '') + `<div class="sect">${barrioOf(n).name}</div><div class="row">`;
       else if ((n - 1) % 5 === 0) h += '</div><div class="row">';
       if (n > last) { h += `<button class="tag lvl lock q" disabled aria-label="Nivel cerrado"><b>?</b>${stars(0)}</button>`; continue; }
-      if (n < S.n) h += tile(n, ' done', num(n) + stars(S.done[n] || 0), false);
+      if (n < S.n) h += tile(n, ' done', doneIco + num(n) + stars(S.done[n] || 0), false);
       else if (n === S.n && !avLibre(n)) h += tile(n, ' lock aso', lockIco + num(n) + stars(0), false);
       else if (n === S.n) h += tile(n, ' cur', num(n) + stars(0), false);
       else if (DBG.todos) h += tile(n, ' dbgopen', num(n) + stars(S.done[n] || 0), false);   // debug: todos los niveles abiertos
@@ -3642,8 +3659,7 @@ function AVINTRO(then, k = 0) {
     ['Vidas', `<div class="vidas" style="padding:6px 0"><span class="hs">${(P12.asociado ? [0] : [0, 1, 2]).map(() => `<img src="${VIDA_IMG}" alt="" style="width:44px;height:44px">`).join('')}</span>${P12.asociado ? '<span class="num">10</span>' : ''}</div>`,
       `Tenés ${P12.asociado ? 10 : 3} vidas. Perdés 1 si te quedás sin movimientos o sin lugar libre, o si salís de un nivel después de mover un producto.`],
     ['Recuperar vidas', `<div class="vidabox encarta"><div class="vh"><img src="${VIDA_IMG}" alt=""><b>${P12.asociado ? 10 : 2}</b></div><div class="vk">Vidas</div>${P12.asociado ? '' : '<div class="vt">Todas a las 00:00</div>'}</div>`,
-      P12.asociado ? 'A las 00:00 recuperás todas las vidas. Y si te quedan 3, te regalamos 5.'
-        : 'A las 00:00 recuperás todas las vidas, aunque no estés jugando.'],
+      'A las 00:00 recuperás todas las vidas, aunque no estés jugando.'],
     ['Obstáculos', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'Van a aparecer obstáculos, como esta persiana. Cada vez que llegue uno nuevo, te contamos cómo se pasa.']
   ];
   const [title, pic, txt] = C[k], lastOne = k === C.length - 1;
@@ -3675,21 +3691,21 @@ const TUT = (() => {
   };
   // [título, dibujo, texto]
   const CARDS = [
-    ['Movimientos', '<div class="stat moves"><span class="k">Movimientos</span><span class="v">12</span></div>', 'Tenés un límite de movimientos para vender todos los productos. Si llegás a 0 antes, se termina la partida.'],
+    ['Movimientos restantes', '<div class="stat moves"><span class="k">Movimientos<br>restantes</span><span class="v">12</span></div>', 'Tenés un límite de movimientos para vender todos los productos. Si llegás a 0 antes, se termina la partida.'],
     ['Estrellas', `<div class="stars">${STAR(true) + STAR(true) + STAR(true)}</div>`, 'Ganá con menos movimientos para sumar más estrellas, hasta 3.'],
     ['Deshacer', `<div class="ico">${ICON.undo}Deshacer</div>`, 'Tocá Deshacer para volver atrás el último movimiento.'],
     ['Pista', `<div class="ico">${ICON.hint}Pista</div>`, 'Tocá Pista para ver un movimiento que sirve. En Aventura cuesta 1 movimiento; en la Partida del día, 100 puntos.'],
     ['Persiana', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'La persiana cierra un estante. Hacé las ventas que pide su cartel y se abre.'],
     ['Paquete envuelto', '<div class="swap"><img src="sprites/envuelto.webp" alt="Paquete envuelto"><img src="sprites/mate.webp" alt="Mate"></div>', 'El paquete envuelto es un producto tapado con diario. Se abre con una venta en su estante o en un estante pegado: arriba, abajo o al costado.'],
     ['Rotativa', `<div class="belt"><div class="beltbar"></div><div class="carts"><div class="cartp">${img('mate')}</div><div class="cartp">${img('alfajor')}</div><div class="cartp">${img('sifon')}</div></div></div>`, 'Los pliegos de la rotativa funcionan como estantes, aunque se vean cortados. Esperar no gasta movimientos.'],
-    ['Caja', img('caja'), 'La caja ocupa un lugar y no se mueve. Se abre con una venta en un estante pegado: arriba, abajo o al costado.'],
+    ['Caja', img('caja'), 'La caja ocupa un lugar y no se mueve. Desaparece con una venta en un estante pegado: arriba, abajo o al costado.'],
     ['Caramelo', img('mate') + img('mate') + img('caramelo'), 'El caramelo no se mueve. Llevá 2 productos iguales a su estante y se venden con él.'],
     ['Pedido', `<div class="order"><span>Pedido</span>${img('mate')}<b>0/3</b></div>`, 'Si el nivel tiene pedido, ganás cuando hacés las ventas del pedido.']
   ];
   // Tarjetas después de jugar. Ganar ya se aprende en el último paso. Las mecánicas no van acá en ninguna versión:
   // cada una tiene su tarjeta antes del nivel donde aparece por primera vez (mechCards).
   // Corta (la de siempre): Movimientos y Estrellas. Larga (para comparar desde Debug): suma Deshacer y Pista.
-  const SHORT = ['Movimientos'], LONG = ['Movimientos', 'Estrellas', 'Deshacer', 'Pista'];
+  const SHORT = ['Movimientos restantes'], LONG = ['Movimientos restantes', 'Estrellas', 'Deshacer', 'Pista'];
   const largo = () => { try { return P12.prueba && localStorage.getItem('kiosco-tut-largo') === '1'; } catch (e) { return false; } };
   const deck = () => CARDS.filter(c => (largo() ? LONG : SHORT).includes(c[0]));
   let i = 0, onDone = null, fromCfg = false, box = null, skip = null;
