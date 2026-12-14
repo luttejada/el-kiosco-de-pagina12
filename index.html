@@ -828,6 +828,50 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #dbg button:hover:not(:disabled){background:#3a4655}
 #dbg button.on{background:#c2272d;border-color:rgba(255,255,255,.6)}
 #dbg button:disabled{opacity:.35;cursor:default}
+/* ---------- Arte de taise.art (demo-completa, 11/12): persiana del kiosco, caja de cartón y frases ----------
+   Persiana (.cierre): baja sobre la góndola al empezar (cuenta 3, 2, 1) y al terminar. El tamaño de letra y de los
+   listones (--s) los pone CIERRE según el tamaño de la góndola. */
+#board .cierre{--s:14px;position:absolute;inset:0;z-index:60;pointer-events:auto;font-size:15px;transform:translateY(-102%);
+  background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0) 9%,rgba(0,0,0,0) 91%,rgba(0,0,0,.45)),
+   repeating-linear-gradient(180deg,#5d564c 0,#7d7466 calc(var(--s)*.3),#8a8172 calc(var(--s)*.42),#5a5348 calc(var(--s)*.78),#2f2b25 calc(var(--s)*.84),#4a443b calc(var(--s)*.9),#5d564c var(--s));
+  box-shadow:inset 0 6px 10px rgba(0,0,0,.55),0 8px 16px rgba(0,0,0,.55)}
+.cierre-filete{position:absolute;left:50%;width:78%;aspect-ratio:744/168;transform:translateX(-50%);background:0 0/100% 100% no-repeat;opacity:.9;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.cierre-filete.arriba{top:5%;background-image:url(skin/img/gondola/filete-izq.png)}
+.cierre-filete.abajo{bottom:11%;background-image:url(skin/img/gondola/filete-der.png);transform:translateX(-50%) scaleY(-1)}
+.cierre-barra{position:absolute;left:0;right:0;bottom:0;height:calc(var(--s)*1.5);background:linear-gradient(#9a9183,#6b6356 40%,#3a352d);border-top:2px solid #c9bfa9;box-shadow:0 -2px 4px rgba(0,0,0,.4)}
+.cierre-barra i{position:absolute;top:28%;width:9%;height:40%;border-radius:99px;background:linear-gradient(#e6c46a,#9c6a1c);box-shadow:inset 0 -2px 0 rgba(0,0,0,.4),0 2px 3px rgba(0,0,0,.5)}
+.cierre-barra i:first-child{left:22%}.cierre-barra i:last-child{right:22%}
+.cierre-cartel{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);transform-origin:50% -60%;min-width:58%;padding:.7em 1.3em .8em;text-align:center;
+  background:radial-gradient(120% 140% at 50% 30%,#b3261d,#8a1712 60%,#5e0d0a);border-radius:.5em;
+  box-shadow:inset 0 0 0 .14em #e3b04b,inset 0 0 0 .3em #8a1712,inset 0 0 0 .38em #f3d27a,0 .35em .6em rgba(0,0,0,.55)}
+.cierre-cartel b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:2.3em;line-height:1;text-transform:uppercase;letter-spacing:.03em;
+  background:var(--gold-txt);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .06em 0 #2a1206)}
+.cierre-cartel small{display:block;margin-top:.35em;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:.95em;color:#fbe9c6;text-shadow:0 1px 0 #2a1206}
+.cierre.win .cierre-cartel{top:27%;background:radial-gradient(120% 140% at 50% 30%,#1f3a8a,#13235a 60%,#0b1438)}
+.cierre.cuenta .cierre-cartel{min-width:44%;padding:.5em 1.2em .6em}
+.cierre.cuenta .cierre-cartel .pre{margin:0 0 .1em;font-size:1em}
+.cierre.cuenta .cierre-cartel .num{display:inline-block;font-family:'Alfa Slab One',Georgia,serif;font-weight:400;font-size:4.4em;line-height:1.05}
+.cierre.cuenta .cierre-cartel .num.ya{font-size:3.4em}
+.polvo{position:absolute;z-index:61;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(220,205,180,.75),rgba(220,205,180,0) 70%)}
+/* frase de cada venta ("¡Bárbaro!"), en el medio de la góndola */
+#board .motiva{position:absolute;left:50%;top:30%;z-index:55;pointer-events:none;white-space:nowrap;line-height:1;perspective:400px;
+  font-family:'Alfa Slab One',Georgia,serif;color:#fff1c9;
+  text-shadow:0 2px 0 #c0392b,2px 2px 0 #2a1206,-2px 2px 0 #2a1206,2px -2px 0 #2a1206,-2px -2px 0 #2a1206,0 5px 0 #2a1206,0 8px 14px rgba(0,0,0,.6)}
+/* partículas de cada venta, según el producto: vuelan a Puntos (en Aventura, a la caja) */
+.pp{position:absolute;z-index:2;pointer-events:none;will-change:transform,opacity;line-height:1}
+.pp-nota{font-family:Georgia,'Times New Roman',serif;font-weight:700;text-shadow:0 0 2px #2a1206,0 1px 0 #2a1206,1px 0 0 #2a1206,-1px 0 0 #2a1206,0 3px 5px rgba(0,0,0,.5)}
+.pp-papel{border-radius:1px;box-shadow:0 1px 1px rgba(0,0,0,.3)}
+.pp-burbuja{border-radius:50%;border:1px solid rgba(255,255,255,.75);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 14%,rgba(210,240,255,.25) 32%,rgba(140,200,235,.12) 62%,rgba(255,255,255,.55) 100%)}
+.pp-vino{border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,#e0607a 0 12%,#9c1730 40%,#5a0716);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.pp-caramelo img{width:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.pp-letra{font-family:'Playfair Display',Georgia,serif;font-weight:900;color:#2a1206;text-shadow:0 0 2px #fff6e0,0 0 3px #fff6e0,1px 1px 0 #fff6e0,-1px -1px 0 #fff6e0}
+.pp-vuela{object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+/* caja de cartón: junta un producto de cada venta. Compu: arriba de las vidas, en la columna de la izquierda. Celular: a la izquierda de los contadores */
+#game>.caja{position:absolute;pointer-events:none;z-index:4}
+#game>.caja svg,.caja-items{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.caja-items img{position:absolute;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+#game>.caja.final{z-index:70;filter:drop-shadow(0 12px 16px rgba(0,0,0,.6))}
+.chispa{position:absolute;background:#FFE15C;border:3px solid #6B3510;box-sizing:border-box;pointer-events:none}
 #dbg input{font:inherit;width:64px;padding:6px;background:#0b0e12;color:#fff;border:1px solid #566;border-radius:5px;min-height:32px;box-sizing:border-box}
 </style>
 </head>
@@ -1760,25 +1804,27 @@ function startLevel(n, quiet, Lobj, mode) {
   });
   $('#modal').classList.add('off');
   show('#game');
+  CIERRE.tapar();   // arte nuevo: la persiana tapa la góndola hasta la cuenta 3, 2, 1
   hideTip(); G.tipH = 0;
   if (G.tip) { showTip(); placeTips(); }
-  requestAnimationFrame(() => { layout(); render(true);
+  requestAnimationFrame(() => { layout(); render(true); CAJA.reset();
     if (G.mode === 'tut') TUT.start();
-    else if (G.n === 1 && G.mode !== 'dia') setTimeout(() => G && G.n === 1 && !G.used && showMove(findHint()), 600); });
+    else if (G.n === 1 && G.mode !== 'dia' && !ARTE.on()) setTimeout(() => G && G.n === 1 && !G.used && showMove(findHint()), 600); });
   if (G.proc || G.mode === 'dia') { PROC.begin(); PERFIL.jugo(); }
   if (TEST && G.mode === 'test') { G.att = TEST.att[n]; LOG('nivel', { n, movs: L.moves, par: L.par, estado: compact() }); }
   if (!quiet) showTapa();
   else if (mode === 'dia') {   // al retomar una partida empezada también sale la tarjeta de la mecánica que todavía no vio
     const nuevas = (L.mechs || []).filter(m => MECH[m] && !P.vistas[m]);
-    if (nuevas.length) { nuevas.forEach(m => P.vistas[m] = true); save(); TUT.mechCards(nuevas, () => $('#modal').classList.add('off')); }
-  }
+    if (nuevas.length) { nuevas.forEach(m => P.vistas[m] = true); save(); TUT.mechCards(nuevas, () => { $('#modal').classList.add('off'); CIERRE.cuenta(); }); }
+    else CIERRE.cuenta();
+  } else CIERRE.cuenta();
 }
 function showTapa() {
   const lv = G.mode !== 'test', juego = G.mode === 'dia' || G.mode === 'av';
   // mecánicas que el jugador todavía no vio: primero aparece la tarjeta de cada una
   const nuevas = juego ? (G.L.mechs || G.L.mech || []).filter(m => MECH[m] && !P.vistas[m]) : [];
   if (nuevas.length) { nuevas.forEach(m => P.vistas[m] = true); save(); return TUT.mechCards(nuevas, showTapa); }
-  if (G.mode !== 'test') { $('#modal').classList.add('off'); LOG('jugar'); if (G.mode === 'dia') DIA.begin(); return; }
+  if (G.mode !== 'test') { $('#modal').classList.add('off'); LOG('jugar'); if (G.mode === 'dia') DIA.begin(); CIERRE.cuenta(); return; }
   const tipTapa = G.tip && !juego;   // en los modos de juego la explicación ya estuvo en la tarjeta; queda abajo de la góndola
   const [h] = lv ? [G.L.title || ''] : (TITLES[G.n] || ['']);
   const vol = lv ? (G.L.volanta || '') : (NEW[G.n] || '');
@@ -2013,7 +2059,7 @@ function shelfAt(px, py) {
 let drag = null;
 function bxy(e) { const r = $('#board').getBoundingClientRect(); return { x: (e.clientX - r.left) / Z, y: (e.clientY - r.top) / Z }; }
 $('#board').addEventListener('pointerdown', e => {
-  if (!G || G.over || G.used >= G.L.moves) return;
+  if (!G || G.over || G.cuenta || G.used >= G.L.moves) return;
   if (e.button !== 0 || drag) return; // solo el botón principal; un segundo botón no arranca otro arrastre
   const p = bxy(e);
   const el = e.target.closest('.it');
@@ -2140,6 +2186,7 @@ async function resolveShelf(i, g0) {
       burst(i);
       const sold = KE.sale(trio.map(it => it.t));
       const usoCaramelo = sold !== KE.WILD && trio.some(it => it.t === KE.WILD);
+      ARTE.venta(trio, sold);   // frase, partículas y el producto del medio a la caja
       trio.forEach(it => { const el = els.get(it.id); el.classList.remove('match'); el.classList.add('pop'); });
       const pts = G.L.pts || 100;   // en la Partida del día vale más si el nivel tiene mecánicas
       LOG('trio', { i, tipo: sold }); G.score += pts; G.m++; x.f = [null, null, null];
@@ -2228,7 +2275,7 @@ function unwrap(it) {
     p.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v + 20}px) rotate(${Math.random() * 300}deg)`, opacity: 0 }], { duration: 650 }).onfinish = () => p.remove();
   }
 }
-function burst(i) { FX.sale(i); }
+function burst(i) { FX.sale(i, ARTE.on()); }   // con el arte nuevo, las partículas del producto reemplazan los papelitos
 function floatText(i, txt) {
   const r = shelfRect(i), f = document.createElement('div'); f.className = 'float'; f.textContent = txt;
   f.style.left = (r.x + r.w / 2) + 'px'; f.style.top = (r.y + r.h * .3) + 'px';
@@ -2377,13 +2424,13 @@ const FX = (() => {
   let combo = 0, tCombo = 0;
   return {
     // venta: aro + papelitos; cada venta seguida (menos de 3 s) suma más papelitos y un aro más grande
-    sale(i) {
+    sale(i, sinPapelitos) {
       const now = performance.now(); SND.play(now - tCombo < 1200 ? 'trio-seguido-2' : 'trio-venta'); SND.play('trio-desaparecen', { delay: .18 });
       combo = now - tCombo < 3000 ? combo + 1 : 1; tCombo = now;
       const p = shelfPt(i); if (!p) return;
       const c = Math.min(combo, 5);
       ring(p, p.w * (.8 + c * .12), c >= 3 ? '#fff3b0' : '');
-      confetti(p, 8 + c * 3, { v: 55 + c * 8, cols: c >= 4 ? GOLD.concat(MIX) : MIX });
+      if (!sinPapelitos) confetti(p, 8 + c * 3, { v: 55 + c * 8, cols: c >= 4 ? GOLD.concat(MIX) : MIX });
       if (c >= 3 && !rm()) $('#board').animate([{ scale: 1 }, { scale: 1.012 }, { scale: 1 }], { duration: 200, easing: 'ease-out' });   // un golpe leve cuando venís encadenando
       vib(c >= 3 ? 18 : 10);
     },
@@ -2475,6 +2522,395 @@ const FX = (() => {
     resetCombo() { combo = 0; }
   };
 })();
+/* ---------- Arte de taise.art (Drive: Kiosko/demo-completa, 11/12/2026), pasado al juego el 14/12 ----------
+   Solo en Aventura y en la Partida del día (no en Cómo jugar ni en la lista de prueba). Con "reducir movimiento"
+   no hay persiana, cuenta, frases ni partículas; la caja junta los productos sin volar.
+   - CIERRE: la persiana del kiosco. Al empezar baja tapada y cuenta "El kiosco abre en 3, 2, 1, ¡Ya!"; al terminar baja
+     con el cartel ("¡Vendido!" o "Cerrado") antes de la tarjeta del final.
+   - CAJA: caja de cartón que junta el producto del medio de cada venta. Al ganar salta al medio de la persiana.
+   - ARTE.venta: frase ("¡Bárbaro!") y partículas según el producto, que vuelan a Puntos (en Aventura, a la caja). */
+const ARTE = (() => {
+  const RMq = matchMedia('(prefers-reduced-motion: reduce)');
+  const rm = () => RMq.matches;
+  const on = () => !!G && (G.mode === 'av' || G.mode === 'dia');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const fxLayer = () => { let l = document.getElementById('fx'); if (!l) { l = document.createElement('div'); l.id = 'fx'; $('#app').appendChild(l); } return l; };
+  // centro y medida de un elemento en px de #app o de #game (las cuentas de toda la pantalla se dividen por el zoom Z)
+  const rel = (el, base) => { const a = base.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - a.left + r.width / 2) / Z, y: (r.top - a.top + r.height / 2) / Z, w: r.width / Z, h: r.height / Z }; };
+  return { on, rm, rnd, fxLayer, rel };
+})();
+
+const CIERRE = (() => {
+  const TXT = { moves: ['Cerrado', 'Sin movimientos'], stuck: ['Cerrado', 'Sin lugar libre'], quit: ['Cerrado', 'Partida terminada'] };
+  const html = cartel => `<div class="cierre-filete arriba"></div><div class="cierre-filete abajo"></div><div class="cierre-barra"><i></i><i></i></div>${cartel}`;
+  function medir(c) {
+    const b = $('#board'), W = b.clientWidth, H = b.clientHeight;
+    c.style.fontSize = Math.max(12, Math.min(40, W / 24)) + 'px';
+    c.style.setProperty('--s', Math.max(10, Math.min(36, H / 28)) + 'px');
+  }
+  // persiana baja y quieta, sin cartel: tapa la góndola mientras se ve la tarjeta de una mecánica nueva
+  function tapar() {
+    if (!ARTE.on() || ARTE.rm()) return;
+    const board = $('#board'); board.querySelectorAll('.cierre').forEach(e => e.remove());
+    const c = document.createElement('div'); c.className = 'cierre cuenta'; c.style.transform = 'translateY(0)';
+    c.innerHTML = html('<div class="cierre-cartel" style="visibility:hidden"><small class="pre">El kiosco abre en</small><b class="num">3</b></div>');
+    board.appendChild(c); medir(c); G.cuenta = true;
+  }
+  function abrir() {
+    const c = $('#board .cierre'); if (!c) return;
+    SND.play('persiana-sube');
+    c.getAnimations().forEach(a => a.cancel());
+    c.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-104%)' }], { duration: 520, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }).onfinish = () => c.remove();
+  }
+  // cuenta 3, 2, 1, ¡Ya! en el cartel y la persiana sube. Mientras tanto no se puede mover (G.cuenta).
+  function cuenta() {
+    const g0 = G, c = G && $('#board .cierre.cuenta');
+    if (!c) { if (G) { G.cuenta = false; ARTE.listo && ARTE.listo(); } return; }
+    G.cuenta = true; medir(c);
+    const sg = c.querySelector('.cierre-cartel'), num = c.querySelector('.num'), pre = c.querySelector('.pre');
+    const con = (s, r = 0) => `translate(-50%,-50%) rotate(${r}deg) scale(${s})`;
+    let n = 3;
+    const paso = () => {
+      if (G !== g0) return;
+      sg.style.visibility = ''; num.textContent = n;
+      num.getAnimations().forEach(a => a.cancel());
+      if (n === 3) sg.animate([{ transform: con(0, -40) }, { transform: con(1.12, 2), offset: .6 }, { transform: con(.97, -3), offset: .82 }, { transform: con(1) }], { duration: 420, easing: 'ease-out' });
+      else sg.animate([{ transform: con(1) }, { transform: con(1.08, -3), offset: .3 }, { transform: con(1) }], { duration: 320, easing: 'ease-out' });
+      num.animate([{ transform: 'scale(0) rotate(-25deg)', opacity: 0 }, { transform: 'scale(1.3) rotate(8deg)', opacity: 1, offset: .22 },
+        { transform: 'scale(.92) rotate(-3deg)', opacity: 1, offset: .38 }, { transform: 'scale(1) rotate(0deg)', opacity: 1, offset: .5 },
+        { transform: 'scale(1) rotate(0deg)', opacity: 1, offset: .84 }, { transform: 'scale(.35) rotate(0deg)', opacity: 0 }], { duration: 800, easing: 'ease-out', fill: 'forwards' });
+      SND.play('tutorial-paso');
+      setTimeout(() => { n--; if (n >= 1) paso(); else ya(); }, 800);
+    };
+    const ya = () => {
+      if (G !== g0) return;
+      num.getAnimations().forEach(a => a.cancel());
+      num.textContent = '¡Ya!'; num.classList.add('ya'); pre.textContent = '¡A vender!';
+      num.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: .3 }, { transform: 'scale(1)', opacity: 1, offset: .5 }, { transform: 'scale(1)', opacity: 1 }],
+        { duration: 650, easing: 'ease-out', fill: 'forwards' });
+      SND.play('tutorial-ok');
+      sg.animate([{ transform: con(1), opacity: 1 }, { transform: con(1.1, -3), opacity: 1, offset: .55 }, { transform: con(1.5), opacity: 0 }], { duration: 650, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => {
+        if (G !== g0) return;
+        abrir();
+        setTimeout(() => { if (G !== g0) return; G.cuenta = false; hud(); ARTE.listo && ARTE.listo(); }, 520);
+      }, 380);
+    };
+    paso();
+  }
+  // fin del nivel: cae acelerando, golpea abajo, rebota dos veces y levanta polvo. kind: 'win', 'moves', 'stuck' o 'quit'
+  function bajar(kind, t1, t2) {
+    return new Promise(res => {
+      if (!ARTE.on() || ARTE.rm()) return res();
+      const board = $('#board'); if (!board || !board.animate) return res();
+      board.querySelectorAll('.cierre').forEach(e => e.remove());
+      clearSel(); clearHint();
+      if (!t1) [t1, t2] = TXT[kind] || TXT.moves;
+      const c = document.createElement('div'); c.className = 'cierre' + (kind === 'win' ? ' win' : '');
+      c.innerHTML = html(`<div class="cierre-cartel"><b>${t1}</b><small>${t2}</small></div>`);
+      board.appendChild(c); medir(c);
+      c.animate([{ transform: 'translateY(-102%)', easing: 'cubic-bezier(.55,0,1,.45)' }, { transform: 'translateY(0)', offset: .68, easing: 'ease-out' },
+        { transform: 'translateY(-4%)', offset: .8, easing: 'ease-in' }, { transform: 'translateY(0)', offset: .9, easing: 'ease-out' },
+        { transform: 'translateY(-1%)', offset: .95, easing: 'ease-in' }, { transform: 'translateY(0)' }], { duration: 1000, fill: 'both' });
+      setTimeout(() => {
+        if (!c.isConnected) return res();
+        SND.play('persiana-toque');
+        board.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${G && G.geo ? G.geo.iw * .06 : 3}px)` }, { transform: 'translateY(0)' }], { duration: 200 });
+        const W = board.clientWidth, H = board.clientHeight;
+        for (let k = 0; k < 14; k++) {
+          const p = document.createElement('div'); p.className = 'polvo'; const s = (G && G.geo ? G.geo.iw : 40) * (.3 + Math.random() * .4);
+          p.style.cssText = `left:${Math.random() * W}px;top:${H - s * .3}px;width:${s}px;height:${s}px`; c.after(p);
+          p.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .8 }, { transform: `translate(${(Math.random() - .5) * s * 3 - s / 2}px,${-s * (1 + Math.random())}px) scale(1.6)`, opacity: 0 }],
+            { duration: 700 + Math.random() * 400, easing: 'ease-out' }).onfinish = () => p.remove();
+        }
+        c.querySelector('.cierre-cartel').animate([{ transform: 'translate(-50%,-50%) rotate(-9deg)' }, { transform: 'translate(-50%,-50%) rotate(6deg)', offset: .3 },
+          { transform: 'translate(-50%,-50%) rotate(-3deg)', offset: .55 }, { transform: 'translate(-50%,-50%) rotate(1.5deg)', offset: .78 }, { transform: 'translate(-50%,-50%) rotate(0deg)' }],
+          { duration: 1100, easing: 'ease-out' });
+      }, 680);
+      setTimeout(res, 1450);
+    });
+  }
+  return { tapar, cuenta, bajar, abrir };
+})();
+
+const CAJA = (() => {
+  // dibujo de taise.art en un lienzo de 420 × 300: atrás (solapas y paredes de adentro) · productos · adelante (caras y solapas)
+  const SVG = `<svg class="caja-atras" viewBox="0 0 420 300" aria-hidden="true">
+  <defs>
+  <linearGradient id="cjIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b58a57"/><stop offset=".55" stop-color="#5e3d22"/><stop offset="1" stop-color="#2a170b"/></linearGradient>
+  <linearGradient id="cjIn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c7447"/><stop offset=".55" stop-color="#4a2f1a"/><stop offset="1" stop-color="#1f1108"/></linearGradient>
+  <linearGradient id="cjFb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c9a873"/><stop offset="1" stop-color="#ecd9b1"/></linearGradient>
+  <linearGradient id="cjFb2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#b8955f"/><stop offset="1" stop-color="#dcc497"/></linearGradient>
+  <clipPath id="cjRim"><path d="M78 118 212 70 346 118 212 166Z"/></clipPath></defs>
+  <path d="M78 122 212 74 186 12 40 62Z" fill="#7a2115"/>
+  <path d="M78 118 212 70 186 8 40 58Z" fill="url(#cjFb)" stroke="#2b160a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M92 106 190 71 176 36 60 77" fill="none" stroke="#a9875a" stroke-width="1" opacity=".55"/>
+  <path d="M212 74 346 122 392 66 240 10Z" fill="#5c170e"/>
+  <path d="M212 70 346 118 392 62 240 6Z" fill="url(#cjFb2)" stroke="#2b160a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M232 72 340 111 376 67 246 20" fill="none" stroke="#9b7a4e" stroke-width="1" opacity=".55"/>
+  <g clip-path="url(#cjRim)"><path d="M78 118 212 70 212 172 78 220Z" fill="url(#cjIn)"/><path d="M212 70 346 118 346 220 212 172Z" fill="url(#cjIn2)"/>
+  <path d="M212 70V172" stroke="#1a0d05" stroke-width="1.5" opacity=".6"/></g>
+  <path d="M78 118 212 70 346 118" fill="none" stroke="#2b160a" stroke-width="1.8" stroke-linejoin="round"/>
+</svg><div class="caja-items"></div><svg class="caja-frente" viewBox="0 0 420 300" aria-hidden="true">
+  <defs>
+  <linearGradient id="cjL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c63a22"/><stop offset=".6" stop-color="#9a2617"/><stop offset="1" stop-color="#6a170d"/></linearGradient>
+  <linearGradient id="cjR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c2818"/><stop offset=".6" stop-color="#74190f"/><stop offset="1" stop-color="#4a0f08"/></linearGradient>
+  <linearGradient id="cjFf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e0bb"/><stop offset="1" stop-color="#c8a46d"/></linearGradient>
+  <linearGradient id="cjFf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2cb9d"/><stop offset="1" stop-color="#b08b56"/></linearGradient>
+  <linearGradient id="cjOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe39a"/><stop offset=".5" stop-color="#d6a13f"/><stop offset="1" stop-color="#8f6420"/></linearGradient></defs>
+  <path d="M78 118 212 166 212 284 78 236Z" fill="url(#cjL)" stroke="#2b160a" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M212 166 346 118 346 236 212 284Z" fill="url(#cjR)" stroke="#2b160a" stroke-width="1.8" stroke-linejoin="round"/>
+  <g transform="matrix(1 .358 0 1 0 0)" fill="none" stroke="url(#cjOro)" stroke-linecap="round">
+    <path d="M86 100H204M86 196H204" stroke-width="1.6"/><path d="M90 104H200M90 192H200" stroke-width=".8" opacity=".7"/>
+    <path d="M145 148c-10-16-34-14-36 2-2 12 12 16 18 8 4-6-2-12-7-9M145 148c10-16 34-14 36 2 2 12-12 16-18 8-4-6 2-12 7-9" stroke-width="2.2"/>
+    <path d="M145 134l7 14-7 14-7-14Z" fill="url(#cjOro)" stroke="#5a3a10" stroke-width=".8"/>
+    <path d="M104 170c10 6 24 6 34-2M186 170c-10 6-24 6-34-2" stroke-width="1.5" opacity=".85"/>
+  </g>
+  <g transform="matrix(1 -.358 0 1 0 0)" fill="none" stroke="url(#cjOro)" stroke-linecap="round" opacity=".8">
+    <path d="M220 252H338M220 348H338" stroke-width="1.6"/>
+    <path d="M279 300c-8-12-26-11-28 1-1 9 9 12 14 6M279 300c8-12 26-11 28 1 1 9-9 12-14 6" stroke-width="1.8"/>
+    <circle cx="279" cy="300" r="3.5" fill="url(#cjOro)" stroke="none"/>
+  </g>
+  <path d="M212 168V282" stroke="#e98a5e" stroke-width="1.2" opacity=".35"/>
+  <path d="M80 226 210 272M214 272 344 226" stroke="#000" stroke-width="6" opacity=".12"/>
+  <path d="M78 122 212 170 142 213 8 157Z" fill="#5c170e"/>
+  <path d="M78 118 212 166 140 208 6 152Z" fill="url(#cjFf)" stroke="#2b160a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M60 136 180 179 135 196 30 157" fill="none" stroke="#a9875a" stroke-width="1" opacity=".55"/>
+  <path d="M212 170 346 122 416 157 284 213Z" fill="#4a0f08"/>
+  <path d="M212 166 346 118 414 152 284 208Z" fill="url(#cjFf2)" stroke="#2b160a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M236 168 340 131 390 154 290 192" fill="none" stroke="#9b7a4e" stroke-width="1" opacity=".55"/>
+  <path d="M10 153 140 207 210 166M214 166 284 207 412 153" fill="none" stroke="#d6a13f" stroke-width="1" opacity=".5"/>
+</svg>`;
+  const SLOTS = [[212, 196], [138, 184], [286, 184], [175, 172], [249, 172], [112, 162], [312, 162], [212, 156], [150, 146], [274, 146]];
+  const slot = i => { const s = SLOTS[i % 10], c = Math.floor(i / 10); return { x: s[0] + (c % 2 ? 18 : 0), y: s[1] - 14 * c }; };
+  let el = null;
+  const caja = () => {
+    if (!el || !el.isConnected) { el = document.createElement('div'); el.className = 'caja'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = SVG; el.hidden = true; $('#game').appendChild(el); }
+    return el;
+  };
+  const visible = () => !!el && el.isConnected && !el.hidden;
+  function addItem(t, i, anim, root) {
+    const box = (root || caja()).querySelector('.caja-items'); if (!box) return;
+    const s = slot(i), w = 112, h = 168, im = document.createElement('img'), r = ((i * 37) % 11) - 5;
+    im.src = SPR(t); im.alt = '';
+    im.style.cssText = `left:${(s.x - w / 2) / 4.2}%;top:${(s.y - h) / 3}%;width:${w / 4.2}%;height:${h / 3}%;transform:rotate(${r}deg)`;
+    box.appendChild(im);
+    if (anim && !ARTE.rm()) im.animate([{ transform: 'translateY(-14%) scale(1.1,.9)' }, { transform: 'translateY(0) scale(1.12,.86)', offset: .35 }, { transform: 'scale(.95,1.06)', offset: .7 }, { transform: `rotate(${r}deg)` }], { duration: 340, easing: 'ease-out' });
+  }
+  function items() {
+    const c = caja(), box = c.querySelector('.caja-items'); box.innerHTML = '';
+    if (G && G.box) G.box.forEach((t, i) => addItem(t, i, false));
+  }
+  // Compu: arriba de las vidas, en la columna de la izquierda. Celular: en el lugar libre a la izquierda de los contadores.
+  // Si no hay lugar (menos de 44 px de ancho), no se muestra.
+  function place() {
+    const c = caja();
+    if (!ARTE.on() || $('#game').classList.contains('off')) { c.hidden = true; return; }
+    const g = $('#game').getBoundingClientRect(), hud = $('#game>.hud'), hr = hud.getBoundingClientRect();
+    let w, x, y;
+    if (matchMedia('(orientation: landscape) and (min-width: 600px)').matches) {
+      // dos lugares posibles en la columna izquierda: arriba de las vidas o abajo de los contadores (y del pedido o la ayuda); va en el más alto
+      const vid = $('#gameVidas'), ref = vid && !vid.hidden ? vid.getBoundingClientRect() : hr;
+      const top0 = $('#btnMap').getBoundingClientRect().bottom + 8 * Z, bottom0 = ref.top - 6 * Z;
+      const abajo = Math.max(hr.bottom, ...['#hOrder', '#game>.tips'].map(s => { const e = $(s); return e && !e.hidden && e.offsetHeight ? e.getBoundingClientRect().bottom : 0; })) + 10 * Z;
+      const fin = g.bottom - 10 * Z, arriba = bottom0 - top0 >= fin - abajo;
+      w = Math.min(hr.width * .9, ((arriba ? bottom0 - top0 : fin - abajo)) * 420 / 300);
+      x = hr.left + hr.width / 2 - w / 2; y = arriba ? bottom0 - w * 300 / 420 : abajo + (fin - abajo - w * 300 / 420) / 2;
+    } else {
+      const first = [...hud.querySelectorAll('.stat')].find(s => !s.hidden); if (!first) { c.hidden = true; return; }
+      const fr = first.getBoundingClientRect(), room = fr.left - g.left;
+      w = Math.min(room * .92, hr.height * 1.35 * 420 / 300);
+      x = g.left + room / 2 - w / 2; y = hr.top + hr.height / 2 - w * 300 / 420 * .55;
+    }
+    if (!(w >= 44 * Z)) { c.hidden = true; return; }
+    c.hidden = false;
+    Object.assign(c.style, { left: (x - g.left) / Z + 'px', top: (y - g.top) / Z + 'px', width: w / Z + 'px', height: w * 300 / 420 / Z + 'px' });
+  }
+  function reset() {
+    $('#game').querySelectorAll('.caja.final').forEach(e => e.remove());
+    if (G) { G.box = []; G.boxFly = 0; }
+    if (el) el.style.visibility = '';   // al ganar quedó escondida mientras la copia saltaba al medio
+    items(); place();
+  }
+  function bounce() {
+    if (!visible() || ARTE.rm()) return;
+    el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06,.93)', offset: .3 }, { transform: 'scale(.98,1.03)', offset: .65 }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+  }
+  // el producto del medio de la venta vuela a la caja y cae en su lugar
+  function fly(img, t) {
+    const g0 = G; G.box.push(t); const idx = G.box.length - 1;
+    // si mientras volaba se tocó Deshacer, la venta ya no está en G.box: no se dibuja
+    const fin = () => { if (G !== g0) return; G.boxFly = Math.max(0, G.boxFly - 1); if (G.box.length <= idx) return; addItem(t, idx, true); bounce(); SND.play('soltar'); };
+    if (!visible() || ARTE.rm() || !img) { addItem(t, idx, false); return; }
+    G.boxFly++;
+    const app = $('#app'), a = ARTE.rel(img, app), c = ARTE.rel(el, app), s = slot(idx);
+    const h = 168 / 300 * c.h, w = h * 112 / 168;
+    const bx = c.x - c.w / 2 + s.x / 420 * c.w, by = c.y - c.h / 2 + s.y / 300 * c.h - h / 2;
+    const f = document.createElement('img'); f.className = 'pp pp-vuela'; f.src = img.src; f.alt = '';
+    f.style.cssText = `left:${a.x - a.w / 2}px;top:${a.y - a.h / 2}px;width:${a.w}px;height:${a.h}px`;
+    ARTE.fxLayer().appendChild(f);
+    const dx = bx - a.x, dy = by - a.y, sc = Math.min(w / a.w, h / a.h), hop = Math.min(140, Math.abs(dx) * .4 + 40), fr = [];
+    for (let k = 0; k <= 14; k++) {
+      const q = k / 14, e = q * q * (3 - 2 * q);
+      fr.push({ transform: `translate(${dx * e}px,${dy * e - Math.sin(q * Math.PI) * hop}px) rotate(${-14 * Math.sin(q * Math.PI)}deg) scale(${1 + (sc - 1) * e})` });
+    }
+    f.animate(fr, { duration: 750, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => { f.remove(); fin(); };
+  }
+  // al ganar: la caja salta desde los contadores al medio de la persiana, debajo del cartel
+  function toCenter() {
+    return new Promise(res => {
+      if (!visible() || ARTE.rm()) return res();
+      const game = $('#game'), c = $('#board .cierre'); if (!c) return res();
+      // el cartel se mide sin la animación de la persiana (que todavía está cayendo): su centro está en offsetTop
+      const a = ARTE.rel(el, game), br = ARTE.rel($('#board'), game), cartel = c.querySelector('.cierre-cartel');
+      const top = br.y - br.h / 2 + cartel.offsetTop + cartel.offsetHeight / 2 + br.h * .04, bottom = br.y + br.h / 2 - br.h * .1;
+      let w = Math.min(br.w * .62, Math.max(a.w * 1.25, br.w * .4)); if (w * 300 / 420 > bottom - top) w = (bottom - top) * 420 / 300;
+      const h = w * 300 / 420, tx = br.x, ty = top + h / 2, sc = w / a.w;
+      const k = el.cloneNode(true); k.classList.add('final'); k.hidden = false;
+      k.style.cssText = `left:${a.x - a.w / 2}px;top:${a.y - a.h / 2}px;width:${a.w}px;height:${a.h}px;transform-origin:50% 50%`;
+      game.appendChild(k); el.style.visibility = 'hidden';
+      const fr = [], dx = tx - a.x, dy = ty - a.y, hop = Math.min(br.h * .25, 220);
+      for (let i = 0; i <= 16; i++) {
+        const s = i / 16, e = s * s * (3 - 2 * s);
+        fr.push({ transform: `translate(${dx * e}px,${dy * e - Math.sin(s * Math.PI) * hop}px) rotate(${-10 * Math.sin(s * Math.PI)}deg) scale(${1 + (sc - 1) * e})` });
+      }
+      k.animate(fr, { duration: 750, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => {
+        SND.play('soltar'); k.animate([{ filter: 'brightness(1.5)' }, { filter: 'none' }], { duration: 400 });
+        for (let i = 0; i < 10; i++) {
+          const ang = i / 10 * Math.PI * 2, d = h * ARTE.rnd(.55, .8), cz = Math.max(8, h * .07), ch = document.createElement('div'); ch.className = 'chispa';
+          ch.style.cssText = `left:${tx - cz / 2}px;top:${ty - cz / 2}px;width:${cz}px;height:${cz}px;border-width:${Math.max(1.5, cz / 6)}px;z-index:71`;
+          game.appendChild(ch);
+          ch.animate([{ transform: 'translate(0,0) rotate(45deg) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * d}px,${Math.sin(ang) * d}px) rotate(225deg) scale(.2)`, opacity: 0 }],
+            { duration: ARTE.rnd(500, 700), easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => ch.remove();
+        }
+        setTimeout(res, 300);
+      };
+    });
+  }
+  const show = () => { if (el) el.style.visibility = ''; };
+  return { reset, place, items, fly, toCenter, visible, show, el: () => el };
+})();
+
+// Venta: frase y partículas según el producto (taise.art). Las partículas salen disparadas del trío y vuelan a Puntos;
+// en Aventura no hay puntos y vuelan a la caja.
+(() => {
+  const MOTIVA = ['¡Bien hecho!', '¡Bárbaro!', '¡De diez!', '¡Qué ojo!', '¡Un golazo!'];
+  const T = (x, y, s, r, extra = '') => `translate(calc(-50% + ${x}%), calc(-50% + ${y}%)) scale(${s}) rotate(${r}deg)${extra}`;
+  // cinco maneras de entrar y salir: cada vez otra, al azar
+  const ANIM = [
+    [{ transform: T(0, 0, .2, -16), opacity: 0 }, { transform: T(0, 0, 1.2, 4), opacity: 1, offset: .16 }, { transform: T(0, 0, .95, -2), opacity: 1, offset: .28 },
+     { transform: T(0, 0, 1, 0), opacity: 1, offset: .74 }, { transform: T(0, -40, 1.1, 0), opacity: 0 }],
+    [{ transform: T(-160, 0, 1, 0, ' skewX(-25deg)'), opacity: 0 }, { transform: T(12, 0, 1, 0, ' skewX(14deg)'), opacity: 1, offset: .18 }, { transform: T(-4, 0, 1, 0, ' skewX(-5deg)'), opacity: 1, offset: .28 },
+     { transform: T(0, 0, 1, 0, ' skewX(0deg)'), opacity: 1, offset: .72 }, { transform: T(160, 0, 1, 0, ' skewX(-25deg)'), opacity: 0 }],
+    [{ transform: T(0, -260, 1, 0, ' scaleY(1.3)'), opacity: 0 }, { transform: T(0, 0, 1, 0, ' scaleY(.7) scaleX(1.25)'), opacity: 1, offset: .16 }, { transform: T(0, -30, 1, 0, ' scaleY(1.1) scaleX(.95)'), opacity: 1, offset: .26 },
+     { transform: T(0, 0, 1, 0), opacity: 1, offset: .34 }, { transform: T(0, 0, 1, 0), opacity: 1, offset: .74 }, { transform: T(0, 10, .1, 0), opacity: 0 }],
+    [{ transform: T(0, 0, 3, 8), opacity: 0 }, { transform: T(0, 0, .9, -3), opacity: 1, offset: .14 }, { transform: T(0, 0, 1.06, 1), opacity: 1, offset: .24 },
+     { transform: T(0, 0, 1, 0), opacity: 1, offset: .72 }, { transform: T(0, 0, 1.6, 0), opacity: 0, filter: 'blur(6px)' }],
+    [{ transform: T(0, 120, .6, 0, ' rotateX(90deg)'), opacity: 0 }, { transform: T(0, -10, 1.1, 0, ' rotateX(-20deg)'), opacity: 1, offset: .18 }, { transform: T(0, 0, 1, 0, ' rotateX(0deg)'), opacity: 1, offset: .3 },
+     { transform: T(0, 0, 1, 0, ' rotateX(0deg)'), opacity: 1, offset: .72 }, { transform: T(0, 0, 1, 360, ' rotateX(0deg)'), opacity: 0 }]
+  ];
+  let lastMot = -1, lastAnim = -1;
+  function frase() {
+    const board = $('#board'); board.querySelectorAll('.motiva').forEach(e => e.remove());
+    let i; do i = Math.floor(Math.random() * MOTIVA.length); while (i === lastMot);
+    let a; do a = Math.floor(Math.random() * ANIM.length); while (a === lastAnim);
+    lastMot = i; lastAnim = a;
+    const b = document.createElement('div'); b.className = 'motiva'; b.textContent = MOTIVA[i];
+    b.style.fontSize = Math.max(26, Math.min(68, board.clientWidth * .085)) + 'px';
+    board.appendChild(b);
+    b.animate(ANIM[a], { duration: 1250, easing: 'ease-out', fill: 'both' }).onfinish = () => b.remove();
+  }
+  // tipo de partícula según el producto (los que no están en la lista tiran papelitos)
+  const PART = { bandoneon: 'nota', radio: 'nota', casete: 'nota', vinilo: 'nota', bombo: 'nota',
+    sifon: 'burbuja', pava: 'burbuja', mate: 'burbuja', pinguino: 'vino', damajuana: 'vino', chupetin: 'caramelo', caramelo: 'caramelo', maquina: 'letra' };
+  const PAPEL = ['#74b9e6', '#ffffff', '#c2272d', '#f2b632', '#2f8a87', '#e8889e'];
+  const NOTAS = ['♪', '♫', '♬', '♩'], NOTA_C = ['#ffe08a', '#fff3d6', '#9fd3f5', '#f7b6c8'];
+  const CARAMELO = ['#d8242c', '#2e8fd6', '#f2b632', '#2f9a6a'].map(col => 'data:image/svg+xml,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 32"><path d="M18 16 2 4v24z M46 16 62 4v24z" fill="${col}" stroke="#3a1606" stroke-width="2" stroke-linejoin="round"/>` +
+    `<circle cx="32" cy="16" r="13" fill="#fff6e6" stroke="#3a1606" stroke-width="2"/><path d="M22 8c6 4 14 12 18 18M26 5c6 6 12 14 14 18M20 14c4 4 10 10 13 14" stroke="${col}" stroke-width="3.2" fill="none" stroke-linecap="round"/>` +
+    `<circle cx="27" cy="11" r="3" fill="#fff" opacity=".8"/></svg>`));
+  const LETRAS = ['A', 'Ñ', '12', 'P', 'K', '/', '¡', 'S'];
+  const rnd = ARTE.rnd;
+  const BURST = {
+    nota: () => ({ vx: rnd(-.7, .7), vy: -rnd(1.1, 1.7), g: .2, wob: .16, rot: rnd(-25, 25), s0: .5, s1: 1.1 }),
+    papel: () => ({ vx: rnd(-1.2, 1.2), vy: -rnd(1.3, 2), g: 1.6, wob: .1, rot: rnd(-400, 400), flip: rnd(360, 900), s0: .7, s1: 1 }),
+    burbuja: () => ({ vx: rnd(-.5, .5), vy: -rnd(1.2, 1.9), g: 0, wob: .16, rot: 0, s0: .3, s1: 1 }),
+    vino: () => ({ vx: rnd(-1, 1), vy: -rnd(1, 1.7), g: 1.8, wob: 0, rot: 0, s0: .6, s1: 1 }),
+    caramelo: () => ({ vx: rnd(-1.1, 1.1), vy: -rnd(1.3, 1.9), g: 1.8, wob: 0, rot: rnd(-500, 500), s0: .6, s1: 1 }),
+    letra: () => ({ vx: rnd(-1, 1), vy: -rnd(1.2, 1.8), g: 1.4, wob: 0, rot: rnd(-200, 200), s0: .6, s1: 1 })
+  };
+  // primero un tiro con gravedad; después una curva que acelera hasta el destino
+  function homing(p, a, b, o, u, dur, delay, fin) {
+    const TB = .38, f = [], wf = rnd(2, 3.5), ph = rnd(0, 6);
+    const at = t => ({ x: o.vx * u * t + (o.wob ? Math.sin(t * Math.PI * wf + ph) * o.wob * u : 0), y: o.vy * u * t + o.g * u * t * t });
+    const tr = (x, y, r, fl, s) => `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${r}deg)${fl ? ` rotateX(${fl}deg)` : ''} scale(${s})`;
+    for (let k = 0; k <= 8; k++) {
+      const t = k / 8, q = at(t);
+      f.push({ transform: tr(q.x, q.y, o.rot * t, o.flip ? o.flip * t : 0, o.s0 + (o.s1 - o.s0) * Math.min(1, t * 2.5)), opacity: Math.min(1, t * 6 + .2), offset: TB * t });
+    }
+    const p1 = at(1), B = { x: b.x - a.x, y: b.y - a.y };
+    const C = { x: p1.x - .35 * (B.x - p1.x), y: p1.y - .15 * (p1.y - B.y) }, sEnd = .5;
+    for (let i = 1; i <= 20; i++) {
+      const s = i / 20, e = Math.pow(s, 2.6), v = 1 - e;
+      const x = v * v * p1.x + 2 * v * e * C.x + e * e * B.x, y = v * v * p1.y + 2 * v * e * C.y + e * e * B.y;
+      f.push({ transform: tr(x, y, o.rot * (1 + e * .5), o.flip ? o.flip * (1 + e) : 0, o.s1 + (sEnd - o.s1) * e), opacity: i === 20 ? .3 : 1, offset: TB + (1 - TB) * s });
+    }
+    p.animate(f, { duration: dur, delay, easing: 'linear', fill: 'both' }).onfinish = () => { p.remove(); fin(); };
+  }
+  function particulas(trio) {
+    const g0 = G, u = G.geo ? G.geo.iw : 40, app = $('#app'), layer = ARTE.fxLayer();
+    const dest = G.mode === 'av' ? (CAJA.visible() ? CAJA.el() : null) : $('#hScoreBox');
+    if (!dest || dest.hidden) return;
+    const b = ARTE.rel(dest, app), parts = [];
+    trio.forEach((it, j) => {
+      const el = els.get(it.id), img = el && el.querySelector('img'); if (!img) return;
+      const r = ARTE.rel(img, app), kind = PART[it.t] || 'papel';
+      const n = kind === 'papel' ? 8 : kind === 'burbuja' ? 7 : kind === 'vino' ? 8 : 6;
+      for (let k = 0; k < n; k++) {
+        const p = document.createElement('div'); p.className = 'pp pp-' + kind;
+        p.style.left = r.x + 'px'; p.style.top = (r.y - r.h * .08) + 'px';
+        if (kind === 'nota') { p.textContent = NOTAS[k % 4]; p.style.fontSize = u * rnd(.5, .72) + 'px'; p.style.color = NOTA_C[(k + j) % 4]; }
+        else if (kind === 'papel') { p.style.width = u * rnd(.17, .26) + 'px'; p.style.height = u * rnd(.1, .15) + 'px'; p.style.background = PAPEL[(k + j * 2) % PAPEL.length]; }
+        else if (kind === 'burbuja') { const s = u * rnd(.12, .3); p.style.width = p.style.height = s + 'px'; }
+        else if (kind === 'vino') { const s = u * rnd(.09, .18); p.style.width = s + 'px'; p.style.height = s * 1.25 + 'px'; }
+        else if (kind === 'caramelo') { const im = document.createElement('img'); im.src = CARAMELO[(k + j) % CARAMELO.length]; im.alt = ''; p.appendChild(im); p.style.width = u * rnd(.42, .56) + 'px'; }
+        else { p.textContent = LETRAS[(k + j * 3) % LETRAS.length]; p.style.fontSize = u * rnd(.38, .52) + 'px'; }
+        layer.appendChild(p);
+        parts.push({ p, a: { x: r.x, y: r.y - r.h * .08 }, o: BURST[kind](), delay: j * 40 + rnd(0, 160) });
+      }
+    });
+    let left = parts.length;
+    const tgt = G.mode === 'av' ? null : $('#hScore');
+    parts.forEach(q => homing(q.p, q.a, b, q.o, u, rnd(1050, 1350), q.delay, () => {
+      if (G !== g0) return;
+      if (--left === 0) { if (tgt) bumpEl($('#hScoreBox')); }
+      else if (tgt && left % 4 === 0) popNum(tgt);
+    }));
+  }
+  // la llama resolveShelf cuando se vende un trío (antes de que los productos desaparezcan)
+  ARTE.venta = (trio, sold) => {
+    if (!ARTE.on()) return;
+    const mid = els.get(trio[1].id), img = mid && mid.querySelector('img');
+    if (!ARTE.rm()) { particulas(trio); frase(); }
+    CAJA.fly(img, sold);
+    if (mid && CAJA.visible() && !ARTE.rm()) mid.style.visibility = 'hidden';
+  };
+  // termina la cuenta 3, 2, 1: en el nivel 1 de Aventura aparece la mano que muestra el primer movimiento
+  ARTE.listo = () => { const g0 = G; if (G && G.n === 1 && G.mode === 'av') setTimeout(() => G === g0 && !G.used && showMove(findHint()), 300); };
+  // fin del nivel ganado: esperan los productos que vuelan, baja la persiana y la caja salta al medio
+  ARTE.ganar = async () => {
+    if (!ARTE.on() || ARTE.rm()) return;
+    const g0 = G;
+    for (let k = 0; k < 30 && G === g0 && G.boxFly > 0; k++) await wait(50);
+    await wait(200);
+    if (G !== g0) return;
+    const pc = CIERRE.bajar('win', '¡Vendido!', G.goal ? 'Pedido listo' : 'Góndola vacía');
+    await wait(60);
+    await Promise.all([pc, CAJA.toCenter()]);
+    if (G !== g0) return;
+    await wait(700);
+  };
+})();
 function compact() {
   return { m: G.m, g: G.g, goal: G.goal, cols: G.L.cols, rows: G.L.rows,
     sh: G.sh.map(x => ({ f: x.f.map(i => i ? i.t : null), b: x.b.map(r => r.map(i => i ? i.t : null)), k: x.k })) };
@@ -2550,6 +2986,8 @@ async function win() {
     P.open = Math.max(P.open, Math.min(LEVELS.length, G.n + 1)); save();
   }
  
+  await ARTE.ganar();   // arte nuevo: baja la persiana y la caja salta al medio
+  if (G !== g0) return;
   FX.win();
   await wait(350);
   if (G !== g0) return;
@@ -2645,6 +3083,8 @@ async function perderNivel(why) {
   const reintento = G.mode !== 'av' || VIDAS.n > 0;
   const g1 = G; await wait(FX.lose(why));   // se ve la góndola trabada un instante antes del cartel
   if (G !== g1) return;
+  await CIERRE.bajar(why);   // arte nuevo: baja la persiana con el cartel "Cerrado"
+  if (G !== g1) return;
   modal(resultCard(why === 'moves' ? 'Sin movimientos' : why === 'quit' ? 'Partida terminada' : 'Sin lugar libre', G.L.moves - G.used, G.score,
     (why === 'stuck' ? '<p>Ningún producto se puede mover. Dejá lugar libre en algún estante.</p>' : '') + falto + (G.mode === 'dia' ? DIA.note : '') + nota,
     G.mode === 'dia' ? DIA.endButtons()
@@ -2715,10 +3155,10 @@ function modal(html) {
 /* ---------- deshacer ---------- */
 const cloneIt = it => it ? { id: it.id, t: it.t, w: it.w } : null;
 function snap() {
-  return { sh: G.sh.map(x => ({ f: x.f.map(cloneIt), b: x.b.map(r => r.map(cloneIt)), k: x.k, belt: x.belt })), used: G.used, score: G.score, m: G.m, g: G.g };
+  return { sh: G.sh.map(x => ({ f: x.f.map(cloneIt), b: x.b.map(r => r.map(cloneIt)), k: x.k, belt: x.belt })), used: G.used, score: G.score, m: G.m, g: G.g, box: G.box ? G.box.length : 0 };
 }
 function undo() {
-  if (!G || G.over || G.lock.size || !G.hist.length || AD.on) return;
+  if (!G || G.over || G.cuenta || G.lock.size || !G.hist.length || AD.on) return;
   if (limitado() && G.undos <= 0 && !ADS) return;
   if (G.mode === 'av' && !G.undoOk) return confirmUndo();   // una vez por nivel: después no vuelve a preguntar
   if (ADS && limitado() && G.undos <= 0) {
@@ -2730,6 +3170,7 @@ function undo() {
   const s = G.hist.pop();
   clearTimeout(G.endT); clearHint(); clearSel();
   Object.assign(G, { sh: s.sh, used: G.mode === 'av' ? G.used : s.used, score: s.score, m: s.m, g: s.g || 0 });   // en Aventura el movimiento deshecho sigue contando
+  if (G.box) { G.box.length = Math.min(G.box.length, s.box || 0); CAJA.items(); }   // lo vendido que se deshace sale de la caja
   SND.play('deshacer');
   const antes = FX.undoBefore();
   document.querySelectorAll('#board .it, #board .pt, #board .float').forEach(e => e.remove()); els.clear();
@@ -2782,7 +3223,7 @@ function showMove(mv, how = 'drag') {
                { duration: 1600, iterations: Infinity, easing: 'ease-in-out' });
 }
 $('#btnHint').onclick = function pista() {
-  if (!G || G.lock.size || G.over || AD.on) return;
+  if (!G || G.cuenta || G.lock.size || G.over || AD.on) return;
   if (ADS && limitado() && G.hints <= 0 && G.hintAds < AYUDA.PISTAS_AD_MAX) {
     const g0 = G;
     return AD.ver(`+${AYUDA.PISTAS_AD} Pista`).then(ok => { if (!ok || G !== g0) return; G.hintAds++; G.hints += AYUDA.PISTAS_AD; LOG('premio_anuncio', { premio: 'pista' }); hud(); pista(); });
@@ -2873,7 +3314,7 @@ document.addEventListener('click', e => {
 }, true);
 // rotativa: zumbido de fondo mientras se juega un nivel con cinta
 setInterval(() => SND.loop(!!(G && G.nb && !G.over && !$('#game').classList.contains('off') && !AD.on && $('#modal').classList.contains('off'))), 400);
-window.addEventListener('resize', () => { if (G && !$('#game').classList.contains('off')) { placeTips(); layout(); render(true); } });
+window.addEventListener('resize', () => { if (G && !$('#game').classList.contains('off')) { placeTips(); layout(); render(true); CAJA.place(); } });
 
 /* ---------- modo prueba: mouse, envío y pantallas ---------- */
 if (TEST) {
