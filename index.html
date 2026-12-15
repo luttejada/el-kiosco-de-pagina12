@@ -786,7 +786,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 @media (orientation: portrait), (max-width: 599px) {
   #game .hud>.bar .mk.num{width:36px;height:36px}
   #game .hud>.bar .mk.num b{font-size:14px}
-  #game>.hud .stat.moves .k{font-size:clamp(9px,calc(2.6vw / var(--z)),11px);line-height:1.05}   /* "Movimientos restantes" en 2 líneas, sin tocar el marco */
+  #game>.hud .stat.moves .k{font-size:clamp(9px,calc(2.6vw / var(--z)),11px);line-height:1.05;text-align:center}   /* "Movimientos restantes" en 2 líneas, sin tocar el marco */
 }
 @media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
   #game .hud>.bar .mk.num{width:34px;height:34px}
@@ -3100,7 +3100,7 @@ function abandona() {
 }
 function confirmUndo() {
   modal(`<div class="sign"><h1>¿Deshacer?</h1><div class="sub">Nivel ${G.n}</div></div><div class="body">
-    <p>El último movimiento vuelve atrás, pero no recuperás ese movimiento.</p>
+    <p>Podés deshacer el último movimiento, pero no lo recuperás en el contador.</p>
     <div class="btns"><button class="tag" data-a="close">Cancelar</button><button class="tag red" data-a="undook">Deshacer</button></div></div>`);
 }
 function confirmHint() {
@@ -4010,10 +4010,10 @@ const HOME = (() => {
   }
   function show_() {
     vitrina();
-    const n = DIA.left(), best = DIA.records().siempre.puntos, ac = DIA.acceso();
+    const best = DIA.records().siempre.puntos, ac = DIA.acceso();
     $('#btnDia').disabled = ac === 'futuro';
     $('#btnDia').innerHTML = ac === 'archivo' ? lockIco + 'Partida del día' : 'Partida del día';
-    const quedan = ac === 'futuro' ? 'Este desafío todavía no está disponible.' : ac === 'archivo' ? 'Solo Asociados' : n === 0 ? 'Ya jugaste hoy. Mañana hay una partida nueva.' : '';
+    const quedan = ac === 'futuro' ? 'Este desafío todavía no está disponible.' : ac === 'archivo' ? 'Solo Asociados' : '';   // 'Ya jugaste hoy' se sacó (feedback 15/12): al tocar, el resultado ya lo dice
     $('#diaNote').textContent = [quedan, best && ac === 'ok' ? `Tu mejor puntaje: ${best}` : ''].filter(Boolean).join(' · ');
     $('#btnAv').innerHTML = 'Aventura';
     const S = PROC.S;
@@ -4099,8 +4099,8 @@ function AVINTRO(then, k = 0) {
     // Las causas usan los mismos nombres que la tarjeta del final del nivel: "Sin movimientos" y "Sin lugar libre".
     ['Vidas', `<div class="vidas" style="padding:6px 0"><span class="hs">${(P12.asociado ? [0] : [0, 1, 2]).map(() => `<img src="${VIDA_IMG}" alt="" style="width:44px;height:44px">`).join('')}</span>${P12.asociado ? '<span class="num">10</span>' : ''}</div>`,
       `Tenés ${P12.asociado ? 10 : 3} vidas. Perdés 1 si te quedás sin movimientos o sin lugar libre, o si salís de un nivel después de mover un producto.`],
-    ['Recuperar vidas', `<div class="vidabox encarta"><div class="vh"><img src="${VIDA_IMG}" alt=""><b>${P12.asociado ? 10 : 2}</b></div><div class="vk">Vidas</div>${P12.asociado ? '' : '<div class="vt">Todas a las 00:00</div>'}</div>`,
-      'A las 00:00 recuperás todas las vidas, aunque no estés jugando.'],
+    ['Recuperar vidas', `<div class="vidabox encarta"><div class="vh"><img src="${VIDA_IMG}" alt=""><b>${P12.asociado ? 10 : 2}</b></div><div class="vk">Vidas</div></div>`,
+      'Con el comienzo de cada día, recuperás todas tus vidas.'],
     ['Obstáculos', '<div class="mini"><div class="shutter"><span class="tag">FALTAN<b>2</b>VENTAS</span></div></div>', 'Van a aparecer obstáculos, como esta persiana. Cada vez que llegue uno nuevo, te contamos cómo se pasa.']
   ];
   const [title, pic, txt] = C[k], lastOne = k === C.length - 1;
