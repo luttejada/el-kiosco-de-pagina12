@@ -65,7 +65,7 @@
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosco</title>
-<meta name="application-version" content="0.8.8">
+<meta name="application-version" content="0.8.9">
 <link rel="preload" href="fonts/alfa-slab-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -1043,21 +1043,59 @@ html[data-text-size="large"] #game>.order .order-copy small{font-size:17px}
   #game>.order img{width:24px;height:28px}
   #dbgTab{left:auto;right:58px;top:8px;bottom:auto}
 }
-/* Los barrios usan el mismo papel y fileteado que las tarjetas del kiosco. */
-#mapScroll:has(.journey-barrio){display:block;scroll-padding:12px}
-.journey-overview{padding:12px 14px 16px;margin:4px 2px 16px;border:2px solid #c9a04a;border-radius:8px;background:#fbf3dc;color:var(--ink);text-align:center;font:500 18px/1.3 var(--cond)}
-.journey-overview p{margin:0 0 10px}
-.journey-overview .tag{min-height:48px;flex-direction:column;line-height:1.1;padding:10px 16px;white-space:normal}
-.journey-overview .tag small{font:500 15px/1.25 var(--cond);letter-spacing:0;text-transform:none}
-.journey-barrio{margin:0 2px 14px;padding:0 10px 12px;border:1px solid #c9a04a;border-radius:7px;background:rgba(244,232,194,.95);color:var(--ink);break-inside:avoid}
-.journey-barrio:not([open]){padding-bottom:0}
-.journey-summary{position:relative;cursor:pointer;min-height:48px;padding:12px 4px;list-style-position:inside;font:600 19px/1.25 var(--cond)}
-.journey-summary strong{font-family:var(--slab);font-size:17px;font-weight:400}
-.journey-counts{display:block;padding-left:20px;margin-top:5px;font-size:16px;font-weight:500}
-.journey-objective{margin:0 0 12px;font:500 17px/1.3 var(--cond)}
-.journey-barrio .row{margin:8px 0;gap:6px;grid-template-columns:repeat(5,minmax(0,1fr))}
-.journey-barrio .lvl{min-width:0;min-height:64px;padding:5px 2px}
-.journey-barrio .lvl b{font-size:23px}
+/* Aventura. Una lista continua de estantes, con el nombre de cada barrio como título. */
+#map #mapScroll:has(.journey-barrio){display:block;width:100%;min-height:0;scroll-padding-block:10px;
+  overflow-anchor:none;overscroll-behavior-y:contain;padding-block:5px 18px;touch-action:pan-y pinch-zoom}
+.journey-barrio{padding:8px 9px 10px;margin:0 0 14px;border:2px solid #c9a04a;border-radius:9px;
+  background:linear-gradient(#fff6dc,#efe1bd);color:var(--ink);break-inside:avoid;box-shadow:0 3px 0 #070d20}
+.journey-summary{display:flex;align-items:center;gap:12px;margin:0 5px 7px;font:400 21px/1.3 var(--slab);
+  color:#382416;text-align:center;letter-spacing:.2px}
+.journey-summary::before,.journey-summary::after{content:"";flex:1;border-block:1px solid #b28b4d;height:4px}
+.journey-status{font:600 18px/1.25 var(--cond);text-align:center;margin:-2px 0 8px;color:#812021}
+.journey-levels{display:grid;gap:10px}
+.journey-barrio .row{margin:0;gap:7px;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 0 9px}
+.journey-barrio .row::after{height:9px;background:linear-gradient(#946038,#512b18);border-bottom:2px solid #321c0e}
+.journey-barrio .lvl{min-width:0;min-height:70px;gap:5px;padding:5px 0 6px;letter-spacing:0;box-shadow:0 1px 0 #321c0e;
+  border-radius:8px 8px 5px 5px;scroll-margin-block:8px;touch-action:pan-y pinch-zoom}
+.journey-barrio .lvl b{font-size:27px;color:#ffda76;filter:none;background:none;font-variant-numeric:lining-nums}
+.journey-barrio .lvl .icon{width:19px;height:19px}
+.journey-barrio .lvl .st{width:96%;max-width:56px;justify-content:center;gap:0}
+.journey-barrio .st svg{width:33.33%;height:19px}
+.journey-barrio .st path{stroke:#fbd778}
+.journey-barrio .lvl.lock{color:#63564a;background:#e6d9b9;border:1px solid #ab9773;box-shadow:none;filter:none;opacity:1;cursor:default}
+.journey-barrio .lvl.lock b{color:#63564a}
+.journey-barrio .lvl.aso{cursor:pointer;border:2px solid #90251f}
+.journey-barrio .lvl.aso :is(b,svg){color:#812021}
+.journey-barrio .lvl.cur{background:linear-gradient(#bd2227,#930f17);border-color:#8b1119;
+  box-shadow:inset 0 0 0 2px #ffdc73,0 1px 0 #421913;animation:none;gap:2px}
+.journey-barrio .lvl.cur b{color:#fffae7}
+.journey-barrio .play-label{font:600 17px/1.15 var(--cond);color:#fff4cd;text-transform:none}
+.journey-barrio .lvl:focus-visible{outline:3px solid #132d65;outline-offset:2px;z-index:2}
+@media (hover:hover){.journey-barrio .lvl:enabled:hover{filter:brightness(1.14);transform:translateY(-2px)}}
+html[data-text-size="large"] .journey-summary{font-size:23px}
+html[data-text-size="large"] .journey-barrio .lvl b{font-size:30px}
+html[data-text-size="large"] .journey-barrio .play-label{font-size:19px}
+@media (max-width:359px) {
+  #map #mapScroll:has(.journey-barrio){padding-inline:6%}
+  .journey-barrio{padding-inline:6px}
+  .journey-barrio .row{gap:5px}
+  html[data-text-size="large"] .journey-barrio .lvl b{font-size:26px}
+  html[data-text-size="large"] .journey-barrio .play-label{font-size:17px}
+}
+@media (orientation:landscape) and (min-width:600px) {
+  #map>.top{width:100%;max-width:880px;margin-inline:auto;padding-inline:12px}
+  #map #mapScroll:has(.journey-barrio){max-width:880px;margin:0 auto;padding-inline:12px}
+  .journey-levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .journey-barrio{padding:8px 14px 12px}
+  .journey-barrio .lvl{min-height:74px}
+  .journey-summary{font-size:22px;margin-bottom:9px}
+}
+@media (orientation:landscape) and (max-height:480px) {
+  .journey-barrio{padding-block:5px 7px;margin-bottom:9px}
+  .journey-barrio .lvl{min-height:62px;padding-block:3px}
+  .journey-summary{margin-bottom:4px}
+  .journey-levels{gap:6px}
+}
 .journey-goal,.journey-celebrate,.journey-finish,.daily-records{padding:10px;border:1px solid #c9a04a;border-left:4px solid #a3121a;border-radius:5px;background:#fff7e3;color:var(--ink);margin:12px 0;font:500 18px/1.3 var(--cond);text-align:left}
 .journey-goal p,.journey-finish p,.daily-records p{margin:0 0 8px}
 .journey-goal p:last-child,.journey-finish p:last-child,.daily-records p:last-child{margin-bottom:0}
@@ -1096,10 +1134,6 @@ html[data-background="paused"] *,html[data-background="paused"] *::before,html[d
 .mastery-practice-list .tag{white-space:normal;min-height:70px;padding:8px;font-size:16px;letter-spacing:0;flex-direction:column}
 .mastery-practice-list small{font:500 15px/1.25 var(--cond);text-transform:none}
 @media(orientation:landscape) and (min-width:600px){
-  .journey-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:8px;text-align:left;padding:12px 14px}
-  .journey-overview p{margin:0;grid-column:1}
-  .journey-overview>.tag{grid-column:2;grid-row:1/3;align-self:center;min-width:128px}
-  .journey-counts{display:inline;padding-left:0;margin-left:14px}
   .stock-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-height:550px){.home-extras{margin-top:4px}.home-extras .tag{min-height:44px;font-size:14px;padding:4px 9px}}
@@ -1157,8 +1191,6 @@ html[data-text-size="large"] .cfg-options .sw{font-size:20px}
 #game.practice>.tips>.tutbox .th span{display:inline;color:#ffd9b0;font-size:14px}
 #game.practice>.tips>.tutbox p{font:500 19px/1.3 var(--cond);padding:10px 14px 12px}
 html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
-.journey-overview{padding:8px 10px}
-.journey-overview p{font-size:16px;margin:0 0 6px}
 @media(orientation:portrait),(max-width:599px){
   #home{padding-top:min(calc(12vh / var(--z)),calc(20vw / var(--z)))}
   #game>.bottom{height:auto;min-height:76px;padding:4px 6.3% 8px;gap:8px}
@@ -1382,9 +1414,6 @@ html[data-text-size="large"] #home .note{font-size:19px}
   #home .modebtn{font-size:17px;height:min(17vh,78px)}
   #home .note{margin:2px 0 5px}
 }
-#mapScroll:has(.journey-barrio){overflow-anchor:none;scroll-padding-block:10px}
-.journey-barrio[data-current]{border-left:4px solid #a82227}
-.journey-summary:focus-visible{outline:2px solid #8d1a20;outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -1415,7 +1444,7 @@ html[data-text-size="large"] #home .note{font-size:19px}
         <button class="tag iconbtn cfg" aria-label="Configuración"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
       <div class="vidabox" id="mapVidas"></div>
-      <div class="scroll" id="mapScroll"></div>
+      <div class="scroll" id="mapScroll" role="region" aria-label="Niveles de Aventura"></div>
     </section>
     <!-- JUEGO -->
     <section id="game" class="screen off">
@@ -1740,7 +1769,7 @@ const TUTORIAL_COPY = (() => {
     { n: 7, key: 'lives', title: 'Vidas en Aventura', text: 'Tenés 3 vidas. Perdés 1 si no ganás un nivel o si salís a medias. A las 00:00 recuperás todas.', sceneTitle: '3 vidas', alt: 'Tres corazones y la frase Todas a las 00:00.' }
   ];
   const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
-  return freeze({ version: '0.8.8', cmsOriginal: 'kiosco-cms-2026-12-14', rules, mechanics, steps });
+  return freeze({ version: '0.8.9', cmsOriginal: 'kiosco-cms-2026-12-14', rules, mechanics, steps });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TUTORIAL_COPY;
 
@@ -4334,7 +4363,8 @@ function floatText(i, txt, notice = false) {
     if (pan || event.defaultPrevented || event.pointerType !== 'mouse' || event.button !== 0 || event.isPrimary === false ||
       !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
     const target = element(event.target);
-    if (!target || target.closest(controls)) return;
+    // En el mapa, un arrastre también puede empezar encima de un número.
+    if (!target || (target.closest(controls) && !target.closest('#mapScroll .lvl'))) return;
     const node = target.closest(panels), axes = scrollable(node);
     if (!axes) return;
     const rect = node.getBoundingClientRect();
@@ -4377,7 +4407,7 @@ function floatText(i, txt, notice = false) {
     clearClickGuard();
     const target = element(event.target);
     if (!event.detail || (event.pointerType && event.pointerType !== 'mouse') ||
-      (event.pointerId != null && event.pointerId !== guard.id) || !target || target.closest(controls) ||
+      (event.pointerId != null && event.pointerId !== guard.id) || !target || (target.closest(controls) && !target.closest('#mapScroll .lvl')) ||
       target.closest(panels) !== guard.node || !scrollable(guard.node)) return;
     event.preventDefault(); event.stopImmediatePropagation();
   }, true);
@@ -4396,31 +4426,66 @@ const MAP_SCROLL = (() => {
     return { top, height: rect.height / scale };
   }
   function capture(box, origin) {
-    const active = document.activeElement;
-    let focus = null;
-    if (box.contains?.(active)) {
-      if (active.dataset?.n) focus = `.lvl[data-n="${active.dataset.n}"]`;
-      else if (active.id === 'journeyContinue') focus = '#journeyContinue';
-      else if (active.tagName === 'SUMMARY') focus = `details[data-barrio="${active.parentElement.dataset.barrio}"] summary`;
-    }
-    const group = origin?.closest?.('details[data-barrio]');
+    const active = origin || document.activeElement;
+    const focus = box.contains?.(active) && active.dataset?.n ? `.lvl[data-n="${active.dataset.n}"]` : null;
+    const group = origin?.closest?.('.journey-barrio[data-barrio]');
     return { top: box.scrollTop || 0, focus, barrio: group?.dataset.barrio,
       offset: group ? measure(box, group).top - box.scrollTop : 0 };
   }
+  // Al girar el dispositivo, dos estantes de cinco pueden convertirse en uno de diez.
+  // Guardar la ficha visible evita que el mismo scrollTop lleve a otro barrio.
+  let observer = null;
+  function follow(box, preferred) {
+    if (typeof ResizeObserver === 'undefined') return;
+    observer?.disconnect();
+    let width = box.clientWidth, height = box.clientHeight, anchor = preferred;
+    const resized = () => width !== box.clientWidth || height !== box.clientHeight;
+    box.onscroll = () => {
+      if (resized() || box.closest('.off')) return;
+      const frame = box.getBoundingClientRect();
+      const visible = node => {
+        const r = node?.getBoundingClientRect();
+        return r && r.top >= frame.top && r.bottom <= frame.bottom;
+      };
+      const focused = document.activeElement;
+      if (box.contains(focused) && focused.matches('.lvl') && visible(focused)) anchor = focused;
+      else if (!visible(anchor)) {
+        const y = (frame.top + frame.bottom) / 2;
+        const group = [...box.children].find(el => el.getBoundingClientRect().bottom > y);
+        anchor = group && [...group.querySelectorAll('.row')].find(row => row.getBoundingClientRect().bottom > y)?.firstElementChild;
+      }
+    };
+    observer = new ResizeObserver(() => {
+      if (!resized() || box.closest('.off') || !box.clientHeight) return;
+      width = box.clientWidth; height = box.clientHeight;
+      const current = anchor?.closest('.journey-barrio');
+      if (current && box.contains(current)) align(box, current, anchor);
+    });
+    observer.observe(box);
+  }
   function place(box, current, previous) {
+    const level = current?.querySelector?.('.lvl[aria-current="step"]');
     if (previous) {
-      const group = previous.barrio == null ? null : box.querySelector(`details[data-barrio="${previous.barrio}"]`);
+      const group = previous.barrio == null ? null : box.querySelector(`.journey-barrio[data-barrio="${previous.barrio}"]`);
       box.scrollTop = group ? measure(box, group).top - previous.offset : previous.top;
       const control = previous.focus && box.querySelector(previous.focus);
       if (control && !control.disabled && control.getClientRects().length) control.focus({ preventScroll: true });
+      follow(box, control || level);
       return;
     }
     if (!current) { box.scrollTop = 0; return; }
-    const active = measure(box, current), next = current.nextElementSibling;
-    const end = active.top + active.height;
-    const peek = next ? measure(box, next).top + 30 : end;
-    // Si está todo a la vista, también queda visible el botón Continuar de arriba.
-    box.scrollTop = Math.min(Math.max(0, Math.max(peek, end) - box.clientHeight), Math.max(0, active.top - 8));
+    align(box, current, level);
+    if (level && !level.disabled && document.activeElement?.id === 'btnHome') level.focus({ preventScroll: true });
+    follow(box, level || current.querySelector?.('.lvl:last-child'));
+  }
+  function align(box, current, level) {
+    // Si hay espacio, el barrio anterior permite reconocer el camino ya recorrido.
+    // En pantallas bajas tiene prioridad la fila que se va a jugar.
+    const active = measure(box, current);
+    const prior = current.previousElementSibling && measure(box, current.previousElementSibling);
+    const start = prior && active.top + active.height - prior.top + 24 <= box.clientHeight ? prior.top : active.top;
+    const tile = level && measure(box, level);
+    box.scrollTop = Math.max(0, start - 6, tile ? tile.top + tile.height + 8 - box.clientHeight : 0);
   }
   return { capture, place };
 })();
@@ -7917,53 +7982,50 @@ PROC = (() => {
     if (breakShown || Date.now() - sessionT0 < 25 * 60000) return '';
     breakShown = true; return '<p>Llevás 25 minutos jugando.</p>';
   }
-  let mapN = 0, openBarrios = new Set(), mapReturn = null;
+  let mapN = 0, mapReturn = null;
   function map() {
     NUBE.bajar().then(c => { if (c && !$('#map').classList.contains('off')) map(); });
     const box = $('#mapScroll'), view = journey(), esc = JOURNEY.escape;
     const visibleMap = !$('#map').classList.contains('off');
     const previous = visibleMap ? MAP_SCROLL.capture(box) : G?.mode === 'av' && mapReturn?.n === G.n ? mapReturn.position : null;
     if (!visibleMap) mapReturn = null;
-    const lockIco = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true" style="position:absolute;top:3px;right:3px;width:12px;height:12px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-    const doneIco = '<svg class="icon ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;top:1px;right:1px;width:12px;height:12px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-    const stars = k => `<span class="st">${[1, 2, 3].map(i => STAR(k >= i)).join('').replace(/<svg /g, '<svg width="13" height="13" ')}</span>`;
-    const tile = level => {
-      const {n,state,won,allowed}=level, debugOpen=DBG.todos && state==='closed';
-      const closed=state==='closed' && !debugOpen, membership=state==='current' && !allowed;
-      const cls=won?'done':membership?'lock aso':state==='current'?'cur':debugOpen?'dbgopen':closed?'lock':'available';
-      const wonLabel=won ? `Ganado con ${level.stars} ${level.stars===1?'estrella':'estrellas'}. Volver a jugar.` : '';
-      const label=`Nivel ${n}. ${won?wonLabel:membership?'Actual. Desde este nivel, para Asociados de Página/12.':state==='current'?'Actual.':closed?'Cerrado.':'Desbloqueado, sin registro de victoria.'}`;
-      return `<button class="tag lvl ${cls}" data-n="${n}" data-state="${state}" ${closed?'disabled aria-disabled="true"':''} ${state==='current'?'aria-current="step"':''} aria-label="${esc(label)}" title="${esc(label)}">`+
-        `${won?doneIco:closed||membership?lockIco:''}<b>${String(n).padStart(2,'0')}</b>${stars(level.stars || 0)}</button>`;
-    };
-    let h='<div class="journey-overview">';
-    if (view.current) h+=`<button class="tag red" id="journeyContinue">Continuar <small>Nivel ${view.current}${avLibre(view.current)?'':' · Para Asociados'}</small></button>`;
-    else h+=`<p>${view.complete?'Completaste los 80 niveles.':'Llegaste al último nivel.'}</p>`;
-    h+='</div>';
-    for (const barrio of view.barrios) {
-      if (barrio.current) openBarrios.add(barrio.index);
-      const open=openBarrios.has(barrio.index);
-      h+=`<details class="journey-barrio" data-barrio="${barrio.index}" ${open?'open':''}${barrio.current?' data-current':''}><summary class="journey-summary">`+
-        `<strong>${esc(barrio.name)}</strong><span class="journey-counts">${barrio.won}/10 ganados</span></summary><div class="journey-levels">`+
-        `<div class="row">${barrio.levels.slice(0,5).map(tile).join('')}</div><div class="row">${barrio.levels.slice(5).map(tile).join('')}</div></div>`;
-      h+='</details>';
+    const lockIco = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const doneIco = '<svg class="icon ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const stars = k => `<span class="st">${[1, 2, 3].map(i => STAR(k >= i)).join('')}</span>`;
+    function tile(level) {
+      const { n, state, won, allowed } = level, current = n === view.current;
+      const debugOpen = DBG.todos && state === 'closed';
+      const closed = state === 'closed' && !debugOpen, membership = !closed && !allowed;
+      const cls = closed ? 'lock' : membership ? 'lock aso' : current ? 'cur' : won ? 'done' : debugOpen ? 'dbgopen' : 'available';
+      const earned = won ? `Ganado con ${level.stars} ${level.stars === 1 ? 'estrella' : 'estrellas'}. ` : '';
+      const action = closed ? 'Cerrado.' : membership ? 'Para Asociados de Página/12.' :
+        current ? 'Jugar.' : won ? 'Volver a jugar.' : 'Desbloqueado, sin registro de victoria.';
+      const label = esc(`Nivel ${n}. ${current ? 'Actual. ' : ''}${earned}${action}`);
+      // Cada ficha comunica un solo estado. El número siempre es el destino del toque.
+      const sign = closed || membership ? lockIco : current ? '<span class="play-label">Jugar</span>' :
+        won ? (level.stars ? stars(level.stars) : doneIco) : '';
+      return `<button class="tag lvl ${cls}" data-n="${n}" data-state="${state}" ${closed ? 'disabled aria-disabled="true"' : ''} ${current ? 'aria-current="step"' : ''} aria-label="${label}"><b>${n}</b>${sign}</button>`;
     }
-    box.innerHTML = h;
+    box.innerHTML = view.barrios.map(barrio => {
+      const id = 'barrio-' + barrio.index;
+      const status = barrio.current && !view.current ? (view.complete ? '¡Completaste los 80 niveles!' : 'Llegaste al último nivel.') :
+        barrio.current && !avLibre(view.current) ? 'Para Asociados' : '';
+      return `<section class="journey-barrio" data-barrio="${barrio.index}" ${barrio.current ? 'data-current' : ''} aria-labelledby="${id}">` +
+        `<h2 class="journey-summary" id="${id}">${esc(barrio.name)}</h2>` +
+        (status ? `<p class="journey-status">${status}</p>` : '') +
+        `<div class="journey-levels"><div class="row">${barrio.levels.slice(0, 5).map(tile).join('')}</div>` +
+        `<div class="row">${barrio.levels.slice(5).map(tile).join('')}</div></div></section>`;
+    }).join('');
     const cur = box.querySelector('.lvl.cur');
     if (cur) cur.onclick = () => { SND.play('nivel-abierto'); play(); };
-    const continuation=box.querySelector('#journeyContinue');
-    if (continuation) continuation.onclick=()=>{SND.play('nivel-abierto');play();};
-    box.querySelectorAll('details[data-barrio]').forEach(group=>group.ontoggle=()=>{
-      const index=+group.dataset.barrio; if(group.open)openBarrios.add(index);else openBarrios.delete(index);
-    });
     if (mapN && S.n > mapN) SND.play('nivel-desbloquea', { delay: .3 }); mapN = S.n;
     box.querySelectorAll('.lvl.aso').forEach(b => b.onclick = () => { SND.play('nivel-bloqueado'); exclusivo(AV_ASO); });
     box.querySelectorAll('.lvl.done, .lvl.available, .lvl.dbgopen').forEach(b => b.onclick = () => { SND.play('nivel-abierto'); replay(+b.dataset.n, MAP_SCROLL.capture(box, b)); });
     show('#map'); VIDAS.pintar();
-    MAP_SCROLL.place(box, box.querySelector('details[data-current]'), previous);
+    MAP_SCROLL.place(box, box.querySelector('.journey-barrio[data-current]'), previous);
     prepare();
   }
-  function reset() { loadingId++; generationEpoch++; stopGeneration(); S = fresh(); S.resetAt = Date.now(); pending = null; lastJourney = null; mapReturn = null; openBarrios.clear(); if(typeof RESUME!=='undefined')RESUME.clear();if(typeof STOCK!=='undefined')STOCK.reset();if(typeof MASTERY!=='undefined')MASTERY.reset(); store(); NUBE.subir(); }
+  function reset() { loadingId++; generationEpoch++; stopGeneration(); S = fresh(); S.resetAt = Date.now(); pending = null; lastJourney = null; mapReturn = null; if(typeof RESUME!=='undefined')RESUME.clear();if(typeof STOCK!=='undefined')STOCK.reset();if(typeof MASTERY!=='undefined')MASTERY.reset(); store(); NUBE.subir(); }
   // debug: el nivel actual pasa a ser n; los anteriores sin registro se habilitan con 3 estrellas sintéticas.
   function ir(n) {
     n = clamp(Math.round(+n) || 1, 1, MAX);
