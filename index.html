@@ -65,7 +65,7 @@
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosco</title>
-<meta name="application-version" content="0.9.0">
+<meta name="application-version" content="0.9.1">
 <link rel="preload" href="fonts/alfa-slab-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -675,7 +675,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #home{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:min(calc(15vh / var(--z)),calc(24vw / var(--z))) 0 calc(4vh / var(--z));gap:min(calc(2.2vh / var(--z)),14px)}
 #home .vitrina{display:none}
 #home>.top{display:contents}
-#home>.top .sp{order:1;flex:none;width:88%;height:auto;aspect-ratio:953/240;background:url(skin/img/inicio/titulo.webp) 0 0/100% 100% no-repeat}
+#home>.top .sp{order:1;flex:none;width:88%;height:auto;aspect-ratio:3.35;background:url(skin/img/inicio/titulo.webp) center/100% 100% no-repeat}
 #home .menu{order:2;flex:none;width:85%;aspect-ratio:917/932;margin:0;padding:0 0 1%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   background:url(skin/img/inicio/cuadro-vertical.webp) 0 0/100% 100% no-repeat}
 #home>.top .cfg{order:3;position:static;width:min(calc(11.5vw / var(--z)),56px)!important;height:auto!important;aspect-ratio:131/129;
@@ -839,7 +839,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #dbg button.on{background:#c2272d;border-color:rgba(255,255,255,.6)}
 #dbg button:disabled{opacity:.35;cursor:default}
 /* ---------- Arte de taise.art (demo-completa, 11/12): persiana del kiosco, caja de cartón y frases ----------
-   Persiana (.cierre): acompaña brevemente el inicio y el resultado. El tamaño de letra y de los
+   Persiana (.cierre): acompaña la cuenta de apertura y el resultado. El tamaño de letra y de los
    listones (--s) los pone CIERRE según el tamaño de la góndola. */
 #board .cierre{--s:14px;position:absolute;inset:0;z-index:60;pointer-events:auto;font-size:15px;transform:translateY(-102%);
   background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,0) 9%,rgba(0,0,0,0) 91%,rgba(0,0,0,.45)),
@@ -859,6 +859,9 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 .cierre-cartel small{display:block;margin-top:.35em;font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:.95em;color:#fbe9c6;text-shadow:0 1px 0 #2a1206}
 .cierre.win .cierre-cartel{top:27%;background:radial-gradient(120% 140% at 50% 30%,#1f3a8a,#13235a 60%,#0b1438)}
 .cierre.cuenta .cierre-cartel{min-width:44%;padding:.5em 1.2em .6em}
+.cierre.cuenta .cierre-cartel .pre{margin:0 0 .1em;font-size:1em;white-space:nowrap}
+.cierre.cuenta .cierre-cartel .num{display:inline-block;font-family:'Alfa Slab One',Georgia,serif;font-weight:400;font-size:4.4em;line-height:1.05}
+.cierre.cuenta .cierre-cartel .num.ya{font-size:3.4em}
 .polvo{position:absolute;z-index:61;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(220,205,180,.75),rgba(220,205,180,0) 70%)}
 /* frase de cada venta ("¡Bárbaro!"), en el medio de la góndola */
 #board .motiva{position:absolute;left:50%;top:30%;z-index:55;pointer-events:none;white-space:nowrap;line-height:1;perspective:400px;
@@ -1143,8 +1146,11 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
 #game>.tips .rule-copy{grid-area:1/1}
 #game>.tips .rule-reserve{visibility:hidden}
 /* Plano de apoyo de las piezas. Los indicadores de pista conservan ::after. */
-#board .it.back{filter:brightness(.42) saturate(.53)}
-#board .it.back2{filter:brightness(.28) saturate(.38)}
+#board .shelf.rear::before,#board .shelf.rear2::after{content:"";position:absolute;left:2%;right:2%;bottom:calc(var(--rear-base) - 2px);height:3px;pointer-events:none;
+  background:linear-gradient(#deb889,#885235 40%,#543128);box-shadow:0 1px 2px #44241654}
+#board .shelf.rear2::after{bottom:calc(var(--rear-base) + var(--rear-step) - 2px)}
+#board .it.back{filter:brightness(.57) saturate(.67)}
+#board .it.back2{filter:brightness(.46) saturate(.55)}
 @media (orientation:portrait),(max-width:599px){
   #game:not(.practice)>.top{height:clamp(55px,7.4%,74px)}
   #game:not(.practice)>.top .sp{max-height:100%;background-size:contain;background-position:center}
@@ -1205,22 +1211,23 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
 #game>.hud .stat:not(.moves) .v{font-size:clamp(18px,22cqw,39px)}
 #game>.bottom .tag:is(#btnRetry,#btnUndo,#btnHint){container-type:inline-size;padding-inline:0}
 #game:not(.practice)>.bottom .tag:is(#btnRetry,#btnUndo,#btnHint) .lbl{font:600 clamp(15px,15.5cqw,26px)/1.1 var(--cond);letter-spacing:0}
-#game>.bottom .tag:is(#btnRetry,#btnUndo,#btnHint):disabled{filter:saturate(.35) brightness(.8)}
-#game>.bottom .tag:is(#btnRetry,#btnUndo,#btnHint):disabled .lbl{color:#f2e7d6}
+#game>.bottom .tag.blocked:disabled{filter:saturate(.35) brightness(.8)}
+#game>.bottom .tag.blocked:disabled .lbl{color:#f2e7d6}
 .card .hud.res .stat .k{font-size:15px;letter-spacing:.6px;text-align:center}
 .card .hud.res .stat .v{font-size:27px}
 .sinvidas .reloj{display:block;margin:6px 0}
 .screen>.vidabox{border-radius:16px;background:rgba(7,15,37,.91);padding:2px 11px 3px 8px;
   box-shadow:inset 0 0 0 1px #dab465ac,0 2px 4px #0003;max-width:100%}
 @media (orientation:portrait),(max-width:599px){
-  #game:not(.practice)>.top .sp{aspect-ratio:4.15;background-size:100% 100%}
+  #game>.top .sp,#game:not(.practice)>.top .sp{aspect-ratio:3.8;background-size:100% 100%;max-height:100%}
   #game>.hud #hMovesBox .k{font-size:clamp(13px,10cqw,15px)}
   #game>.hud:is(.sinlvl,.sinpts){min-height:clamp(73px,10vh,84px)}
   #game>.hud.sinlvl{padding:0 10%;grid-template-columns:1.35fr 1fr}
+  #game:not(.practice)>.hud.sinlvl{padding-inline:max(48px,15%) 5%}
   #game .hud>.bar.est{top:calc(100% + 10px)}
   #game:not(.practice)>.hud{margin-bottom:32px}
-  #game.practice>.bottom{min-height:72px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
-  #game.practice>.bottom .tag{flex:none;max-width:188px;width:58%;height:54px;min-height:54px;font-size:18px}
+  #game.practice>.bottom{min-height:74px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+  #game.practice>.bottom .tag{flex:none;max-width:164px;width:54%;height:52px;min-height:52px;font-size:20px}
   #game:not(.practice)>.bottom .tag{height:clamp(50px,8vh,64px);min-height:50px}
   #game.practice>.hud .stat.moves .v{font-size:26px}
 }
@@ -1288,13 +1295,13 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
   #home .modebtn{width:65%;height:59px;font-size:16px}
 }
 @media (orientation:landscape) {
-  #home{justify-content:center;gap:min(2vh,16px);padding:6px 0}
-  #home .menu{min-height:283px;min-width:306px;gap:0;padding:0;flex:none}
+  #home{justify-content:center;gap:min(2vh,16px);padding:1vh 0 max(4vh,env(safe-area-inset-bottom))}
+  #home .menu{height:calc(52vh / var(--z));min-height:283px;min-width:306px;gap:0;padding:0;flex:none}
   #home .modebtn{width:72%;max-height:110px}
 }
 @media (orientation:landscape) and (max-height:650px) {
   #home>.top .sp{width:auto;height:min(16vh,80px)}
-  #home .menu{width:clamp(305px,69vh,415px);min-width:0;min-height:0;height:clamp(247px,75vh,390px);
+  #home .menu{width:clamp(305px,69vh,415px);min-width:0;min-height:0;height:min(71vh,390px);
     max-height:none;aspect-ratio:auto;background-image:url(skin/img/inicio/cuadro-horizontal.webp)}
   #home>#homeVidas{position:absolute;top:43%;left:calc(50% - clamp(152px,34.5vh,208px) - 88px);width:85px}
   #home>.top .cfg{position:absolute;top:45%;left:calc(50% + clamp(152px,34.5vh,208px) + 20px);width:48px!important;height:48px!important}
@@ -1320,6 +1327,15 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
   #home>#homeVidas{display:flex;flex-direction:column;gap:2px;top:50%;transform:translateY(-50%);padding:5px}
   #home>#homeVidas .vk:has(+ .vt:not([hidden])),#home>#homeVidas .vt{align-self:center;white-space:normal;text-align:center;font-size:14px}
 }
+.card:has(#rRow,#rMedal) .body>p{text-wrap:balance}
+@media (orientation:portrait),(max-width:599px){
+  .card:has(#rRow,#rMedal) .sub{font-size:16px}
+  .card:has(#rRow,#rMedal) .body>p,.card:has(#rRow,#rMedal) .btns .tag{font-size:clamp(16px,4.7vw,19px)}
+  .card:has(#rRow,#rMedal) .btns .tag{white-space:normal;line-height:1.15;letter-spacing:.4px;padding-inline:6px}
+  .card .hud.res .stat .k{font-size:17px}
+  .card .hud.res .stat .v{font-size:30px}
+  #game:not(.practice)>.bottom{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -1332,7 +1348,6 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
       <div class="vidabox" id="homeVidas"></div>
       <div class="vitrina" id="vitA" aria-hidden="true"></div>
       <div class="menu">
-        <p class="note racha" id="rachaNote" hidden></p>
         <button class="tag red modebtn" id="btnDia" aria-describedby="diaNote">Partida del día</button>
         <p class="note" id="diaNote"></p>
         <button class="tag modebtn" id="btnAv" aria-describedby="avNote">Aventura</button>
@@ -1673,7 +1688,7 @@ const TUTORIAL_COPY = (() => {
     { n: 7, key: 'lives', title: 'Vidas en Aventura', text: 'Tenés 3 vidas. Perdés 1 si no ganás un nivel o si salís a medias. A las 00:00 recuperás todas.', sceneTitle: '3 vidas', alt: 'Tres corazones y la frase Todas a las 00:00.' }
   ];
   const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
-  return freeze({ version: '0.9.0', cmsOriginal: 'kiosco-cms-2026-12-14', rules, mechanics, steps });
+  return freeze({ version: '0.9.1', cmsOriginal: 'kiosco-cms-2026-12-14', rules, mechanics, steps });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TUTORIAL_COPY;
 
@@ -1795,9 +1810,13 @@ const TITLES = (() => {
 })();
 const STAR_ORO = () => `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gOro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7cf"/><stop offset=".4" stop-color="#ffe08a"/><stop offset=".65" stop-color="#e9a93a"/><stop offset="1" stop-color="#b36a1c"/></linearGradient></defs><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z" fill="url(#gOro)" stroke="#2a1206" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 // Estrellas de Aventura (11/12/2026, feedback del equipo): ganar con 0 movimientos sin usar da 0 estrellas.
-// 1 estrella: terminar con 1 o más sin usar; 2 y 3: límites más cerca del mínimo (par). Siempre distintos entre sí.
-function starLims(par, moves) {
+// El catálogo nuevo trae una ruta comprobada para tres estrellas, independiente
+// de la ruta didáctica y de los movimientos de regalo. Antes regía el margen.
+function starLims(par, moves, targetMoves) {
   const mg = moves - par, s1 = moves - 1;
+  if (Number.isInteger(targetMoves) && targetMoves > 0 && targetMoves <= s1 - 2) {
+    return { s3: targetMoves, s2: Math.floor((targetMoves + s1) / 2), s1 };
+  }
   const s2 = Math.max(par, Math.min(s1 - 1, par + Math.floor(mg * .7)));
   const s3 = Math.max(par, Math.min(s2 - 1, par + Math.floor(mg * .4)));
   return { s3, s2, s1 };
@@ -2630,7 +2649,7 @@ const RESUME = (() => {
         if(!claimed || !usable(e) || e.id!==claimed.id || e.owner!==owner) { offer(()=>PROC.map());return false; }
         if(!VIDAS.hay()) { VIDAS.sinVidas();return false; }
         VIDAS.cancelAttempt(e.lifeId);
-        startLevel(e.n,true,e.L,'av');const g=G;request.game=g;
+        startLevel(e.n,true,e.L,'av',true);const g=G;request.game=g;
         Object.assign(g,clone(e.snap),{resumeId:e.id,lock:new Set(),hist:clone(e.snap.hist||[]),resumeReplay:true,mastery:e.snap.mastery||null});
         if(document.querySelectorAll)document.querySelectorAll('#board>.it, #board>.pt, #board>.float').forEach(el=>el.remove());
         if(typeof els!=='undefined')els.clear();
@@ -2693,13 +2712,11 @@ const RESUME = (() => {
   return {data,valid,legal,capture,beforeMove,clear,park,continue:continueGame,cancelPending,offer,keepLife,owns,guard,key:KEY};
 })();
 /* ---------- Versión vidas: perfil local, vidas, ofertas, racha y resumen semanal ----------
-   Todo queda en este navegador (localStorage). El perfil se usa para AYUDAR: perdonar una vida cuando alguien
-   viene perdiendo y elegir cuándo mostrar la invitación a asociarse (cuando le va bien, nunca cuando está frustrado).
-   Nunca endurece niveles ni quita vidas de más para empujar a pagar. */
+   Todo queda en este navegador (localStorage). El perfil permite ofrecer la invitación a asociarse
+   cuando al jugador le va bien. Cada derrota en Aventura descuenta una vida independientemente del perfil. */
 const VIDA_IMG = 'skin/img/vidas/vida.webp';
 // la invitación dice siempre lo mismo, con los mismos números, en todos los carteles
 const OFERTA_TXT = ADS ? 'Asociate y jugá con 10 vidas y sin anuncios.' : 'Asociate y jugá con 10 vidas.';
-const vidasTxt = k => k === 1 ? '1 vida' : `${k} vidas`;
 const fechaCorta = d => d.slice(8, 10) + '/' + d.slice(5, 7);
 const sumaDias = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
 var PERFIL = (() => {
@@ -2710,7 +2727,7 @@ var PERFIL = (() => {
     racha: 0, ultimoDia: null, rachaSalvada: null,
     sinVidasT: 0, esperas: [],   // cuándo se quedó sin vidas y cuántos minutos tardó en volver a jugar
     asociate: 0, ofertas: 0, ofertasCerradas: 0, sesionOferta: -1,
-    perdonDia: null, resumen: null, ultimaVuelta: 0
+    resumen: null, ultimaVuelta: 0
   });
   const record = value => value && typeof value === 'object' && !Array.isArray(value);
   const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
@@ -2734,15 +2751,7 @@ var PERFIL = (() => {
   }
 
   let F = readProfile();
-  const perdonGuardado = () => {
-    try { return date(JSON.parse(localStorage.getItem(KEY) || '{}')?.perdonDia); } catch (e) { return null; }
-  };
-  const store = (reset = false) => {
-    // Una pestaña atrasada puede actualizar su perfil después de que otra usó el perdón.
-    if (!reset) {
-      const previo = perdonGuardado();
-      if (typeof previo === 'string' && (!F.perdonDia || previo > F.perdonDia)) F.perdonDia = previo;
-    }
+  const store = () => {
     try { localStorage.setItem(KEY, JSON.stringify(F)); } catch (e) {}
   };
   const hoy = () => APP.hoy();
@@ -2792,12 +2801,6 @@ var PERFIL = (() => {
     if (F.ultimaVuelta && Date.now() - F.ultimaVuelta < 864e5) r += .2;  // volvió hace poco después de varios días sin jugar
     return Math.min(1, r);
   }
-  // una vez por día, si viene mal, la derrota no le cuesta vida
-  function perdona() {
-    if (perdonGuardado() === hoy()) F.perdonDia = hoy();
-    if (F.perdonDia === hoy() || riesgo() < .5) return false;
-    F.perdonDia = hoy(); store(); return true;
-  }
   // ¿se puede mostrar la invitación a asociarse ahora? Como mucho 1 por sesión, nunca en la primera sesión
   // ni con riesgo alto; si cerró varias sin asociarse, se muestra cada 3 sesiones.
   function ofrecer() {
@@ -2817,8 +2820,8 @@ var PERFIL = (() => {
     return r.dias ? r : null;
   }
   function racha() { return F.ultimoDia === hoy() || F.ultimoDia === sumaDias(hoy(), -1) || (P12.asociado && F.ultimoDia === sumaDias(hoy(), -2)) ? F.racha : 0; }
-  function reset() { F = { ...fresh(), sesiones: F.sesiones, ultimaAccion: Date.now() }; store(true); }
-  return { act, jugo, nivel, sinVidas, marca, riesgo, perdona, ofrecer, cerro, semana, racha, reset, store, get F() { return F; } };
+  function reset() { F = { ...fresh(), sesiones: F.sesiones, ultimaAccion: Date.now() }; store(); }
+  return { act, jugo, nivel, sinVidas, marca, riesgo, ofrecer, cerro, semana, racha, reset, store, get F() { return F; } };
 })();
 
 var VIDAS = (() => {
@@ -2945,13 +2948,12 @@ var VIDAS = (() => {
     }
   }
 
-  function cerrar(id, resultado, perdonar) {
+  function cerrar(id, resultado) {
     const v = view(), when = ahora();
     if (!hasAttempt(v, id)) return null;
-    const vulnerable = resultado === 'perdió' && !DBG.vidasInf;
-    const perdon = vulnerable && v.n > 0 && perdonar && !P12.asociado && PERFIL.perdona();
-    const after = update(v, (s, now) => liquidar(s, id, vulnerable && !perdon, when, now));
-    return { cobro: after.n < v.n, perdon, n: after.n };
+    const cobrar = resultado === 'perdió' && !DBG.vidasInf;
+    const after = update(v, (s, now) => liquidar(s, id, cobrar, when, now));
+    return { cobro: after.n < v.n, n: after.n };
   }
   // Las recargas de esta pestaña pagan una vez. Otra pestaña no se considera abandonada por
   // un latido viejo: el navegador puede haberla suspendido. El cierre normal se registra en pagehide.
@@ -3009,21 +3011,19 @@ var VIDAS = (() => {
     const id = intentoActual(view(), G.used > 0);
     G.vidaTerminada = true;
     if (!id) return '';
-    const fin = cerrar(id, 'perdió', true);
+    const fin = cerrar(id, 'perdió');
     if (!fin) return '';
     if (DBG.vidasInf) return nota('Debug: vidas infinitas, no se gastó ninguna.');
-    if (fin.perdon) { bump(0); return nota(`Esta no cuenta: seguís con ${vidasTxt(fin.n)}.`); }
-    const txt = !fin.n ? 'Perdiste todas tus vidas. Volvé mañana para intentarlo de nuevo.'
-      : (fin.cobro ? 'Perdiste 1 vida. ' : '') + (fin.n === 1 ? 'Te queda 1 vida.' : `Te quedan ${vidasTxt(fin.n)}.`);
+    const saldo = fin.n === 1 ? 'Te queda: 1.' : `Te quedan: ${fin.n}.`;
     bump(fin.cobro ? -1 : 0);
-    return nota(txt);
+    return nota((fin.cobro ? 'Perdiste una vida. ' : '') + saldo + (fin.n ? '' : ' Volvé mañana.'));
   }
   // ganó un nivel de Aventura. Hasta el 11/12/2026 los Asociados sumaban 1 vida con 3 estrellas; se sacó (feedback del equipo:
   // recuperar vidas era demasiado fácil). Las vidas vuelven solo a las 00:00.
   function ganar() {
     if (!G || G.mode !== 'av' || G.vidaTerminada) return '';
     const id = intentoActual(view(), false); G.vidaTerminada = true;
-    if (id) cerrar(id, 'ganó', false);
+    if (id) cerrar(id, 'ganó');
     return '';
   }
   // Indicador de vidas: el mismo bloque en inicio (#homeVidas), mapa (#mapVidas) y nivel (#gameVidas, solo en Aventura; fuera del HUD porque las vidas son de la cuenta, no del nivel).
@@ -3052,7 +3052,7 @@ var VIDAS = (() => {
     if (ev.persisted || !G || G.mode !== 'av' || G.over || G.vidaTerminada) return;
     if (typeof RESUME !== 'undefined' && RESUME.park(G)) return;
     const id = intentoActual(view(), false);
-    if (id) { G.vidaTerminada = true; cerrar(id, 'perdió', false); }
+    if (id) { G.vidaTerminada = true; cerrar(id, 'perdió'); }
   });
   // el corazón late y muestra −1 o +1 al lado, en el indicador que se ve
   function bump(k) {
@@ -3110,8 +3110,8 @@ var VIDAS = (() => {
   // debug: las vidas se recuperan ya (como si fueran las 00:00)
   function adelantar() { const v = view(); if (v.t != null) update(v, s => { s.n = max(); s.t = null; }); pintar(); }
   // debug: salir o recargar en medio de un nivel no cobra la vida
-  function sinCobro() { const id = intentoActual(view(), false); if (G && G.mode === 'av') G.vidaTerminada = true; if (id) cerrar(id, 'cancelado', false); }
-  const cancelAttempt = id => { if (id) cerrar(id, 'cancelado', false); };
+  function sinCobro() { const id = intentoActual(view(), false); if (G && G.mode === 'av') G.vidaTerminada = true; if (id) cerrar(id, 'cancelado'); }
+  const cancelAttempt = id => { if (id) cerrar(id, 'cancelado'); };
   return { falta, reloj, adelantar, sinCobro, cancelAttempt, sumarAd, hay, perder, ganar, enCurso, latido, pintar, sinVidas, sync, poner, reset, MAXN, MAXA, get n() { return view().n; } };
 })();
 
@@ -3317,7 +3317,7 @@ const cnt = r => r.reduce((a, x) => a + (x != null), 0);
 
 // Lobj: nivel armado (Aventura, Partida del día o Cómo jugar); sin Lobj sale de LEVELS (modo prueba).
 // mode: 'av' (Aventura), 'dia' (Partida del día), 'tut' (Cómo jugar)
-function startLevel(n, quiet, Lobj, mode) {
+function startLevel(n, quiet, Lobj, mode, restoring = false) {
   if (typeof SND !== 'undefined' && SND.scene) SND.scene();
   if (G && G.presentation) G.presentation.dispose();
   if (G) { clearTimeout(G.endT); clearHint(); clearSel(); }
@@ -3356,7 +3356,7 @@ function startLevel(n, quiet, Lobj, mode) {
   });
   $('#modal').classList.add('off');
   show('#game');
-  CIERRE.tapar();   // La persiana acompaña la entrada breve y la explicación de una mecánica nueva.
+  CIERRE.tapar(restoring);   // La cuenta empieza después de la explicación y no se repite al retomar.
   hideTip(); G.tipH = 0;
   if (G.tip) { showTip(); placeTips(); }
   // Reservar las filas de vidas, pedido, ayuda y avance antes de medir la góndola.
@@ -3385,7 +3385,7 @@ function buildMovementBar() {
   G.barMoves = L.moves;
   // Partida del día: lo mismo, con la medalla de cada límite (oro = 3 estrellas, plata = 2, bronce = jugar).
   if (mode === 'av' || mode === 'dia') {
-    const lim = mode === 'av' ? starLims(L.par, L.moves0 || L.moves) : null;   // con movimientos de regalo tras perder, los límites no cambian
+    const lim = mode === 'av' ? starLims(L.par, L.moves0 || L.moves, L.targetMoves) : null;
     const s3 = mode === 'av' ? lim.s3 : L.s3 || (L.par + Math.floor((L.moves - L.par) * .5)), s2 = mode === 'av' ? lim.s2 : L.s2 || (L.par + Math.floor((L.moves - L.par) * .8));
     const s1 = mode === 'av' ? lim.s1 : L.moves;
     // Separar los centros de las marcas al menos un 19 % del ancho, sin cambiar el orden.
@@ -3444,18 +3444,21 @@ function layout() {
   // se reserva su altura real, incluyendo el espacio entre la cinta y el texto.
   const label = G.nb && $('#beltlabel'), labelGap = 12; // La cinta sobresale 6 px por debajo de los pliegos.
   const HH = H - (G.tipH || 0) - (label ? (label.offsetHeight === 0 ? 0 : (label.offsetHeight || 18) + labelGap) : 0);
-  const compactRows = HH / rows < 106, plank = compactRows ? 9 : 13, peek = compactRows ? .27 : .34;
+  const compactRows = HH / rows < 106, plank = compactRows ? 8 : 12;
   let gy = compactRows ? 5 : 10, gx = 6;
-  const depth = Math.max(compactRows ? 0 : 1, ...G.sh.map(x => Math.min(2, x.b.length)));
+  // La reserva tiene su propio apoyo. Ni un sifón alto tapa una empanada baja.
+  // Mantener la distribución inicial al rotar o redimensionar tras una venta.
+  const depth = Math.max(0, ...(G.L.shelves || G.sh).map(x => Math.min(2, x.b.length)));
+  const peek = compactRows ? .59 : .69;
   const itemHeight = ratio * (1 + peek * depth), trim = plank + (compactRows ? 2 : 4);
   const byWidth = (W - (cols - 1) * gx) / cols * .985 / 3;
   const byHeight = ((HH - 8 - (rows - 1) * gy) / rows - trim) / itemHeight;
-  const iw = Math.max(1, Math.min(byWidth, byHeight, 84));
-  const ih = iw * ratio, shelfW = iw * 3 / .985, vw = iw * .96;
+  const iw = Math.max(1, Math.min(byWidth, byHeight * (depth ? 1.22 : 1), 84));
+  const ih = Math.max(1, Math.min(iw, byHeight) * ratio), shelfW = iw * 3 / .985, vw = iw * .96;
   // En los tableros cortos de Aventura repartimos el alto libre entre la
   // madera y la separación de filas. Los productos conservan su proporción.
   const shortBoard = G.mode === 'av' && rows === 2 && !G.nb && HH > W;
-  const naturalH = iw * itemHeight + trim;
+  const naturalH = ih * (1 + peek * depth) + trim;
   const extra = shortBoard ? Math.max(0, Math.min(naturalH * .15, (HH - 2 * naturalH - 3 * gy) / 7)) : 0;
   const shelfH = naturalH + extra;
   // pantalla ancha (horizontal): el ancho que sobra separa un poco los estantes
@@ -3466,7 +3469,7 @@ function layout() {
   G.geo = { iw, ih, vw, shelfW, shelfH, plank, peek, ox, oy, gx, gy, pad: (shelfW - 3 * iw) / 2, W };
   if (G.nb) {
     G.geo.sp = shelfW + gx; G.geo.loop = Math.max(G.nb * G.geo.sp, W + 2 * G.geo.sp);
-    G.geo.beltSpeed = G.geo.loop / 12; // Una vuelta en 12 s, independientemente del ancho del tablero.
+    G.geo.beltSpeed = G.geo.loop / 9; // Misma espera máxima en celular y escritorio.
     G.geo.beltY = oy + G.L.rows * (shelfH + gy);
     Object.assign($('#beltbar').style, { top: (G.geo.beltY + shelfH - 12) + 'px' });
     Object.assign(label.style, { top: (G.geo.beltY + shelfH + labelGap) + 'px' });
@@ -3474,6 +3477,8 @@ function layout() {
   G.shelfEls.forEach((d, i) => {
     const r = shelfRect(i);
     Object.assign(d.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+    d.style.setProperty?.('--rear-base', (plank - 1 + ih) + 'px');
+    d.style.setProperty?.('--rear-step', (ih * peek) + 'px');
   });
   els.forEach(el => { el.style.width = vw + 'px'; el.style.height = ih + 'px'; });
 }
@@ -3489,10 +3494,8 @@ function slotXY(i, s, layer) {
   const g = G.geo, r = shelfRect(i);
   const x = r.x + g.pad + s * g.iw - (g.vw - g.iw) / 2, base = r.y + r.h - g.plank + 1;
   if (layer === 0) return { x, y: base - g.ih, sc: 1 };
-  // Atrás sube un escalón por cada pieza delante. Sin ninguna, conserva el tamaño de su capa al bajar al borde.
-  const x0 = G.sh[i]; let ahead = 0;
-  if (x0) { if (x0.f[s]) ahead++; for (let l = 0; l < layer - 1; l++) if (x0.b[l] && x0.b[l][s]) ahead++; }
-  return { x, y: base - g.ih - ahead * g.ih * g.peek, sc: layer === 1 ? .84 : .72 };
+  // El origen de escala del sprite está en el borde inferior.
+  return { x, y: base - g.ih * (2 + (layer - 1) * g.peek), sc: g.peek - .035 };
 }
 function elFor(it) {
   let el = els.get(it.id);
@@ -3614,6 +3617,8 @@ function render(instant) {
     x.f.forEach((it, s) => it && place(it, i, s, 0, instant));
     x.b.forEach((row, li) => row.forEach((it, s) => it && place(it, i, s, li + 1, instant)));
     const d = G.shelfEls[i], chip = d.querySelector('.chip');
+    d.classList.toggle('rear', x.b.length > 0);
+    d.classList.toggle('rear2', x.b.length > 1);
     if (!instant && x.belt) { /* la cinta se posiciona sola */ }
     chip.hidden = true; // sin "+N": no se entendía y tapaba productos
     const sh = d.querySelector('.shutter');
@@ -3679,9 +3684,15 @@ function ayudasHud() {
   u.setAttribute('aria-label', uAd ? `Ver un anuncio: +${AYUDA.DESHACER_AD} Deshacer` : 'Deshacer');
   h.setAttribute('aria-label', hAd ? `Ver un anuncio: +${AYUDA.PISTAS_AD} Pista` : 'Pista');
   const retry = $('#btnRetry');
-  if (retry) retry.disabled = !!(G.resumeReplay || G.cuenta || G.over || G.lock.size);
-  u.disabled = G.resumeReplay || G.cuenta || G.lock.size > 0 || !G.hist.length || G.over || (lim && G.undos <= 0 && !uAd);
-  h.disabled = G.resumeReplay || G.cuenta || G.hintPending || G.lock.size > 0 || G.over || (G.hints <= 0 && !hAd) || (G.mode === 'av' && G.L.moves - G.used <= 1);
+  // Un bloqueo de animación impide el clic sin apagar los controles disponibles.
+  const busy = !!(G.resumeReplay || G.cuenta || G.over || G.lock.size);
+  const noUndo = !G.hist.length || (lim && G.undos <= 0 && !uAd);
+  const noHint = (G.hints <= 0 && !hAd) || (G.mode === 'av' && G.L.moves - G.used <= 1);
+  if (retry) retry.disabled = busy;
+  u.classList.toggle('blocked', noUndo);
+  h.classList.toggle('blocked', noHint);
+  u.disabled = busy || noUndo;
+  h.disabled = busy || !!G.hintPending || noHint;
 }
 const isOpen = i => unlocked(i) && (!G.sh[i].belt || cartVisible(i));
 function unlocked(i) { return G.sh[i].k <= G.m && !G.lock.has(i); }
@@ -4742,7 +4753,7 @@ const FX = (() => {
 /* ---------- Arte de taise.art (Drive: Kiosko/demo-completa, 11/12/2026), pasado al juego el 14/12 ----------
    Solo en Aventura y en la Partida del día (no en Cómo jugar ni en la lista de prueba). Con "reducir movimiento"
    no hay persiana, cuenta, frases ni partículas; la caja junta los productos sin volar.
-   - CIERRE: la persiana del kiosco. Al empezar se abre automáticamente; al terminar baja brevemente
+   - CIERRE: la persiana del kiosco. Al empezar cuenta 3, 2, 1 y se abre. Al terminar baja
      con el cartel ("¡Vendido!" o "Cerrado") antes de la tarjeta del final.
    - CAJA: caja de cartón que junta el producto del medio de cada venta. Al ganar salta al medio de la persiana.
    - ARTE.venta: frase ("¡Bárbaro!") y partículas según el producto, que vuelan a Puntos (en Aventura, a la caja). */
@@ -4782,6 +4793,7 @@ const ARTE = (() => {
 })();
 
 const CIERRE = (() => {
+  const STEP = 800, RISE = 520, DROP = 1000, IMPACT = .68;
   let opening = null, closing = null;
   const ready = new WeakSet();
   function notifyReady(game) {
@@ -4815,30 +4827,33 @@ const CIERRE = (() => {
   const html = cartel => `<div class="cierre-filete arriba"></div><div class="cierre-filete abajo"></div><div class="cierre-barra"><i></i><i></i></div>${cartel}`;
   function medir(c) {
     const b = $('#board'), W = b.clientWidth, H = b.clientHeight;
-    c.style.fontSize = Math.max(12, Math.min(40, W / 24)) + 'px';
+    c.style.fontSize = Math.max(12, Math.min(40, W / 24, H / 11)) + 'px';
     c.style.setProperty('--s', Math.max(10, Math.min(36, H / 28)) + 'px');
   }
   // persiana baja y quieta, sin cartel: tapa la góndola mientras se ve la tarjeta de una mecánica nueva
-  function tapar() {
+  function tapar(restoring = false) {
     cancelCuenta();
     if (closing) { closing.stop(); closing = null; }
-    if (!ARTE.on() || ARTE.rm()) return;
+    if (restoring || !ARTE.on() || ARTE.rm()) return;
     const board = $('#board'); board.querySelectorAll('.cierre').forEach(e => e.remove());
     const c = document.createElement('div'); c.className = 'cierre cuenta'; c.style.transform = 'translateY(0)';
-    c.innerHTML = html('');
+    c.innerHTML = html('<div class="cierre-cartel" style="visibility:hidden"><small class="pre">El kiosco abre en</small><b class="num"></b></div>');
     board.appendChild(c); medir(c); G.cuenta = true;
     const state = { game: G, c, timers: new Set(), started: false, done: false, unsubscribe: () => {} };
     opening = state;
     state.unsubscribe = ARTE.onReduce(() => finishOpening(state, state.started));
   }
-  function abrir() {
-    const c = $('#board .cierre'); if (!c) return;
-    if (ARTE.rm()) { c.remove(); return; }
+  function abrir(state = opening) {
+    if (!state || state.game !== G || state.done) return;
+    if (ARTE.rm()) { finishOpening(state, true); return; }
     SND.play('persiana-sube');
-    c.getAnimations().forEach(a => a.cancel());
-    ARTE.animate(c, [{ transform: 'translateY(0)' }, { transform: 'translateY(-104%)' }], { duration: 220, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }, () => c.remove());
+    ARTE.animate(state.c, [{ transform: 'translateY(0)' }, { transform: 'translateY(-104%)' }],
+      { duration: RISE, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }, () => finishOpening(state, true));
+    // Algunos navegadores no entregan onfinish al retirar una animación.
+    later(state, () => finishOpening(state, true), RISE + 80);
   }
-  // Conserva el nombre usado por el tablero: una apertura breve, sin cuenta ni controles adicionales.
+  // El cartel de taise.art aparece al cerrar la tarjeta de mecánica. El tablero y la rotativa
+  // se habilitan juntos cuando termina de subir la persiana, o de inmediato al reducir movimiento.
   function cuenta() {
     const g0 = G, c = G && $('#board .cierre.cuenta');
     if (!g0) return;
@@ -4848,13 +4863,36 @@ const CIERRE = (() => {
     state.started = true;
     if (ARTE.rm()) { finishOpening(state, true); return; }
     G.cuenta = true; medir(c);
-    SND.play('persiana-sube');
-    ARTE.animate(c, [{ transform: 'translateY(0)' }, { transform: 'translateY(-104%)' }],
-      { duration: 220, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }, cancelled => finishOpening(state, !cancelled));
-    // Respaldo acotado para navegadores que no entregan onfinish al retirar una animación.
-    later(state, () => finishOpening(state, true), 240);
+    const sign = c.querySelector('.cierre-cartel'), num = sign.querySelector('.num');
+    const pose = (scale, angle = 0) => `translate(-50%,-50%) rotate(${angle}deg) scale(${scale})`;
+    function tick(n) {
+      if (ARTE.rm() || !c.isConnected || $('#game').classList.contains('off')) { finishOpening(state, true); return; }
+      sign.style.visibility = '';
+      num.textContent = n ? String(n) : '¡Ya!';
+      if (!n) {
+        sign.querySelector('.pre').textContent = '¡A vender!';
+        num.classList.add('ya');
+        SND.play('tutorial-ok');
+        ARTE.animate(sign, [{ transform: pose(.85) }, { transform: pose(1.1, -3), opacity: 1, offset: .55 },
+          { transform: pose(1.5), opacity: 0 }], { duration: 650, easing: 'ease-in', fill: 'forwards' });
+        later(state, () => abrir(state), 380);
+        return;
+      }
+      SND.play('tutorial-paso');
+      const entry = n === 3;
+      ARTE.animate(sign, [{ transform: entry ? pose(0, -40) : pose(1) },
+        { transform: entry ? pose(1.12, 2) : pose(1.08, -3), offset: entry ? .6 : .3 },
+        { transform: pose(1) }], { duration: entry ? 420 : 320, easing: 'ease-out' });
+      ARTE.animate(num, [{ transform: 'scale(0) rotate(-25deg)', opacity: 0 },
+        { transform: 'scale(1.3) rotate(8deg)', opacity: 1, offset: .22 },
+        { transform: 'scale(.92) rotate(-3deg)', offset: .38 },
+        { transform: 'scale(1)', offset: .5 }, { transform: 'scale(1)', opacity: 1, offset: .84 },
+        { transform: 'scale(.35)', opacity: 0 }], { duration: STEP, easing: 'ease-out' });
+      later(state, () => tick(n - 1), STEP);
+    }
+    tick(3);
   }
-  // Fin del nivel: cierre breve con un golpe suave. kind: 'win', 'moves', 'stuck' o 'quit'.
+  // El sonido y el polvo coinciden con el primer impacto de la persiana.
   function bajar(kind, t1, t2) {
     return new Promise(res => {
       const game = G;
@@ -4877,9 +4915,9 @@ const CIERRE = (() => {
       const stop = () => { for (const animation of animations) animation.cancel(); particles.forEach(p => p.remove()); c.remove(); finish(); };
       closing = { game, stop, active: () => !done || c.isConnected };
       unsubscribe = ARTE.onReduce(stop);
-      animate(c, [{ transform: 'translateY(-102%)', easing: 'cubic-bezier(.55,0,1,.45)' }, { transform: 'translateY(0)', offset: .68, easing: 'ease-out' },
+      animate(c, [{ transform: 'translateY(-102%)', easing: 'cubic-bezier(.55,0,1,.45)' }, { transform: 'translateY(0)', offset: IMPACT, easing: 'ease-out' },
         { transform: 'translateY(-4%)', offset: .8, easing: 'ease-in' }, { transform: 'translateY(0)', offset: .9, easing: 'ease-out' },
-        { transform: 'translateY(-1%)', offset: .95, easing: 'ease-in' }, { transform: 'translateY(0)' }], { duration: 240, fill: 'both' });
+        { transform: 'translateY(-1%)', offset: .95, easing: 'ease-in' }, { transform: 'translateY(0)' }], { duration: DROP, fill: 'both' });
       impactTimer = setTimeout(() => {
         if (G !== game) { stop(); return; }
         if (done || !c.isConnected || ARTE.rm()) return finish();
@@ -4891,13 +4929,13 @@ const CIERRE = (() => {
           particles.add(p);
           p.style.cssText = `left:${Math.random() * W}px;top:${H - s * .3}px;width:${s}px;height:${s}px`; c.after(p);
           animate(p, [{ transform: 'translate(-50%,-50%) scale(.3)', opacity: .8 }, { transform: `translate(${(Math.random() - .5) * s * 3 - s / 2}px,${-s * (1 + Math.random())}px) scale(1.6)`, opacity: 0 }],
-            { duration: 120 + Math.random() * 60, easing: 'ease-out' }, () => { p.remove(); particles.delete(p); });
+            { duration: 450 + Math.random() * 200, easing: 'ease-out' }, () => { p.remove(); particles.delete(p); });
         }
         animate(c.querySelector('.cierre-cartel'), [{ transform: 'translate(-50%,-50%) rotate(-9deg)' }, { transform: 'translate(-50%,-50%) rotate(6deg)', offset: .3 },
           { transform: 'translate(-50%,-50%) rotate(-3deg)', offset: .55 }, { transform: 'translate(-50%,-50%) rotate(1.5deg)', offset: .78 }, { transform: 'translate(-50%,-50%) rotate(0deg)' }],
-          { duration: 120, easing: 'ease-out' });
-      }, 160);
-      endTimer = setTimeout(finish, 280);
+          { duration: 650, easing: 'ease-out' });
+      }, DROP * IMPACT);
+      endTimer = setTimeout(finish, DROP + (kind === 'win' ? 800 : 600));
     });
   }
   return { tapar, cuenta, bajar, abrir, cancelCuenta, skip };
@@ -4967,9 +5005,9 @@ const CAJA = (() => {
     box.appendChild(im);
     if (anim && !ARTE.rm()) ARTE.animate(im, [{ transform: 'translateY(-14%) scale(1.1,.9)' }, { transform: 'translateY(0) scale(1.12,.86)', offset: .35 }, { transform: 'scale(.95,1.06)', offset: .7 }, { transform: `rotate(${r}deg)` }], { duration: 340, easing: 'ease-out' });
   }
-  function items() {
-    const c = caja(), box = c.querySelector('.caja-items'); box.innerHTML = '';
-    if (G && G.box) G.box.forEach((t, i) => addItem(t, i, false));
+  function items(c = caja()) {
+    const box = c.querySelector('.caja-items'); box.innerHTML = '';
+    if (G && G.box) G.box.forEach((t, i) => addItem(t, i, false, c));
   }
   // Compu: arriba de las vidas, en la columna de la izquierda. Celular: en el lugar libre a la izquierda de los contadores.
   // Si no hay lugar (menos de 44 px de ancho), no se muestra.
@@ -5030,20 +5068,24 @@ const CAJA = (() => {
       const q = k / 14, e = q * q * (3 - 2 * q);
       fr.push({ transform: `translate(${dx * e}px,${dy * e - Math.sin(q * Math.PI) * hop}px) rotate(${-14 * Math.sin(q * Math.PI)}deg) scale(${1 + (sc - 1) * e})` });
     }
-    ARTE.animate(f, fr, { duration: 320, easing: 'ease-in-out', fill: 'forwards' }, cancelled => { f.remove(); fin(cancelled); });
+    ARTE.animate(f, fr, { duration: 480, easing: 'ease-in-out', fill: 'forwards' }, cancelled => { f.remove(); fin(cancelled); });
   }
   // al ganar: la caja salta desde los contadores al medio de la persiana, debajo del cartel
   function toCenter() {
     return new Promise(res => {
-      if (!visible() || ARTE.rm()) return res();
+      if (!el || ARTE.rm()) return res();
       const g0 = G, originalBox = el;
       const game = $('#game'), c = $('#board .cierre'); if (!c) return res();
       // el cartel se mide sin la animación de la persiana (que todavía está cayendo): su centro está en offsetTop
-      const a = ARTE.rel(el, game), br = ARTE.rel($('#board'), game), cartel = c.querySelector('.cierre-cartel');
+      const br = ARTE.rel($('#board'), game), cartel = c.querySelector('.cierre-cartel');
+      // Si en horizontal no entró la caja en el lateral, la presentamos desde el centro de la góndola.
+      const a = visible() ? ARTE.rel(el, game) : { x: br.x, y: br.y, w: 42, h: 30 };
       const top = br.y - br.h / 2 + cartel.offsetTop + cartel.offsetHeight / 2 + br.h * .04, bottom = br.y + br.h / 2 - br.h * .1;
-      let w = Math.min(br.w * .62, Math.max(a.w * 1.25, br.w * .4)); if (w * 300 / 420 > bottom - top) w = (bottom - top) * 420 / 300;
-      const h = w * 300 / 420, tx = br.x, ty = top + h / 2, sc = w / a.w;
+      const w = Math.min(br.w * .62, Math.max(a.w * 1.25, br.w * .49), (bottom - top) * 420 / 300);
+      if (w <= 0 || !a.w) return res();
+      const h = w * 300 / 420, tx = br.x, ty = Math.min(bottom - h / 2, Math.max(br.y + br.h * .1, top + h / 2)), sc = w / a.w;
       const k = el.cloneNode(true); k.classList.add('final'); k.hidden = false;
+      if (g0.boxFly) items(k); // Incluir también la última venta si el navegador demoró su animación.
       k.style.cssText = `left:${a.x - a.w / 2}px;top:${a.y - a.h / 2}px;width:${a.w}px;height:${a.h}px;transform-origin:50% 50%`;
       game.appendChild(k); el.style.visibility = 'hidden';
       let done = false, endTimer = 0, unsubscribe = () => {};
@@ -5055,17 +5097,18 @@ const CAJA = (() => {
         const s = i / 16, e = s * s * (3 - 2 * s);
         fr.push({ transform: `translate(${dx * e}px,${dy * e - Math.sin(s * Math.PI) * hop}px) rotate(${-10 * Math.sin(s * Math.PI)}deg) scale(${1 + (sc - 1) * e})` });
       }
-      ARTE.animate(k, fr, { duration: 200, easing: 'ease-in-out', fill: 'forwards' }, cancelled => {
+      ARTE.animate(k, fr, { duration: 750, delay: 230, easing: 'ease-in-out', fill: 'both' }, cancelled => {
         if (cancelled || done) { stop(); return; }
-        SND.play('soltar'); ARTE.animate(k, [{ filter: 'brightness(1.5)' }, { filter: 'none' }], { duration: 120 });
-        for (let i = 0; i < 6; i++) {
-          const ang = i / 10 * Math.PI * 2, d = h * ARTE.rnd(.55, .8), cz = Math.max(8, h * .07), ch = document.createElement('div'); ch.className = 'chispa';
+        SND.play('soltar'); ARTE.animate(k, [{ filter: 'brightness(1.5)' }, { filter: 'none' }], { duration: 400 });
+        const count = fxCount(10);
+        for (let i = 0; i < count; i++) {
+          const ang = i / count * Math.PI * 2, d = h * ARTE.rnd(.55, .8), cz = Math.max(8, h * .07), ch = document.createElement('div'); ch.className = 'chispa';
           ch.style.cssText = `left:${tx - cz / 2}px;top:${ty - cz / 2}px;width:${cz}px;height:${cz}px;border-width:${Math.max(1.5, cz / 6)}px;z-index:71`;
           game.appendChild(ch);
           ARTE.animate(ch, [{ transform: 'translate(0,0) rotate(45deg) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * d}px,${Math.sin(ang) * d}px) rotate(225deg) scale(.2)`, opacity: 0 }],
-            { duration: ARTE.rnd(120, 180), easing: 'cubic-bezier(.2,.7,.3,1)' }, () => ch.remove());
+            { duration: ARTE.rnd(500, 700), easing: 'cubic-bezier(.2,.7,.3,1)' }, () => ch.remove());
         }
-        endTimer = setTimeout(finish, 40);
+        endTimer = setTimeout(finish, 750);
       });
     });
   }
@@ -5141,7 +5184,7 @@ const CAJA = (() => {
   }
   function particulas(trio, chain) {
     const g0 = G, u = G.geo ? G.geo.iw : 40, app = $('#app'), layer = ARTE.fxLayer();
-    const dest = G.mode === 'av' ? (CAJA.visible() ? CAJA.el() : null) : $('#hScoreBox');
+    const dest = G.mode === 'av' ? (CAJA.visible() ? CAJA.el() : $('#hMovesBox')) : $('#hScoreBox');
     if (!dest || dest.hidden) return;
     const b = ARTE.rel(dest, app), parts = [];
     trio.forEach((it, j) => {
@@ -5163,7 +5206,7 @@ const CAJA = (() => {
     });
     let left = parts.length;
     const tgt = G.mode === 'av' ? null : $('#hScore');
-    parts.forEach(q => homing(q.p, q.a, b, q.o, u, chain ? 390 : 640, q.delay, () => {
+    parts.forEach(q => homing(q.p, q.a, b, q.o, u, chain ? 480 : 800, q.delay, () => {
       if (G !== g0) return;
       if (--left === 0) { if (tgt) bumpEl($('#hScoreBox')); }
       else if (tgt && left % 4 === 0) popNum(tgt);
@@ -5196,10 +5239,10 @@ const CAJA = (() => {
       showMove(mv);
     }, 300);
   };
-  // Fin del nivel ganado: persiana y caja responden juntas, sin esperas ni conteos adicionales.
+  // La caja aterriza al terminar el rebote de la persiana. El cartel permanece visible antes del resultado.
   ARTE.ganar = async () => {
     if (!ARTE.on() || ARTE.rm()) return;
-    const pc = CIERRE.bajar('win', '¡Vendido!', G.goal ? 'Pedido listo' : 'Góndola vacía');
+    const pc = CIERRE.bajar('win', '¡Vendido!', G.goal ? 'Pedido listo' : 'Góndola ordenada');
     await Promise.all([pc, CAJA.toCenter()]);
   };
 })();
@@ -5225,7 +5268,7 @@ function starsFor() {
   if (typeof DIAG !== 'undefined' && DIAG.active && DBG.stars) return DBG.stars;
   const L = G.L, extra = L.moves - L.par;
   // Aventura (11/12/2026): 0 a 3 estrellas; ganar justo con el último movimiento da 0
-  if (G.mode === 'av') { const m = starLims(L.par, L.moves0 || L.moves); return G.used <= m.s3 ? 3 : G.used <= m.s2 ? 2 : G.used <= m.s1 ? 1 : 0; }
+  if (G.mode === 'av') { const m = starLims(L.par, L.moves0 || L.moves, L.targetMoves); return G.used <= m.s3 ? 3 : G.used <= m.s2 ? 2 : G.used <= m.s1 ? 1 : 0; }
   // niveles generados: umbrales fijos que dependen solo del mínimo, no de los movimientos que se dieron
   if (L.s3) return G.used <= L.s3 ? 3 : G.used <= L.s2 ? 2 : 1;
   if (G.used <= L.par + Math.floor(extra * .5)) return 3;
@@ -5623,7 +5666,7 @@ async function win() {
   const journeyResult = G.proc && PROC.resultJourney ? PROC.resultJourney(G.n) : null;
   if (!await present.readyForResult()) return;
   modal(resultCard(journeyResult?.completedCampaign && G.n === PROC.MAX ? '¡Recorrido completo!' : G.goal ? '¡Pedido listo!' : '¡Góndola vacía!', left, base,
-    lifeNote + (tope ? '<p>Terminaste los 10 niveles de Aventura para todos. Para jugar desde el nivel 11, asociate a Página/12.</p>' : G.proc ? ofertaTres(stars) : ''),
+    lifeNote + (tope ? '<p>Terminaste los 10 niveles gratuitos de Aventura. Para jugar desde el nivel 11, asociate a Página/12.</p>' : G.proc ? (journeyResult?.reward || '') + ofertaTres(stars) : ''),
     G.mode === 'dia' ? DIA.endButtons()
     : tope ? '<button class="tag" data-a="map">Niveles</button><button class="tag red" data-a="asociate">Asociate</button>'
     : `${G.proc && !last ? '<button class="tag" data-a="map">Niveles</button>' : ''}${last ? (TEST ? '<button class="tag red" data-a="fin">Terminar</button>' : '<button class="tag red" data-a="map">Niveles</button>') : '<button class="tag red" data-a="next">Siguiente nivel</button>'}`, true, stars));
@@ -5712,9 +5755,7 @@ async function perderNivel(why) {
   }
   PERFIL.nivel(false);
   const nota = G.mode === 'av' ? VIDAS.perder() : '';
-  const outcome = why === 'stuck' ? '<p>Ningún producto se puede mover. Dejá lugar libre en algún estante.</p>' :
-    G.mode === 'av' && why === 'moves' && !G.goal && quedan > 0
-      ? '<p>Te ' + (quedan === 1 ? 'faltó 1 producto' : 'faltaron ' + quedan + ' productos') + ' para vaciar la góndola.</p>' : '';
+  const outcome = why === 'stuck' ? '<p>Ningún producto se puede mover. Dejá lugar libre en algún estante.</p>' : '';
   hud();
   // sin vidas no se ofrece Reiniciar (sería un botón que no puede hacer lo que dice): el aviso ya dice cuándo vuelve una vida
   const reintento = G.mode !== 'av' || VIDAS.n > 0;
@@ -6213,16 +6254,16 @@ const CAMPAIGN = (() => {
     [40, 3, 2, [S([A,B,C], [[F,F,_]]), S([A,A,_]), S([B,D,_], [], 1), S([B,C,_]), S([C,E,_], [], 2), S([D,E,_]), S([D,_,_]), S([E,_,_]), S([F,G,_], [[G,_,_]]), S([G,_,_]), S([_,_,_])], { title: 'Barracas va y vuelve', role: 'cierre', mechs: ['rotativa','persiana'], belt: 5, objective: 'Abrir la góndola y terminar también el reverso de los pliegos.', slack: 3 }],
 
     [41, 2, 2, [S([A,A,_]), S([A,B,_]), S([X,B,_], [[C,C,_]]), S([B,C,_])], { title: 'La caja de al lado', role: 'introducir', mechs: ['caja'], objective: 'Hacer una venta pegada a la caja para descubrir lo que tapa.', slack: 3 }],
-    [42, 2, 3, [S([A,A,_]), S([A,C,_]), S([B,X,_], [[D,D,_]]), S([B,B,_]), S([C,D,_]), S([C,X,_])], { title: 'Una venta, dos cajas', role: 'practicar', mechs: ['caja'], objective: 'Usar una misma venta para abrir dos cajas vecinas.', slack: 3 }],
+    [42, 2, 3, [S([A,A,_]), S([A,C,_]), S([B,X,_], [[D,D,_]]), S([B,B,_]), S([C,D,_]), S([C,X,_])], { title: 'Una venta, dos cajas', role: 'practicar', mechs: ['caja'], objective: 'Una venta entre dos cajas hace que desaparezcan las dos.', slack: 3 }],
     [43, 3, 2, [S([A,A,_]), S([A,B,_]), S([X,C,_], [[D,D,_]]), S([B,C,_]), S([B,X,_], [[E,E,_]]), S([C,D,E])], { title: 'La venta del medio', role: 'decidir', mechs: ['caja'], objective: 'Preparar una venta entre las cajas antes de buscar las capas de atrás.', slack: 3 }],
-    [44, 3, 2, [S([A,B,C], [[F,F,_]]), S([A,A,_]), S([B,C,X], [[D,_,_]], 1), S([B,D,_], [[B,B,_]]), S([C,E,_], [[B,_,_]], 2), S([D,E,F], [[E,_,_]])], { title: 'Cada apertura cuenta', role: 'combinar', mechs: ['caja','persiana'], objective: 'Abrir la caja y las persianas antes de ordenar las capas de atrás.', slack: 3 }],
-    [50, 3, 2, [S([A,B,_], [[E,F,_]]), S([A,A,_]), S([B,X,C]), S([B,D,_], [[F,_,_]]), S([C,D,_]), S([C,D,E], [[E,F,_]])], { title: 'La Boca destapa', role: 'cierre', mechs: ['caja','envuelto'], wrap: [[4,0,1]], objective: 'Abrir la caja y el paquete antes de ordenar tres frentes nuevos.', slack: 3 }],
+    [44, 3, 2, [S([A,B,C], [[F,F,_]]), S([A,A,_]), S([B,C,X], [[D,_,_]], 1), S([B,D,_], [[B,B,_]]), S([C,E,_], [[B,_,_]], 2), S([D,E,F], [[E,_,_]])], { title: 'Cada apertura cuenta', role: 'combinar', mechs: ['caja','persiana'], objective: 'Vendé junto a la caja para que desaparezca. Cada venta te acerca a levantar las persianas.', slack: 3 }],
+    [50, 3, 2, [S([A,B,_], [[E,F,_]]), S([A,A,_]), S([B,X,C]), S([B,D,_], [[F,_,_]]), S([C,D,_]), S([C,D,E], [[E,F,_]])], { title: 'La Boca destapa', role: 'cierre', mechs: ['caja','envuelto'], wrap: [[4,0,1]], objective: 'Vendé junto a la caja para que desaparezca y junto al paquete para descubrir su contenido.', slack: 3 }],
 
     [51, 1, 3, [S([W,A,_]), S([A,B,_]), S([A,B,_])], { title: 'El primer vuelto', role: 'introducir', mechs: ['caramelo'], objective: 'Vender con el caramelo quieto y usar el vuelto que aparece.', slack: 3 }],
     [52, 2, 2, [S([W,_,_], [[C,C,_]]), S([A,B,_]), S([A,A,_]), S([B,C,_])], { title: 'Vuelto y nueva capa', role: 'practicar', mechs: ['caramelo'], objective: 'Completar el caramelo y seguir con el vuelto y la capa de atrás.', slack: 3 }],
     [53, 2, 3, [S([W,A,_]), S([A,B,C]), S([A,C,_]), S([B,B,D]), S([C,D,_]), S([_,_,_])], { title: 'Elegir la próxima venta', role: 'decidir', mechs: ['caramelo'], objective: 'Seguir una cadena de vuelto sin intentar mover los caramelos.', slack: 3 }],
     [54, 3, 2, [S([W,A,B], [[E,F,_]]), S([A,B,C], [[E,E,_]]), S([A,C,X], [[D,_,_]]), S([B,C,D]), S([E,E,F], [[E,_,_]]), S([F,_,_])], { title: 'Vuelto entre cajas', role: 'combinar', mechs: ['caramelo','caja'], objective: 'Crear un hueco, vender junto a la caja y seguir el vuelto de cada producto.', slack: 3 }],
-    [60, 3, 2, [S([W,A,_], [[E,E,_]]), S([A,B,C]), S([A,C,X], [[D,_,_]]), S([B,B,_]), S([C,D,_]), S([E,_,_])], { title: 'Abasto da vuelto', role: 'cierre', mechs: ['caramelo','caja'], objective: 'Abrir la caja con una venta y encadenar el vuelto con lo que libera.', slack: 3 }],
+    [60, 3, 2, [S([W,A,_], [[E,E,_]]), S([A,B,C]), S([A,C,X], [[D,_,_]]), S([B,B,_]), S([C,D,_]), S([E,_,_])], { title: 'Abasto da vuelto', role: 'cierre', mechs: ['caramelo','caja'], objective: 'Vendé junto a la caja para que desaparezca y aprovechá el lugar que deja.', slack: 3 }],
 
     [61, 2, 2, [S([A,A,_]), S([A,B,_]), S([B,C,_]), S([B,C,C])], { title: 'Sólo lo que pide', role: 'introducir', mechs: ['pedido'], goal: {t:A,n:1}, objective: 'Completar una venta del pedido; el resto de la góndola puede quedar.', slack: 3 }],
     [62, 2, 3, [S([A,B,_], [[A,A,_]]), S([A,A,_]), S([B,C,_]), S([B,C,_]), S([C,_,_]), S([A,_,_])], { title: 'Dos ventas del pedido', role: 'practicar', mechs: ['pedido'], goal: {t:A,n:2}, objective: 'Buscar las dos ventas del pedido, incluida la que está detrás.', slack: 3 }],
@@ -6279,13 +6320,14 @@ const CAMPAIGN = (() => {
   const rhythm = ['introducir','practicar','decidir','consolidar','aplicar','respiro','combinar','planificar','desafío','cierre'];
   const rulesVersion = 'av-stars-v1', fallbackGeneratorVersion = 2;
   // Las partidas fijadas a una edición siguen reconstruyendo su tablero y su ruta.
-  function catalog(version, entries, generatorPaths = {}) {
+  function catalog(version, entries, generatorPaths = {}, recordsForStars = {}) {
     const records = new Map(), metadata = new Map();
     for (let n = 1; n <= 80; n++) metadata.set(n, freeze({ n, version, seed: 161200 + n, curated: false, role: rhythm[(n - 1) % 10], objective: n % 10 === 0 ? 'Cerrar el barrio combinando lo aprendido.' : 'Consolidar las reglas del barrio.', witnessKind: 'none' }));
     for (const [n, cols, rows, layout, info, solution = WITNESSES[n]] of entries) {
       const par = solution.length, belt = info.belt || 0, mechs = info.mechs || [];
       const shelves = layout.map((x, i) => i >= cols * rows ? { ...x, belt: true } : x);
       const level = { n, cols, rows, shelves, par, moves: par + info.slack, baseMoves: par + info.slack, wrap: info.wrap || [], belt,
+        ...(version === 4 ? { targetMoves: (recordsForStars[n] || solution).length } : {}),
         goal: info.goal || null, mechs, D: n <= 10 ? .2 : .3, av: 4, generatorVersion: 2, campaignVersion: version,
         title: info.title, volanta: info.role === 'cierre' ? 'Cierre de barrio' : '', tip: info.objective,
         ...(n <= 10 ? {cal:true, fijo:2} : {}) };
@@ -6298,7 +6340,8 @@ const CAMPAIGN = (() => {
       metadata.set(n, freeze({ ...metadata.get(n), role: 'planificar', witnessKind: 'generator-path',
         witnessLength: path.length, minimumProven: false }));
     }
-    return Object.freeze({ version, rulesVersion, fallbackGeneratorVersion,
+    return Object.freeze({ version, rulesVersion: version === 4 ? 'av-stars-v2' : rulesVersion, fallbackGeneratorVersion,
+      starSolution: n => copy(recordsForStars[n] || records.get(n)?.solution || generatorPaths[n] || null),
       numbers: freeze([...records.keys()].sort((a,b) => a-b)), get: n => copy(records.get(n)?.level || null),
       meta: n => copy(metadata.get(n) || null), solution: n => copy(records.get(n)?.solution || generatorPaths[n] || null) });
   }
@@ -6380,7 +6423,7 @@ const CAMPAIGN = (() => {
       S(['pelota','pelota',_]), S([A,A,_], [['bombo',F,_]]), S([X,_,_], [[A,'pelota',_]]),
       S(['bandoneon','bandoneon',_], [[G,_,_]]), S([A,'bandoneon','ancho']), S(['ancho','ancho',_], [[G,F,_]]),
       S([A,A,_], [['bombo',_,_]]), S(['bombo',F,_]), S([G,_,_])
-    ], { title: 'La pareja de al lado', role: 'aplicar', mechs: ['caja'], objective: 'Elegir cuál de dos parejas completar y buscar una venta vecina si la caja sigue cerrada.', slack: 3 },
+    ], { title: 'La pareja de al lado', role: 'aplicar', mechs: ['caja'], objective: 'Elegí una de las dos parejas. Para que la caja desaparezca, vendé en un estante vecino.', slack: 3 },
       [[4,0,1,2],[2,1,0,2],[4,2,5,2],[2,0,6,2],[4,1,3,2],[1,0,6,1],[7,0,6,2],[1,1,7,0],[5,1,7,2],[3,0,5,1],[8,0,5,2]]],
     [48, 3, 3, [
       S(['pinguino','pinguino',_], [['bondi',C,_]]), S([X,_,_], [['pinguino',D,_]]), S(['balero','balero',_], [['vinilo','maquina',_]]),
@@ -6586,7 +6629,7 @@ const CAMPAIGN = (() => {
       S(['bombo',D,_], [['pinguino',_,_]], 3), S([G,'chupetin','ancho'], [['chupetin',D,_]]), S(['balero',A,_]),
       S([X,'vinilo',_]), S(['bandoneon','vinilo',_], [['balero','bombo',_]]), S([G,'bandoneon',A]),
       S(['vinilo','ancho',A], [[D,'pinguino',_]]), S([G,'ancho',_]), S(['bandoneon','chupetin','balero'], [['bombo','pinguino',_]], 1)
-    ], { title: 'Tres obstáculos en la góndola', role: 'desafío', mechs: ['persiana','envuelto','caja'], objective: 'Abrí la caja con una venta al lado y aprovechá los lugares que liberan las persianas.', slack: 3, wrap: [[1,0,1]] },
+    ], { title: 'Tres obstáculos en la góndola', role: 'desafío', mechs: ['persiana','envuelto','caja'], objective: 'Vendé al lado de la caja para que desaparezca y aprovechá los lugares que liberan las persianas.', slack: 3, wrap: [[1,0,1]] },
       [[1,0,7,2],[7,1,1,0],[5,0,7,1],[3,1,4,2],[4,0,5,0],[6,0,4,0],[5,2,6,0],[8,0,5,2],[1,1,8,0],[6,1,1,1],[2,1,6,1],[8,2,2,1],[1,0,8,2],[0,0,4,2],[0,1,1,0],[4,0,2,2],[6,0,1,2],[8,0,4,0],[0,0,6,0],[8,1,6,2]]],
     [76, 3, 2, [
       S([E,E,_], [['ancho',_,_]]), S([X,'vinilo',_]), S([A,A,_]),
@@ -6605,7 +6648,7 @@ const CAMPAIGN = (() => {
       S(['chupetin','maquina','maquina'], [['pelota',B,'pinguino']]), S(['pelota','pinguino',_], [['joystick',_,_]]), S(['pelota',D,_], [[G,_,_]]),
       S(['chupetin','maquina',D], [['pelota','pelota',_]]), S(['balero','balero',_], [['pelota','joystick',_]]), S(['pinguino',D,B]),
       S([X,'chupetin','joystick'], [['pelota','pelota',G]]), S(['pelota','balero',_]), S([B,G,_])
-    ], { title: 'Tres ventas de pelotas', role: 'combinar', mechs: ['caja','pedido'], objective: 'Reuní las pelotas y reservá una venta para abrir la caja.', slack: 6, goal: { t: 'pelota', n: 3 } },
+    ], { title: 'Tres ventas de pelotas', role: 'combinar', mechs: ['caja','pedido'], objective: 'Reuní las pelotas y reservá una venta junto a la caja para que desaparezca.', slack: 6, goal: { t: 'pelota', n: 3 } },
       [[1,0,7,2],[7,1,4,2],[2,0,7,1],[0,0,6,0],[3,1,0,0],[0,0,4,2],[1,1,0,0],[2,1,1,1],[6,2,1,2],[3,0,6,2],[3,2,2,1],[4,0,3,2],[6,2,2,2],[4,2,6,2]]],
     [80, 3, 2, [
       S([W,'chupetin','bandoneon']), S(['bombo',C,A], [['bombo',G,A]]), S([B,'maquina',E], [['bombo','pinguino',A]]),
@@ -6630,11 +6673,277 @@ const CAMPAIGN = (() => {
     const [n, cols, rows, board, info, route] = entry;
     return [n, cols, rows, board, { ...info, role: 'planificar' }, route];
   });
+  // Edición 4. El inicio de barrio conserva las capas y la escala ya aprendidas.
+  // Los dos niveles que dependían del generador también tienen diseño y ruta fijos.
+  const fourth = overlay(third, [
+    [4, 2, 2, [
+      S(['maquina','ancho',_], [[D,'bondi',_]]), S(['bondi','maquina',_]),
+      S(['ancho','ancho',_], [['maquina',D,_]]), S([D,'bondi',_])
+    ], { title: 'Dos filas de reserva', role: 'practicar', mechs: [], objective: 'Completá el par de cartas para que aparezcan los productos de atrás.', slack: 3 },
+      [[0,1,2,2],[1,1,0,1],[2,0,0,2],[0,0,2,0],[3,0,2,2],[0,1,1,1],[3,1,1,2]]],
+    [5, 2, 3, [
+      S([C,C,_]), S([B,A,_]),
+      S(['bandoneon',_,_]), S(['vinilo',C,_], [[B,B,_]]),
+      S([A,'vinilo',_]), S(['vinilo','bandoneon',_], [[A,'bandoneon',_]])
+    ], { title: 'Vinilos y sifones', role: 'respiro', mechs: [], objective: 'Vendé los sifones y mirá qué queda delante de los alfajores.', slack: 3 },
+      [[3,1,0,2],[4,1,3,1],[5,0,3,2],[5,1,2,1],[1,0,3,2],[5,1,2,2],[1,1,4,1],[5,0,4,2]]],
+    [7, 2, 3, [
+      S(['damajuana','vinilo',_]), S([D,D,_], [['pinguino',C,_]]),
+      S([C,'damajuana',_], [['vinilo',_,_]]), S([C,'damajuana',_], [['pinguino',D,_]]),
+      S(['pinguino',_,_]), S(['vinilo',_,_])
+    ], { title: 'Tres frentes nuevos', role: 'combinar', mechs: [], objective: 'Reservá un lugar para juntar los diarios cuando aparezca el tercero.', slack: 3 },
+      [[0,0,3,2],[3,0,2,2],[2,1,3,0],[3,1,1,2],[1,1,2,1],[0,1,2,1],[5,0,2,2],[1,0,3,1],[4,0,3,2]]],
+    [8, 2, 3, [
+      S(['pelota','pelota',_], [['chupetin','chupetin',_]]), S([B,'joystick',_], [['pelota',B,_]]),
+      S([E,'subte',_]), S(['chupetin','subte',_], [['subte',E,_]]),
+      S(['joystick',B,_]), S(['joystick',E,_])
+    ], { title: 'La pelota escondida', role: 'planificar', mechs: [], objective: 'Hay tres estantes con productos atrás. Vaciá el frente que tapa la pelota.', slack: 3 },
+      [[1,0,4,2],[4,0,1,0],[5,0,1,2],[1,0,0,2],[3,0,0,2],[3,1,2,2],[1,1,4,0],[2,0,3,2],[3,0,2,0],[5,1,3,0]]],
+    [9, 3, 2, [
+      S(['bondi','damajuana',_], [[A,'damajuana',_]]), S([D,'bondi','ancho']), S(['vinilo','damajuana',_]),
+      S(['vinilo','bondi',D]), S([D,'vinilo',_]), S([A,'ancho','ancho'], [[A,_,_]])
+    ], { title: 'Tres huecos en la góndola', role: 'decidir', mechs: [], objective: 'Reuní los colectivos antes de mover el mate que acompaña a las cartas.', slack: 3 },
+      [[0,1,2,2],[1,1,0,1],[3,1,0,2],[5,0,0,2],[1,2,5,0],[2,0,3,1],[0,1,2,0],[5,0,0,1],[3,2,1,1],[4,0,1,2],[4,1,3,2]]],
+    [11, 2, 3, [
+      S(['casete','casete',_], [[G,G,_]]), S(['maquina','bombo',_], [['bandoneon','pinguino',_]]),
+      S(['casete','maquina',_], [['pinguino',_,_]]), S(['bandoneon','maquina',_]),
+      S(['bombo',G,_], [], 1), S(['bandoneon','pinguino','bombo'])
+    ], { title: 'La primera persiana', role: 'introducir', mechs: ['persiana'], objective: 'Con una venta se levanta la persiana. Probá juntar los casetes.', slack: 3 },
+      [[2,0,0,2],[1,0,2,0],[1,1,4,2],[3,1,2,2],[4,1,0,2],[5,2,4,1],[1,0,3,1],[5,0,3,2],[1,1,2,1],[5,1,2,2]]],
+    [12, 3, 2, [
+      S([E,'bombo',_]), S([A,'bombo',_], [], 2), S(['maquina','subte',_], [[G,E,_]]),
+      S([G,'maquina','bombo']), S([E,A,_], [[G,A,_]]), S(['maquina','subte','subte'])
+    ], { title: 'Los subtes de Almagro', role: 'practicar', mechs: ['persiana'], objective: 'Separá la máquina de los dos subtes para tener lugar para el tercero.', slack: 3 },
+      [[5,0,2,2],[2,1,5,0],[3,1,2,1],[0,0,4,2],[4,1,1,2],[2,1,4,1],[1,1,0,0],[3,2,0,2],[4,1,1,1],[2,0,3,1],[4,0,3,2]]],
+    [13, 3, 2, [
+      S(['bombo','ancho','bombo']), S(['casete','joystick',_]), S(['bombo','subte',_], [['ancho','joystick',_]]),
+      S(['subte','casete',_], [['casete',_,_]], 3), S(['ancho','chupetin',_], [], 1), S(['chupetin','chupetin',_], [['subte','joystick',_]])
+    ], { title: 'Una persiana por vez', role: 'decidir', mechs: ['persiana'], objective: 'La primera venta libera un chupetín. Con dos ventas más se abre la otra persiana.', slack: 3 },
+      [[0,1,1,2],[2,0,0,1],[4,1,5,2],[2,1,5,2],[1,2,4,1],[2,0,4,2],[5,1,2,0],[3,0,5,1],[3,1,1,2],[1,1,2,2],[3,0,1,1]]],
+    [21, 3, 2, [
+      S([G,'pelota',B], [['subte',D,_]]), S([G,'subte',_]), S(['damajuana','vinilo',D], [['vinilo',_,_]]),
+      S(['subte',G,_]), S([B,B,_], [['damajuana','damajuana',_]]), S(['vinilo',D,_], [['pelota','pelota',_]])
+    ], { title: 'El primer paquete', role: 'introducir', mechs: ['envuelto'], objective: 'Vendé los alfajores junto al paquete para descubrir qué producto hay adentro.', slack: 4, wrap: [[3,0,1]] },
+      [[0,2,4,2],[2,0,4,2],[5,1,2,0],[5,0,4,0],[0,1,5,2],[0,0,1,2],[2,1,4,1],[0,1,2,1],[2,0,4,2],[1,1,0,1],[3,0,0,2],[3,1,1,1]]],
+    [22, 3, 2, [
+      S(['pelota',E,'damajuana'], [[E,D,_]]), S(['maquina','pelota',_], [['chupetin',_,_]]), S([D,E,_]),
+      S(['damajuana','chupetin',_], [['pelota','maquina',_]], 1), S(['chupetin',A,_], [['damajuana',D,_]]), S([A,A,'maquina'])
+    ], { title: 'Paquete a la derecha', role: 'practicar', mechs: ['persiana','envuelto'], objective: 'Buscá una venta junto al paquete. La primera también levanta la persiana.', slack: 4, wrap: [[2,0,0]] },
+      [[5,2,1,2],[4,1,5,2],[0,1,2,2],[3,0,0,1],[3,1,4,1],[1,1,3,2],[3,1,1,1],[1,0,4,2],[0,0,3,1],[4,0,0,0],[0,1,4,0],[2,0,4,2],[0,0,2,0]]],
+    [23, 3, 3, [
+      S([B,_,_]), S(['chupetin','bandoneon',_], [[F,F,_]], 2), S(['casete',B,_]),
+      S(['bandoneon',B,_], [['chupetin',C,_]]), S([A,C,_]), S([A,_,_]),
+      S([C,A,_]), S(['casete',F,_]), S(['bandoneon','chupetin',_], [['casete',_,_]])
+    ], { title: 'Paquetes en fila', role: 'decidir', mechs: ['persiana','envuelto'], objective: 'Una venta de alfajores arriba a la izquierda revela el primer paquete.', slack: 4, wrap: [[1,0,0],[2,0,0]] },
+      [[3,0,8,2],[3,1,0,1],[2,1,0,2],[4,0,5,1],[6,1,5,2],[8,1,1,2],[1,1,8,1],[3,0,1,1],[7,1,1,2],[2,0,7,1],[8,0,7,2],[3,1,4,0],[6,0,4,2]]],
+    [31, 3, 2, [
+      S([A,A,_]), S([B,B,_]), S([C,D,_], [[G,F,_]]),
+      S([E,F,_], [[C,E,_]]), S([D,G,_]), S([F,G,_]),
+      S([C,D,_]), S([A,B,_]), S([E,_,_]), S([_,_,_]), S([_,_,_])
+    ], { title: 'Lo que trae la rotativa', role: 'introducir', mechs: ['rotativa'], objective: 'Buscá el pliego que trae un mate y un alfajor para completar los dos pares.', slack: 4, belt: 5 },
+      [[7,0,0,2],[7,1,1,2],[2,0,6,2],[4,0,2,0],[6,1,2,2],[2,1,3,2],[3,0,8,1],[5,0,3,0],[3,0,6,1],[3,1,8,2],[2,0,4,0],[5,1,4,2]]],
+    [32, 3, 2, [
+      S(['balero',G,_]), S(['pinguino',_,_]), S([C,D,_], [['ancho','pinguino',_]]),
+      S(['chupetin','balero',_]), S(['chupetin',_,_]), S([D,'pinguino',_], [['chupetin',_,_]]),
+      S(['ancho',D,_]), S([C,C,_]), S([G,'ancho',_], [[G,'balero',_]]),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'El reverso del pliego', role: 'practicar', mechs: ['rotativa'], objective: 'El pliego que trae una pava y una carta tiene más productos atrás.', slack: 4, belt: 5 },
+      [[2,0,7,2],[5,0,2,0],[6,1,2,2],[8,0,0,2],[8,1,2,2],[5,1,1,1],[2,1,1,2],[6,0,2,1],[0,0,8,2],[8,0,0,0],[3,1,8,0],[3,0,4,1],[5,0,4,2]]],
+    [33, 3, 2, [
+      S(['pinguino','damajuana',_], [], 1), S(['bombo','bombo',_]), S(['joystick',G,_], [['bombo',_,_]]),
+      S(['pinguino','subte',_]), S([G,_,_], [['ancho','joystick',_]]), S(['vinilo','damajuana',_], [['ancho','subte',_]]),
+      S(['vinilo','vinilo',_]), S(['ancho','subte',_]), S(['damajuana','pinguino',_], [['joystick',G,_]]),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'Vinilos en movimiento', role: 'decidir', mechs: ['persiana','rotativa'], objective: 'Buscá el par de vinilos en la rotativa para levantar la persiana.', slack: 4, belt: 5 },
+      [[5,0,6,2],[0,1,5,0],[8,0,5,2],[4,0,2,2],[8,1,0,1],[2,0,8,2],[8,1,2,0],[2,0,1,2],[3,0,0,2],[4,1,8,1],[5,0,4,1],[7,0,4,2],[3,1,5,0],[7,1,5,2]]],
+    [41, 3, 3, [
+      S([D,'bondi',_]), S([X,E,_]), S(['bandoneon','bandoneon',_]),
+      S([E,G,_], [[C,'bondi',_]]), S(['damajuana',E,_], [['balero',_,_]]), S([C,'balero',_], [['balero',D,_]]),
+      S([D,'bandoneon',_], [['bondi',G,_]]), S([G,C,_]), S(['damajuana','damajuana',_])
+    ], { title: 'La caja de al lado', role: 'introducir', mechs: ['caja'], objective: 'La caja desaparece si vendés al lado. Fijate dónde están los dos bandoneones.', slack: 4 },
+      [[6,1,2,2],[6,0,0,2],[3,0,1,0],[3,1,6,2],[4,0,8,2],[4,1,1,2],[3,0,5,2],[5,1,4,1],[7,1,5,1],[5,0,4,2],[0,1,3,0],[5,1,0,1],[6,0,3,2],[7,0,6,0]]],
+    [42, 3, 3, [
+      S([G,G,'joystick'], [[E,'bondi',_]]), S([E,'joystick',_]), S([X,C,_]),
+      S(['maquina',C,_], [], 1), S([A,'maquina',_]), S(['maquina',A,_]),
+      S([X,A,_], [['casete',C,_]]), S(['joystick',E,_], [['bondi','casete',_]]), S(['casete',G,_], [['bondi',_,_]])
+    ], { title: 'Dos esquinas ocupadas', role: 'practicar', mechs: ['persiana','caja'], objective: 'Una venta junto a cada caja te deja dos lugares más.', slack: 4 },
+      [[0,2,1,2],[8,1,0,2],[1,0,7,2],[7,0,1,0],[0,0,7,0],[4,0,6,0],[5,1,6,2],[8,0,6,2],[3,1,2,0],[6,1,2,2],[7,1,6,1],[0,1,7,1],[8,0,7,2],[3,0,4,0],[5,0,4,2]]],
+    [43, 3, 2, [
+      S(['chupetin',F,_], [[G,_,_]]), S(['bondi','bondi',_]), S([X,'chupetin',_], [['damajuana',G,_]]),
+      S([F,A,_], [['chupetin',D,_]]), S(['pinguino',F,_]), S([G,A,_]),
+      S(['pinguino','damajuana',_]), S(['damajuana',D,_]), S([A,'bondi',_], [['pinguino',D,_]]),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'El colectivo que faltaba', role: 'decidir', mechs: ['rotativa','caja'], objective: 'El tercer colectivo viene en la rotativa. Usalo junto a la caja.', slack: 4, belt: 5 },
+      [[8,1,1,2],[3,1,8,1],[5,1,8,2],[2,1,0,2],[0,1,3,1],[4,1,3,2],[3,0,0,1],[0,0,5,1],[2,1,5,2],[6,0,4,1],[8,0,4,2],[6,1,2,1],[7,0,2,2],[7,1,3,0],[8,1,3,2]]],
+    [47, 3, 2, [
+      S(['balero','maquina',_]), S(['chupetin','bandoneon',_]), S(['vinilo','vinilo',_], [['maquina','balero',_]]),
+      S([E,'joystick',_], [['bandoneon','joystick',_]]), S([E,'chupetin',_], [['balero','bondi',_]]), S([X,'bondi',_]),
+      S(['bondi',E,_]), S(['joystick',_,_]), S(['vinilo','chupetin',_], [['maquina','bandoneon',_]]),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'Paquete y caja', role: 'respiro', mechs: ['envuelto','rotativa','caja'], objective: 'El pliego con el vinilo te ayuda a vender junto a la caja.', slack: 5, belt: 5, wrap: [[0,0,0]] },
+      [[8,0,2,2],[1,0,8,0],[4,1,8,2],[3,0,4,1],[6,1,4,2],[3,1,7,1],[3,1,7,2],[1,1,3,1],[8,1,3,2],[0,1,8,1],[2,0,8,2],[0,0,2,0],[4,0,2,2],[4,1,5,0],[6,0,5,2]]],
+    [51, 3, 3, [
+      S([D,'casete',_]), S(['vinilo','bondi',_]), S(['casete','pinguino',_], [[D,C,_]]),
+      S(['bombo',A,_], [[A,C,_]]), S(['bombo','vinilo',_]), S(['bondi','pinguino',_], [[C,'bombo',_]]),
+      S([A,'pinguino',_]), S([W,'vinilo',_]), S(['casete',D,_])
+    ], { title: 'El primer vuelto', role: 'introducir', mechs: ['caramelo'], objective: 'Llevá un vinilo al estante del caramelo y mirá qué pasa con el vinilo que sobra.', slack: 4 },
+      [[4,1,7,2],[5,0,1,2],[2,1,5,0],[6,1,5,2],[0,1,2,1],[8,0,2,2],[3,0,4,1],[3,1,6,1],[3,0,6,2],[5,1,4,2],[0,0,8,0],[2,0,8,2],[2,1,3,0],[5,0,3,2]]],
+    [52, 3, 2, [
+      S([D,C,'casete'], [['vinilo','joystick',_]]), S(['subte','chupetin',_]), S(['subte',C,_], [['joystick',D,_]]),
+      S([D,'pelota',_], [['casete','pelota',_]]), S(['casete','vinilo',_]), S(['vinilo',A,_]),
+      S([W,A,_]), S(['joystick','pelota',_]), S([A,'subte',_], [['chupetin','chupetin',_]]),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'Vuelto en la rotativa', role: 'practicar', mechs: ['rotativa','caramelo'], objective: 'El caramelo está en la rotativa. Llevá otro mate a su pliego y seguí el vuelto.', slack: 4, belt: 5 },
+      [[5,1,6,2],[1,0,8,2],[0,1,2,2],[0,0,3,2],[0,2,4,2],[3,1,7,2],[2,1,3,1],[1,1,8,2],[0,0,5,1],[4,1,5,2],[3,0,4,1],[0,1,2,1],[7,0,2,2],[3,1,7,0]]],
+    [53, 3, 3, [
+      S(['bandoneon','bombo',_], [['joystick','joystick',_]]), S(['bombo','ancho',_], [['maquina',A,_]]), S([A,'subte',_], [[A,E,_]]),
+      S(['joystick','maquina',_]), S(['subte',E,_]), S([E,'maquina',_]),
+      S([W,'bandoneon',_], [], 2), S(['bandoneon',D,'ancho'], [['subte','ancho',_]]), S([D,D,_])
+    ], { title: 'Caramelo tras la persiana', role: 'decidir', mechs: ['persiana','caramelo'], objective: 'Dos ventas liberan el caramelo. Reservá un bandoneón para ese estante.', slack: 4 },
+      [[7,1,8,2],[0,0,7,1],[0,1,1,2],[3,0,0,2],[7,0,6,2],[1,1,7,0],[2,1,7,2],[5,0,4,2],[2,0,0,0],[0,0,2,2],[1,0,0,0],[1,2,3,0],[5,1,1,2],[0,0,3,2]]],
+    [54, 3, 3, [
+      S([X,'pinguino',_], [['casete','pinguino',_]]), S(['casete','damajuana',_]), S(['bondi','subte',_], [['pinguino','chupetin',_]]),
+      S(['subte','damajuana',_]), S(['bombo',F,_]), S(['damajuana','pelota',_], [['chupetin','pelota',_]]),
+      S(['bondi',F,'pelota']), S(['bombo','casete',_], [[F,'subte',_]]), S(['bombo','bondi',W])
+    ], { title: 'El vuelto y la caja', role: 'combinar', mechs: ['caja','caramelo'], objective: 'Sacá el bombo del estante del caramelo para hacer lugar a otro colectivo.', slack: 4 },
+      [[8,0,7,2],[6,0,8,0],[3,0,2,2],[1,1,3,0],[5,0,3,2],[7,1,1,1],[4,0,7,1],[4,1,7,2],[5,1,6,0],[2,1,5,2],[0,1,2,1],[0,0,1,2],[0,1,2,2]]],
+    [57, 3, 2, [
+      S(['chupetin',D,_]), S(['damajuana','casete',_]), S([W,'bondi',_]),
+      S([D,'casete',_], [['joystick','pinguino',_]]), S(['bondi','damajuana',_], [['vinilo','casete',_]]), S(['bondi','chupetin',_]),
+      S([D,'chupetin',_]), S(['pinguino','joystick',_], [['damajuana','pinguino',_]]), S(['joystick','vinilo',_]),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'Una sorpresa en el vuelto', role: 'respiro', mechs: ['envuelto','rotativa','caramelo'], objective: 'Vendé dos colectivos con el caramelo para descubrir el paquete.', slack: 5, belt: 5, wrap: [[5,0,1]] },
+      [[4,0,2,2],[0,0,5,2],[0,1,6,2],[1,1,3,2],[4,1,1,1],[8,1,4,2],[7,0,3,2],[7,1,0,0],[7,0,1,2],[0,0,8,1],[3,0,8,2],[7,1,3,0]]],
+    [58, 3, 2, [
+      S([E,'ancho',_], [['bombo',E,_]]), S([W,'bandoneon',_], [['bombo','bandoneon',_]]), S(['ancho','pinguino','vinilo'], [[E,_,_]]),
+      S(['bandoneon','bondi','vinilo'], [['vinilo','chupetin',_]]), S(['chupetin','chupetin','balero']), S(['pinguino','balero',_], [], 2),
+      S(['balero','bombo',_]), S(['pinguino','ancho',_]), S(['bondi','bondi',_], [[D,D,_]]),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'El pliego de los diarios', role: 'planificar', mechs: ['persiana','rotativa','caramelo'], objective: 'Completá el trío de colectivos en la rotativa para descubrir qué trae detrás.', slack: 4, belt: 5 },
+      [[3,1,8,2],[3,0,1,2],[6,1,1,2],[2,0,0,2],[3,2,2,0],[2,1,7,2],[3,0,2,1],[0,0,2,1],[7,1,0,0],[0,1,2,2],[5,0,7,1],[4,2,5,0],[3,1,4,2],[6,0,5,2],[8,0,0,1],[8,1,0,2]]],
+    [61, 3, 3, [
+      S([E,'joystick',_]), S(['chupetin','joystick',_], [[E,'vinilo',_]]), S(['subte','pinguino',_], [[E,'pinguino',_]]),
+      S(['vinilo','pelota',_]), S(['pinguino','vinilo',_]), S([E,'subte',_], [[E,'joystick',_]]),
+      S(['damajuana','subte',_], [[E,'pelota',_]]), S(['chupetin','chupetin',_], [[E,'pelota',_]]), S(['damajuana','damajuana',_], [[E,E,_]])
+    ], { title: 'El primer pedido', role: 'introducir', mechs: ['pedido'], objective: 'Vendé tres tríos de radios. Detrás de las dos damajuanas hay un par de radios.', slack: 4, goal: { t: 'radio', n: 3 } },
+      [[6,0,8,2],[0,0,8,2],[1,0,7,2],[5,0,7,2],[5,1,6,0],[2,0,6,2],[1,1,0,0],[2,1,1,2],[5,1,0,2],[1,0,5,1],[2,0,5,2],[7,1,0,0],[6,0,7,1]]],
+    [62, 3, 3, [
+      S(['maquina','joystick',_], [['bandoneon',E,_]]), S([D,'casete',_]), S([E,E,_], [['bandoneon',D,_]]),
+      S([W,F,_], [['bandoneon','joystick',_]]), S(['casete','maquina','bondi'], [['bandoneon','bandoneon',_]]), S(['bandoneon','casete',_]),
+      S([D,F,'maquina'], [['bandoneon','joystick',_]]), S(['ancho',F,_], [['bandoneon','bondi',_]]), S(['ancho','ancho',_], [['bandoneon',_,_]])
+    ], { title: 'El pedido de la orquesta', role: 'practicar', mechs: ['caramelo','pedido'], objective: 'Vendé las empanadas con el caramelo para descubrir un bandoneón.', slack: 4, goal: { t: 'bandoneon', n: 3 } },
+      [[7,0,8,2],[5,0,8,1],[7,1,3,2],[3,0,8,2],[6,0,1,2],[4,1,6,0],[7,0,6,2],[3,1,0,2],[4,0,0,2],[4,2,3,0],[0,1,2,2],[2,0,4,2]]],
+    [63, 3, 2, [
+      S(['bombo','vinilo',_], [['subte','pelota',_]]), S(['chupetin','chupetin',_], [['subte','subte',_]]), S(['bombo','bandoneon',_]),
+      S(['pinguino','pelota',_], [['subte','bombo',_]]), S(['subte','vinilo','vinilo'], [['subte',C,_]]), S([C,C,_], [['subte',A,_]]),
+      S(['subte','pinguino','chupetin']), S([A,'pinguino',_]), S(['bandoneon','pelota',_], [['subte',A,'bandoneon']]),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'El subte y la rotativa', role: 'decidir', mechs: ['rotativa','pedido'], objective: 'El chupetín de la rotativa te ayuda a descubrir dos subtes juntos.', slack: 4, belt: 5, goal: { t: 'subte', n: 3 } },
+      [[6,2,1,2],[4,0,1,2],[0,1,4,0],[6,0,4,2],[4,1,5,2],[5,0,4,1],[0,0,1,0],[8,0,2,2],[8,1,1,1],[8,0,0,2],[3,0,4,0],[3,1,1,2],[0,1,3,2],[3,0,0,1]]],
+    [67, 3, 3, [
+      S(['casete',W,_], [['casete','bondi',_]]), S(['subte','subte',_], [['balero',_,_]]), S(['bondi',A,_]),
+      S(['chupetin','bandoneon',_]), S(['pinguino','chupetin',_], [['casete','chupetin',_]]), S(['casete',A,_], [['casete',A,_]]),
+      S(['bondi','pinguino','ancho'], [['casete','casete',_]]), S(['ancho','ancho','pinguino'], [['casete','balero',_]]), S(['bandoneon','bandoneon',_], [['casete','balero',_]])
+    ], { title: 'Casetes con vuelto', role: 'respiro', mechs: ['envuelto','caramelo','pedido'], objective: 'Completá la primera venta de casetes con el caramelo y fijate dónde quedó el vuelto.', slack: 5, wrap: [[7,0,1]], goal: { t: 'casete', n: 3 } },
+      [[5,0,0,2],[3,1,8,2],[5,1,2,2],[8,0,5,2],[6,0,0,2],[6,1,0,0],[6,2,0,1],[7,2,0,2],[0,1,7,2],[7,0,6,2]]],
+    [69, 3, 2, [
+      S(['damajuana',F,'vinilo'], [[A,F,_]]), S([F,E,'bandoneon'], [[A,'bondi',A]]), S(['bondi','ancho',_], [[A,A,_]]),
+      S(['ancho',E,_]), S(['casete',C,_], [[A,'casete',_]]), S(['damajuana','vinilo','vinilo'], [[A,C,_]]),
+      S([A,'ancho','bandoneon']), S([W,'casete',_], [[A,'bandoneon',E]]), S([C,'damajuana',_]),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'Mates en movimiento', role: 'combinar', mechs: ['rotativa','caramelo','pedido'], objective: 'En la rotativa hay un mate a la vista y otro detrás del caramelo.', slack: 4, belt: 5, goal: { t: 'mate', n: 3 } },
+      [[2,0,9,0],[2,1,3,2],[6,0,2,2],[4,0,7,2],[4,1,2,0],[7,0,4,2],[5,0,2,1],[0,2,5,0],[0,0,2,2],[0,1,4,0],[1,0,0,2],[1,1,0,0],[1,2,0,1],[1,1,0,2],[5,0,1,1]]],
+    [71, 3, 3, [
+      S([D,B,_], [[D,'pelota',_]]), S([D,F,'damajuana'], [[D,B,_]]), S(['damajuana','vinilo',_], [['vinilo',_,_]]),
+      S([D,'bondi',_], [[D,B,_]]), S(['bondi',E,_], [[D,'bondi',_]]), S(['damajuana',C,_], [[D,E,_]]),
+      S(['pelota',C,'vinilo']), S(['pelota',W,_], [], 1), S([C,F,_], [[D,F,_]])
+    ], { title: 'El diario de Mataderos', role: 'introducir', mechs: ['persiana','caramelo','pedido'], objective: 'La primera venta levanta la persiana. Ahí vas a encontrar un caramelo.', slack: 4, goal: { t: 'diario', n: 3 } },
+      [[0,0,3,2],[3,1,2,2],[1,0,3,1],[0,1,1,0],[3,0,0,2],[6,0,7,2],[4,0,0,0],[4,1,0,1],[5,0,7,0],[5,1,0,2],[4,0,5,2],[8,0,6,0],[8,1,3,0],[5,1,3,2],[8,0,5,1]]],
+    [73, 3, 2, [
+      S(['damajuana','damajuana',_], [[B,E,_]]), S(['pelota',G,G], [[B,E,_]]), S(['joystick','pelota',_]),
+      S([C,'joystick',_], [[B,B,_]]), S([G,'pinguino',_], [[B,B,_]]), S(['balero','balero',_], [[B,E,_]]),
+      S(['joystick','damajuana',_]), S([B,'balero','pelota']), S(['pinguino','pinguino',_], [[B,C,C]]),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'Alfajores en la rotativa', role: 'combinar', mechs: ['envuelto','rotativa','pedido'], objective: 'Buscá los dos pingüinos en la rotativa. Detrás hay un alfajor.', slack: 4, belt: 5, wrap: [[3,0,0]], goal: { t: 'alfajor', n: 3 } },
+      [[4,1,8,2],[4,0,2,2],[8,0,4,2],[3,0,8,0],[3,1,4,0],[7,0,3,2],[6,1,0,2],[7,1,5,2],[0,0,5,2],[1,0,0,0],[2,2,1,0],[5,1,0,2],[1,0,5,1]]],
+    [74, 3, 3, [
+      S(['pinguino',C,'ancho'], [['damajuana','damajuana',_]]), S([G,'bombo','pinguino']), S(['casete',A,'casete'], [['damajuana','joystick',_]]),
+      S([W,'bondi',_], [['damajuana','damajuana',_]]), S([A,'casete',_], [['bondi',_,_]]), S(['ancho','bombo',_], [['damajuana','bombo',_]]),
+      S(['bondi',A,_], [['damajuana',G,C]]), S(['pinguino','joystick',_], [['damajuana','damajuana',_]]), S(['ancho','joystick',G])
+    ], { title: 'Damajuanas y un paquete', role: 'combinar', mechs: ['envuelto','caramelo','pedido'], objective: 'Vendé los colectivos con el caramelo para descubrir dos damajuanas.', slack: 4, wrap: [[5,0,0]], goal: { t: 'damajuana', n: 3 } },
+      [[6,0,3,2],[6,1,4,2],[6,0,3,2],[7,0,3,0],[7,1,3,1],[2,1,3,2],[4,1,2,1],[2,0,7,2],[3,2,4,1],[5,0,4,1],[5,1,2,0],[8,0,4,2],[0,0,3,2],[6,2,0,0],[5,0,0,2]]],
+    [75, 3, 3, [
+      S([X,'damajuana','bombo'], [['vinilo','chupetin','vinilo']]), S([D,D,'chupetin'], [['vinilo',E,_]]), S([B,'pelota',C], [['bombo',_,_]]),
+      S([C,G,_], [['vinilo',_,_]]), S(['vinilo',D,_], [['vinilo','casete',_]]), S(['bombo',G,G], [['vinilo',C,B]], 1),
+      S(['pelota','casete',_], [['vinilo','damajuana',_]]), S([E,B,_], [['vinilo',E,_]], 3), S(['pelota','chupetin','damajuana'], [['casete',_,_]])
+    ], { title: 'Vinilos tras la persiana', role: 'desafío', mechs: ['persiana','caja','pedido'], objective: 'La caja desaparece con una venta al lado. Detrás de ese frente hay dos vinilos.', slack: 3, goal: { t: 'vinilo', n: 3 } },
+      [[1,2,3,2],[4,1,1,2],[4,0,1,2],[1,1,4,2],[4,0,1,1],[0,1,1,0],[0,2,1,1],[5,0,1,2],[3,1,5,0],[0,1,3,1],[5,0,0,1],[6,0,0,0],[6,1,0,1],[7,0,4,0],[7,1,0,2],[6,0,7,2],[3,0,5,0],[8,1,3,0],[7,0,3,1],[7,2,3,2]]],
+    [76, 3, 2, [
+      S([C,C,_], [['bandoneon','bandoneon',_]]), S([X,'damajuana',E], [['bandoneon','damajuana',_]]), S([G,'vinilo',G], [['bandoneon',E,_]]),
+      S(['bombo','damajuana',_]), S([G,C,_], [['bandoneon','bombo',_]]), S(['casete','casete',_], [['bandoneon','bandoneon',_]]),
+      S([B,'bombo',_]), S([B,B,_], [['bandoneon','vinilo','bandoneon']]), S(['vinilo',E,'casete']),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'Bandoneones de gira', role: 'respiro', mechs: ['rotativa','caja','pedido'], objective: 'Vendé los sifones al lado de la caja. Hay más bandoneones detrás de los alfajores de la rotativa.', slack: 5, belt: 5, goal: { t: 'bandoneon', n: 3 } },
+      [[4,1,0,2],[2,1,1,0],[4,0,2,1],[2,0,0,2],[8,2,5,2],[4,0,5,2],[6,0,0,0],[0,0,7,2],[1,0,0,0],[1,1,3,2],[1,2,2,0],[8,1,2,2],[7,1,0,1],[1,0,7,1]]],
+    [77, 3, 3, [
+      S([A,'bombo',_], [[G,A,_]]), S([A,'vinilo',_], [[C,_,_]], 2), S(['ancho',B,W], [[C,_,_]]),
+      S([E,'ancho',_]), S(['ancho','vinilo','bombo'], [[G,G,_]]), S(['vinilo',C,_], [[G,G,E]]),
+      S(['bombo','damajuana','damajuana'], [[G,'maquina',_]]), S([B,'damajuana',_], [[G,E,_]]), S(['maquina',B,_], [[G,G,_]])
+    ], { title: 'El pedido de pavas', role: 'combinar', mechs: ['persiana','caramelo','pedido'], objective: 'Hacé lugar junto al caramelo para vender los alfajores y seguí el vuelto.', slack: 4, goal: { t: 'pava', n: 3 } },
+      [[2,0,3,2],[8,1,2,0],[8,0,2,1],[6,1,7,2],[7,0,8,2],[4,2,6,1],[1,0,0,2],[6,0,0,2],[5,0,1,0],[5,1,0,0],[4,1,1,2],[4,0,0,1],[5,0,4,2]]],
+    [79, 3, 2, [
+      S([E,'joystick',E], [['balero',E,_]]), S(['pelota','ancho','pelota'], [['balero','balero',_]]), S(['bondi','bondi','casete'], [['balero','balero','bombo']]),
+      S(['casete','damajuana',_], [['balero','joystick',_]], 2), S(['damajuana',B,'pelota']), S(['joystick','bombo',_], [['balero','balero','bondi']]),
+      S(['ancho',B,'casete']), S(['bombo',B,_], [['balero','vinilo','vinilo']]), S(['damajuana','ancho','vinilo']),
+      S([_,_,_]), S([_,_,_])
+    ], { title: 'Baleros en reserva', role: 'planificar', mechs: ['persiana','rotativa','pedido'], objective: 'Todos los baleros están atrás. Vaciá el pliego del bombo y el alfajor para conseguir uno.', slack: 4, belt: 5, goal: { t: 'balero', n: 3 } },
+      [[5,0,9,0],[5,1,7,2],[2,2,9,1],[5,2,2,2],[2,0,5,2],[1,1,2,0],[4,2,1,1],[2,1,1,2],[7,1,1,0],[2,2,7,1],[3,0,5,0],[3,1,1,1],[7,0,3,2],[0,0,10,0],[0,1,9,2],[0,2,1,2],[3,1,0,2],[0,0,3,1]]]
+  ]);
+  // Las pistas usan recorridos que explican la mecánica sin descubrir paquetes
+  // de antemano. Para las estrellas se conserva además la ruta más corta verificada.
+  const bestRoutes = {
+    20: [[1,1,4,2],[7,0,2,2],[2,1,6,2],[6,1,2,1],[1,0,2,0],[1,1,2,1],[7,1,1,1],[7,1,6,1],[3,2,7,1],[8,2,7,2],[0,1,2,2],[1,1,0,1],[0,1,5,2],[0,0,3,2],[3,1,8,2],[8,1,3,1],[4,1,8,1],[1,0,4,1]],
+    26: [[2,0,4,2],[3,1,6,2],[4,0,5,2],[3,2,4,0],[1,0,3,1],[7,2,3,2],[8,0,1,0],[5,1,0,2],[0,0,5,1],[7,0,0,0],[2,1,0,2],[7,1,2,2],[0,1,5,2],[5,0,0,1],[6,1,5,0],[8,1,6,1]],
+    34: [[0,0,1,2],[6,0,4,2],[6,1,7,1],[6,0,7,2],[0,1,3,2],[3,1,1,1],[2,0,3,1],[2,2,1,2],[0,2,2,0],[4,0,2,2],[5,1,4,0],[0,0,3,1],[5,0,3,2]],
+    35: [[7,0,0,2],[7,1,1,2],[3,0,4,2],[10,0,2,2],[3,1,0,2],[6,0,3,2],[5,1,1,2],[6,0,2,1],[10,1,2,2],[0,1,7,1],[5,0,0,1],[1,1,7,2],[5,0,1,1]],
+    36: [[7,0,0,2],[5,1,1,2],[0,1,6,2],[4,0,5,1],[6,0,4,0],[4,1,6,0],[1,1,4,1],[2,1,1,1],[3,0,4,2],[7,1,2,1],[7,0,0,1],[0,0,5,2],[5,0,8,2],[7,1,3,0],[2,0,3,2],[0,1,2,0]],
+    38: [[8,0,0,2],[8,1,1,2],[7,0,2,2],[10,0,6,2],[0,0,3,2],[2,0,4,2],[5,0,2,0],[3,1,2,2],[5,1,8,1],[5,1,8,2],[7,1,5,1],[10,1,5,2],[0,1,3,1],[4,0,3,2]],
+    40: [[0,1,6,2],[5,1,7,2],[6,1,3,2],[2,2,6,1],[8,0,0,1],[3,0,8,0],[4,0,8,2],[1,0,5,1],[1,1,2,2],[0,0,1,2],[4,2,0,0],[7,0,4,0],[1,0,4,2],[2,0,7,0],[4,1,0,2],[0,0,1,0],[0,1,5,2],[4,0,2,0],[5,0,3,0]],
+    51: [[5,0,1,2],[5,1,6,2],[3,0,5,2],[0,0,8,2],[0,1,2,2],[7,1,4,2],[3,1,7,1],[3,0,7,2],[3,1,2,2]],
+    52: [[5,1,6,2],[2,0,8,2],[2,1,5,1],[0,1,5,2],[1,1,8,2],[3,1,7,2],[3,0,1,1],[0,2,3,2],[0,0,1,2],[0,1,2,2],[0,0,4,2]],
+    53: [[7,1,8,2],[1,1,7,1],[1,0,0,2],[1,1,2,2],[3,1,1,1],[5,1,1,2],[0,0,6,2],[4,0,7,2],[5,0,0,0],[4,1,2,2],[3,0,0,2]],
+    54: [[6,2,5,2],[8,1,6,2],[7,0,8,1],[7,1,1,2],[7,0,4,2],[7,1,2,2],[5,0,3,2],[0,1,5,0],[2,0,0,2],[2,1,5,2]],
+    55: [[3,0,0,2],[0,1,2,2],[0,2,4,2],[4,0,5,2],[6,0,7,2],[1,1,6,0],[0,0,4,0],[3,1,1,1]],
+    56: [[7,2,4,2],[8,0,3,2],[6,1,7,2],[6,0,8,0],[4,1,2,2],[5,1,4,1],[1,1,4,2],[1,0,6,2],[0,0,1,2],[2,1,5,1],[3,0,2,1],[7,1,0,0],[2,1,7,1],[2,0,3,0]],
+    57: [[4,0,2,2],[0,0,5,2],[0,1,6,2],[4,1,1,2],[4,1,3,2],[7,1,3,2],[7,0,0,0],[0,0,7,2],[4,0,8,2]],
+    58: [[3,1,8,2],[3,0,1,2],[2,1,7,2],[0,1,2,1],[5,1,6,2],[0,0,5,1],[0,0,1,2],[3,2,9,0],[9,0,3,2],[2,0,8,2],[0,1,5,2]],
+    59: [[1,1,4,2],[5,1,1,1],[5,0,7,2],[8,1,2,2],[7,0,3,2],[4,1,3,2],[6,1,4,1],[0,2,6,1],[0,0,2,2],[0,1,5,2]],
+    60: [[3,2,4,2],[4,0,3,2],[8,2,4,0],[8,0,0,2],[3,1,4,2],[2,0,5,2],[6,1,7,0],[2,1,6,1],[8,1,0,2],[1,0,8,2],[6,0,2,2],[3,2,1,0],[3,0,5,0],[5,0,3,2]],
+    61: [[6,0,8,2],[1,0,7,2],[2,0,6,0],[5,1,6,2],[1,1,3,2],[2,1,4,2],[0,0,5,1],[1,0,5,2],[2,0,5,2],[6,0,8,2],[5,1,0,0],[7,0,5,1]],
+    62: [[7,1,3,2],[6,0,1,2],[0,0,6,0],[7,0,8,2],[4,2,7,2],[1,1,4,2],[7,0,5,2],[0,1,3,2],[0,0,4,2],[8,0,6,2]],
+    63: [[0,0,2,2],[3,0,7,2],[3,1,8,2],[6,2,1,2],[4,0,1,2],[0,1,4,0],[3,0,0,2],[4,1,5,2],[5,0,4,1],[6,0,4,2],[8,0,1,0],[0,1,8,0],[8,0,0,1]],
+    65: [[8,0,4,0],[8,1,4,2],[6,2,2,2],[3,0,5,1],[2,0,3,0],[3,2,2,0],[7,2,3,2],[8,1,2,1],[3,2,8,1]],
+    66: [[0,1,7,2],[7,0,4,2],[8,0,7,0],[1,0,6,2],[0,2,1,0],[1,1,2,2],[5,2,1,1],[2,0,0,1],[1,0,0,2],[5,0,3,2],[5,1,8,0],[5,0,0,2],[7,1,2,0],[1,1,7,1]],
+    67: [[5,0,0,2],[2,0,0,2],[6,2,8,2],[4,0,6,2],[4,1,3,2],[7,0,4,2],[8,0,6,2]],
+    68: [[7,1,5,0],[4,2,7,1],[2,2,0,2],[0,2,3,2],[2,1,0,2],[2,2,7,1],[1,1,2,2],[1,2,3,0],[1,0,7,0],[1,1,3,1],[7,0,1,1]],
+    69: [[4,0,7,2],[5,0,8,2],[0,2,5,0],[4,1,5,2],[6,0,4,2],[1,0,0,2],[1,1,3,2],[1,2,4,0],[2,0,4,1],[2,1,4,2],[7,0,0,2],[1,2,2,2]],
+    71: [[4,1,2,2],[4,0,3,2],[3,0,0,2],[4,1,3,0],[0,1,3,2],[3,0,0,1],[4,0,0,2],[6,0,7,2],[1,1,8,2],[2,0,1,1],[6,1,5,2],[1,0,8,2]],
+    72: [[0,2,4,2],[4,0,0,2],[5,1,4,0],[5,0,1,0],[0,1,1,2],[1,1,0,1],[3,0,1,1],[4,0,1,2],[0,0,5,2],[2,1,8,2]],
+    73: [[6,1,0,2],[4,1,8,2],[1,0,2,2],[4,0,1,0],[8,0,1,2],[3,0,8,0],[3,1,6,2],[7,1,5,2],[0,0,3,2],[5,0,4,2],[1,1,0,0],[7,0,1,1]],
+    74: [[4,0,6,2],[4,1,7,2],[4,0,3,2],[7,1,4,0],[1,2,7,1],[0,1,1,2],[8,0,0,1],[1,1,5,2],[6,0,0,2],[2,0,3,2],[5,0,7,2]],
+    75: [[2,2,3,2],[1,2,2,2],[4,1,1,2],[5,0,1,2],[3,1,5,0],[5,1,3,1],[1,0,4,1],[0,1,1,0],[0,2,5,1],[5,0,4,2],[6,0,5,0],[6,1,4,2],[4,0,3,1],[7,0,4,0],[7,1,6,2],[6,0,3,2],[0,1,3,0],[7,0,0,1]],
+    76: [[1,1,3,2],[1,2,6,2],[2,1,9,0],[4,0,2,1],[4,1,0,2],[1,0,0,2],[6,0,7,2],[7,1,0,0],[2,0,7,1],[8,2,5,2],[4,0,5,2]],
+    77: [[2,1,7,2],[3,1,2,1],[4,1,8,2],[0,1,4,1],[8,0,2,1],[5,0,8,0],[0,0,1,2],[5,1,1,1],[6,0,0,2],[7,0,4,2],[5,1,8,2]],
+    78: [[3,2,8,2],[0,0,3,2],[3,1,0,0],[6,1,3,1],[0,0,7,2],[6,2,0,0],[7,1,4,2],[1,0,3,2],[2,0,7,1],[6,2,1,0],[4,0,6,2]],
+    79: [[5,0,9,0],[5,1,7,2],[2,2,9,1],[5,2,2,2],[1,1,9,2],[4,2,1,1],[7,1,4,2],[2,2,7,1],[3,0,10,0],[3,1,10,1],[0,1,10,2],[7,0,1,2],[3,0,2,2],[0,0,1,0],[0,2,1,1],[0,0,5,2]],
+    80: [[2,1,7,2],[8,0,5,2],[8,1,2,1],[4,1,9,0],[1,1,4,1],[4,0,1,1],[7,1,4,0],[2,2,7,1],[4,0,2,2],[1,0,9,1],[6,2,1,0],[1,2,10,0],[2,2,10,1],[4,1,10,2],[0,2,1,2],[6,1,0,2]]
+  };
   const catalogs = new Map([
     [0, legacy], [1, catalog(1, authored)],
-    [2, catalog(2, second)], [3, catalog(3, third, generatorPaths)]
+    [2, catalog(2, second)], [3, catalog(3, third, generatorPaths)],
+    [4, catalog(4, fourth, {}, bestRoutes)]
   ]);
-  const activeVersion = 3;
+  const activeVersion = 4;
   const forVersion = requested => catalogs.get(requested) || null;
   // Dos búsquedas lentas de procGen v2. No son niveles de autor: los umbrales,
   // el título y el identificador se siguen calculando en make para cada edición.
@@ -6751,7 +7060,8 @@ const JOURNEY = (() => {
     const current=level && attempt(level,0), exact=current && bucket?.variants[variantKey(current)];
     if (level && bucket && !exact) stars=null; // Otra base o composición: conserva el pasado sin usarlo como meta de este tablero.
     const rules=level?.rulesVersion || 'av-stars-v1';
-    const limits=level && rules==='av-stars-v1' && typeof limitsFor==='function' ? limitsFor(level.par,baseOf(level)) : null;
+    const supported=rules==='av-stars-v1' || (rules==='av-stars-v2' && Number.isInteger(level?.targetMoves));
+    const limits=level && supported && typeof limitsFor==='function' ? limitsFor(level.par,baseOf(level),level.targetMoves) : null;
     const bestUsed=exact?.bestUsed ?? null;
     if (bestUsed!=null && limits) stars=bestUsed<=limits.s3 ? 3 : bestUsed<=limits.s2 ? 2 : bestUsed<=limits.s1 ? 1 : 0;
     const nextStars=stars==null ? 1 : Math.min(3,stars+1);
@@ -7102,7 +7412,7 @@ PROC = (() => {
   function skillOf(won, stars) {
     if (!won || !M) return 0;
     // 3 estrellas justas = 0,6; cuanto más abajo del límite de 3 estrellas, más cerca de 1. 2 estrellas = 0,3; 1 = 0,1
-    const L = G.L, s3 = starLims(L.par, L.moves0 || L.moves).s3;
+    const L = G.L, s3 = starLims(L.par, L.moves0 || L.moves, L.targetMoves).s3;
     const sEff = stars === 3 ? .6 + .4 * clamp((s3 - G.used) / Math.max(1, s3 - L.par)) : stars === 2 ? .3 : stars === 1 ? .1 : 0;
     const sMiss = M.chances ? 1 - clamp(M.miss / M.chances / .5) : .7;
     const sHelp = 1 - clamp((M.undo + M.hint) / 4);
@@ -7125,7 +7435,7 @@ PROC = (() => {
   function campaignVersion(n) { return S.levelVersions[n] ?? activeCampaignVersion(); }
   function stampLevel(L, n, catalog) {
     const { version, rulesVersion } = catalog;
-    const baseMoves = L.moves0 || L.baseMoves || L.moves, limits = starLims(L.par, baseMoves);
+    const baseMoves = L.moves0 || L.baseMoves || L.moves, limits = starLims(L.par, baseMoves, L.targetMoves);
     const meta = catalog.meta(n) || {};
     return { ...L, n, baseMoves, ...limits, campaignVersion: version, levelId: `av:v${version}:${n}`, rulesVersion,
       seed: L.seed ?? meta.seed ?? 90210 + n,
@@ -7206,7 +7516,7 @@ PROC = (() => {
   async function make(n, version = campaignVersion(n)) {
     const catalog = catalogFor(version);
     if (!catalog) throw new Error('campaign-version-unavailable');
-    if (catalog.rulesVersion !== RULES_VERSION) throw new Error('campaign-rules-unavailable');
+    if (catalog.rulesVersion !== RULES_VERSION && catalog.rulesVersion !== 'av-stars-v2') throw new Error('campaign-rules-unavailable');
     const curated = catalog.get(n);
     if (curated) {
       if (curated.campaignVersion != null && curated.campaignVersion !== version) throw new Error('campaign-level-version-mismatch');
@@ -7317,12 +7627,22 @@ PROC = (() => {
     }
     return null;
   }
+  // El premio queda en el tablero siguiente. No se acumula al repetir, recargar
+  // o retomar una partida, ni cambia la base con que se calculan las estrellas.
+  function milestoneBonus(n) {
+    return n > 1 && n <= MAX && (n - 1) % 5 === 0 && campaignVersion(n) === 4 &&
+      JOURNEY.won(S, n - 1) ? 2 : 0;
+  }
   function prepare() {
     if (S.cur || pending || S.n > MAX) return pending;
     const n = S.n, epoch = generationEpoch, resetAt = S.resetAt || 0;
     const current = () => S.n === n && epoch === generationEpoch && (S.resetAt || 0) === resetAt;
     const request = makePinned(n, current, L => {
-      if (!S.cur) { S.cur = L; S.levelVersions[n] = versionOf(L); store(); }
+      if (!S.cur) {
+        const bonus = milestoneBonus(n);
+        S.cur = bonus && !L.moves0 ? { ...L, moves0: L.moves, moves: L.moves + bonus } : L;
+        S.levelVersions[n] = versionOf(L); store();
+      }
       return S.cur;
     })
       .catch(() => null).finally(() => { if (pending === request) pending = null; });
@@ -7379,7 +7699,9 @@ PROC = (() => {
   function resultJourney(n) {
     const view = journey(), previous = lastJourney?.n === n && lastJourney.resetAt === (S.resetAt || 0) ? lastJourney : null;
     const completed = JOURNEY.won(S,n);
+    const bonus = completed && S.n === n + 1 && avLibre(S.n) ? milestoneBonus(S.n) : 0;
     return { html: completed ? JOURNEY.resultHTML(view, { n, milestone: previous?.milestone }) : '',
+      ...(bonus && previous?.firstWin ? { reward: `<p>Ganaste ${bonus} movimientos extra para el nivel ${S.n}.</p>` } : {}),
       completedBarrio: !!previous?.milestone, completedCampaign: view.complete };
   }
   function improve(n) {
@@ -7405,7 +7727,7 @@ PROC = (() => {
     const finishedJourney = () => {
       if (!won) return;
       const after = journey(), index = Math.floor((G.n - 1) / POR_BARRIO), barrio = after.barrios[index];
-      lastJourney = { n: G.n, resetAt: S.resetAt || 0, beforeGoal, used: G.used,
+      lastJourney = { n: G.n, resetAt: S.resetAt || 0, beforeGoal, used: G.used, firstWin: !before.levels[G.n-1].won,
         milestone: barrio?.complete && !before.barrios[index].complete ? barrio : null };
     };
     if (G.n !== S.n) {                                              // repetición de un nivel ganado: solo guarda el récord de estrellas
@@ -7496,7 +7818,7 @@ PROC = (() => {
     journey, replayGoal, resultJourney, improve,
     saveStatus: NUBE.saveStatus, onSaveStatus: NUBE.onSaveStatus,
     generationError, generationLoading, cancelGeneration: () => { loadingId++; generationEpoch++; stopGeneration(); pending = null; },
-    versionInfo: () => ({ campaignVersion: activeCampaignVersion(), rulesVersion: RULES_VERSION, generatorVersion: GENERATOR_VER, dailyVersion: DIA_VER }),
+    versionInfo: () => ({ campaignVersion: activeCampaignVersion(), rulesVersion: catalogFor(activeCampaignVersion())?.rulesVersion || RULES_VERSION, generatorVersion: GENERATOR_VER, dailyVersion: DIA_VER }),
     descriptor: n => {
       const L = (n === S.n && S.cur) || S.lv[n], version = L ? versionOf(L) : campaignVersion(n);
       return { n, campaignVersion: version, levelId: L?.levelId || `av:v${version}:${n}`,
@@ -7890,7 +8212,7 @@ const DIA = (() => {
         if (e.pending) { e.snap = DAILY_SAVE.project(e.L,e.snap,e.pending); delete e.pending; }
         store();
       }
-      startLevel(e.k+1,true,clone(e.L),'dia');
+      startLevel(e.k+1,true,clone(e.L),'dia',true);
       const g0 = G;
       g0.dailyAttempt = cur.id;
       if (e.snap) {
@@ -8071,9 +8393,6 @@ const HOME = (() => {
     vitrina();
     refreshDay();
     refreshAdventure();
-    const r = PERFIL.racha();
-    $('#rachaNote').hidden = r < 2;
-    $('#rachaNote').textContent = `Racha: ${r} días seguidos`;
     $('#modal').classList.add('off');
     show('#home');
     // una vez por semana: resumen de la semana anterior
@@ -8535,7 +8854,6 @@ const DBGUI = (() => {
         ${fila('Racha', PERFIL.racha() + ' días')}
         ${fila('Invitaciones vistas / cerradas', F.ofertas + ' / ' + F.ofertasCerradas)}
         ${fila('Toques en Asociate', F.asociate)}
-        ${fila('Perdón de vida usado hoy', F.perdonDia === APP.hoy() ? 'Sí' : 'No')}
         </div><div class="btns"><button class="tag red" data-a="close">Cerrar</button></div></div>`);
     },
     borrar: () => {
