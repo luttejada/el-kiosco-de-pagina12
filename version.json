@@ -1,10 +1,8 @@
 {
   "gameId": "p12kiosco",
-  "version": "0.8.9",
-  "date": "2026-12-17",
+  "version": "0.9.0",
+  "date": "2026-12-18",
   "schemaVersion": 1,
   "dailyVersion": "v2",
-  "dailyCalendarVersion": "v3c1",
-  "dailyCalendarStarts": "2027-01-01",
-  "campaignVersion": 2
+  "campaignVersion": 3
 }
