@@ -65,7 +65,7 @@
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosco</title>
-<meta name="application-version" content="0.14.3">
+<meta name="application-version" content="0.14.4">
 <link rel="preload" href="fonts/alfa-slab-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -217,10 +217,33 @@ button.tag:disabled{opacity:.5}
 .it .bob{width:100%;height:100%;transform-origin:50% 100%;animation:var(--a) var(--d) ease-in-out var(--l) infinite}
 .it img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;pointer-events:none;
   -webkit-user-drag:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
-/* El dibujo sobresale de su lugar y se encima apenas con el vecino. Los apaisados, un poco más,
-   para que no queden chatos al lado de los altos. El toque sigue tomando el lugar, no el dibujo. */
-.it img{width:118%;max-width:none;margin-left:-9%}
-.it:is([data-t="bondi"],[data-t="bandoneon"],[data-t="empanada"],[data-t="casete"],[data-t="vinilo"],[data-t="maquina"]) img{width:130%;margin-left:-15%}
+/* Cada dibujo ocupa el 94 % de su lugar, descontando su borde transparente: entre dos productos
+   siempre queda aire (unos 2 px en el celular) y nunca se enciman. */
+.it img{max-width:none}
+.it.wrapped img{width:120.4%;margin-left:-9.8%}
+.it[data-t="alfajor"] img{width:101.0%;margin-left:-0.4%}
+.it[data-t="ancho"] img{width:108.2%;margin-left:-1.5%}
+.it[data-t="balero"] img{width:100.2%;margin-left:-0.0%}
+.it[data-t="bandoneon"] img{width:100.4%;margin-left:-0.2%}
+.it[data-t="bombo"] img{width:110.9%;margin-left:-5.5%}
+.it[data-t="bondi"] img{width:98.4%;margin-left:1.0%}
+.it[data-t="casete"] img{width:112.0%;margin-left:-7.1%}
+.it[data-t="chupetin"] img{width:104.1%;margin-left:-3.0%}
+.it[data-t="damajuana"] img{width:103.7%;margin-left:-2.6%}
+.it[data-t="diario"] img{width:111.1%;margin-left:-5.2%}
+.it[data-t="empanada"] img{width:102.8%;margin-left:0.4%}
+.it[data-t="joystick"] img{width:115.6%;margin-left:-8.2%}
+.it[data-t="maquina"] img{width:108.3%;margin-left:-2.1%}
+.it[data-t="mate"] img{width:102.3%;margin-left:-1.9%}
+.it[data-t="pava"] img{width:105.6%;margin-left:-2.7%}
+.it[data-t="pelota"] img{width:100.4%;margin-left:-0.8%}
+.it[data-t="pinguino"] img{width:106.3%;margin-left:-0.3%}
+.it[data-t="radio"] img{width:102.0%;margin-left:-1.5%}
+.it[data-t="sifon"] img{width:104.6%;margin-left:-1.7%}
+.it[data-t="subte"] img{width:112.1%;margin-left:-7.5%}
+.it[data-t="vinilo"] img{width:106.1%;margin-left:-5.8%}
+.it[data-t="caja"] img{width:111.4%;margin-left:-5.7%}
+.it[data-t="caramelo"] img{width:107.1%;margin-left:-3.6%}
 /* La fila de atrás se ve en sombra, siempre detrás del frente. Si hay más filas, no se ven */
 .it.back{z-index:1;pointer-events:none;filter:brightness(.45) saturate(.55)}
 .it.back.deep{z-index:0;opacity:0}
@@ -2217,7 +2240,7 @@ const TUTORIAL_COPY = (() => {
     { n: 7, key: 'lives', title: 'Vidas en Aventura', text: 'Tenés 3 vidas. Perdés 1 si no ganás un nivel o si salís a medias. A las 00:00 recuperás todas.', sceneTitle: '3 vidas', alt: 'Tres corazones y la frase Todas a las 00:00.' }
   ];
   const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
-  return freeze({ version: '0.14.3', rules, mechanics, steps });
+  return freeze({ version: '0.14.4', rules, mechanics, steps });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TUTORIAL_COPY;
 
@@ -4081,7 +4104,7 @@ function layout() {
   const iw = shelfW * .985 / 3, vw = iw * .96, plank = shelfW * ESTANTE.base;
   const ih = Math.max(1, Math.min(iw * 1.55, shelfH - plank - Math.max(1, shelfW * .012)));
   const ox = (W - total(shelfW)) / 2 + fx, mh = rows * shelfH + (rows - 1) * gy, oy = Math.max(fy, (HH - mh) / 2);
-  G.geo = { dense: rows >= 4, iw, ih, vw, shelfW, shelfH, plank, fondo: Math.min(shelfW * ESTANTE.fondo, ih * .2), ox, oy, gx, gy, clip: wide ? fx : 0, shift: iw * .055, pad: (shelfW - 3 * iw) / 2, W };
+  G.geo = { dense: rows >= 4, iw, ih, vw, shelfW, shelfH, plank, fondo: Math.min(shelfW * ESTANTE.fondo, ih * .2), ox, oy, gx, gy, clip: wide ? fx : 0, pad: (shelfW - 3 * iw) / 2, W };
   // Alto del dibujo de la persiana: el cartel (465 de sus 640 px) entra completo aunque el estante sea bajo.
   board.style.setProperty?.('--persiana', Math.min(shelfW * 640 / 872, shelfH * 640 / 465) + 'px');
   [G.mueble, G.marco].forEach(e => e && Object.assign(e.style, { left: ox - fx + 'px', top: oy - fy + 'px', width: total(shelfW) + 'px', height: mh + 2 * fy + 'px' }));
@@ -4110,9 +4133,8 @@ function shelfRect(i, off = G.off) {
 // corrida para que asome, y nunca más alta. Las que siguen esperan escondidas en ese lugar.
 function slotXY(i, s, layer = 0) {
   const g = G.geo, r = shelfRect(i);
-  // El dibujo es más ancho que su lugar: los de las puntas se corren hacia adentro para no pisar la madera.
-  const x = r.x + g.pad + s * g.iw - (g.vw - g.iw) / 2 + (1 - s) * (g.shift || 0), base = r.y + r.h - g.plank + 1;
-  return layer ? { x: x + g.iw * .15, y: base - g.fondo - g.ih, sc: 1 - g.fondo / g.ih - .02 } : { x, y: base - g.ih, sc: 1 };
+  const x = r.x + g.pad + s * g.iw - (g.vw - g.iw) / 2, base = r.y + r.h - g.plank + 1;
+  return layer ? { x: x + g.iw * .06, y: base - g.fondo - g.ih, sc: 1 - g.fondo / g.ih - .02 } : { x, y: base - g.ih, sc: 1 };
 }
 function elFor(it) {
   let el = els.get(it.id);
@@ -6168,7 +6190,7 @@ const HINTS = (() => {
     // Medir el hueco real, sin crear una segunda grilla de controles encima del tablero.
     const spot = (i, s) => {
       const r = shelfRect(i), g = G.geo;
-      const left = bounds.left + (r.x + g.pad + s * g.iw + (1 - s) * (g.shift || 0)) * Z;
+      const left = bounds.left + (r.x + g.pad + s * g.iw) * Z;
       const bottom = bounds.top + (r.y + r.h - g.plank + 1) * Z;
       return {left, bottom, right:left + g.iw * Z, top:bottom - g.ih * Z, width:g.iw * Z, height:g.ih * Z};
     };
