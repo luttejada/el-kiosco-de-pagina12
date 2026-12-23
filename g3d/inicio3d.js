@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { copa } from './luz.js';
 import { abrir } from './abrir.js';
+import { sinPlaca } from './placa.js';
 
 const RAIZ = new URL('./', import.meta.url).href;
 const DIR = RAIZ + 'modelo/inicio3d/';
@@ -249,7 +250,7 @@ if (q.has('ciudadcomp')) {   // superposición con la ilustración, para revisar
 
 
 let fps = 0, nfr = 0, t0 = performance.now(), tAnt = performance.now();
-const quieto = q.has('quieto');
+const quieto = q.has('quieto') || sinPlaca;   // sin placa de video, la plaza se dibuja una vez y queda quieta
 let salida = null;
 function terminar() {
   salida = null;

@@ -17,6 +17,8 @@ import { crearBandeja } from './bandeja.js';
 import { crearFrente } from './frente.js';
 import { crearAlbum } from './album.js';
 import { abrir } from './abrir.js';
+import { sinPlaca } from './placa.js';
+import { crearFachada } from './fachada.js';
 
 const RAIZ = new URL('./', import.meta.url).href;
 const q = new URLSearchParams(location.search);
@@ -42,7 +44,7 @@ const lienzo = document.createElement('canvas');
 lienzo.id = 'g3d'; lienzo.setAttribute('aria-hidden', 'true');
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: !sinPlaca, preserveDrawingBuffer: sinPlaca, alpha: true, powerPreference: 'high-performance' });
 } catch (e) { console.info('Kiosco: sin WebGL, queda el tablero 2D'); await new Promise(() => {}); }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.autoClear = false;
@@ -509,7 +511,7 @@ cambiosJuego.observe(juego, { attributes: true, attributeFilter: ['class', 'styl
 cambiosJuego.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-motion', 'data-effects', 'data-text'] });
 addEventListener('resize', despertar);
 document.addEventListener('visibilitychange', () => { album.vaciar(); despertar(); });
-lienzo.addEventListener('webglcontextrestored', () => { album.vaciar(); despertar(); });
+lienzo.addEventListener('webglcontextrestored', () => { album.vaciar(); fachada.invalidar(); despertar(); });
 function observar(board) {
   if (observado === board) return;
   cambios.disconnect(); tamTablero.disconnect(); observado = board;
@@ -530,7 +532,7 @@ let proximoVaiven = 0, vaivenHasta = 0;
 function hamacar(t, board, G) {
   if (t < proximoVaiven) return;
   proximoVaiven = t + VAIVEN + PAUSA;
-  if (quieto() || G.over || G.sel || t < hasta || !document.getElementById('modal').classList.contains('off')) return;
+  if (ahorro || quieto() || G.over || G.sel || t < hasta || !document.getElementById('modal').classList.contains('off')) return;
   const libres = [...board.querySelectorAll('.it.grounded')].filter(el => !el.layer && items.has(el) && el.dataset.t !== 'caja' && !enAccion(el, t));
   for (let k = 0; k < 3 && libres.length; k++) {
     const [el] = libres.splice(Math.floor(Math.random() * libres.length), 1), it = items.get(el), bob = el.querySelector('.bob');
@@ -546,24 +548,61 @@ function conVaiven(it, mat, t) {   // entra y sale de a poco, sin saltos
   const k = THREE.MathUtils.smoothstep(t, v.desde, v.desde + 420) * (1 - THREE.MathUtils.smoothstep(t, v.hasta - 420, v.hasta));
   return mat.map((x, i) => IDENTIDAD[i] + (x - IDENTIDAD[i]) * k);
 }
-const album = crearAlbum(renderer, cam);
+// Todo lo que define cómo se ve un estante en este cuadro. Si se repite, no hace falta volver a dibujarlo.
+function firmar(c) {
+  const n = [c.cuenta, c.luz.uDestino.value, c.luz.uApertura.value], x = (v) => n.push(Math.round(v * 2e4));
+  for (const b of c.luz.uBultos.value) { x(b.x); x(b.y); x(b.z); x(b.w); }
+  for (const o of c.escena.children) {
+    if (!o.visible || o === c.g) continue;
+    n.push(o.id); x(o.position.x - c.g.position.x); x(o.position.y); x(o.position.z); x(o.rotation.x); x(o.rotation.y); x(o.rotation.z); x(o.scale.x); x(o.scale.y); x(o.scale.z);
+    const m = o.userData.mats?.[0];
+    if (m) { x(m.opacity); x(m.userData.tono.value.x); x(m.userData.tono.value.y); n.push(!!o.userData.contorno[0]?.visible); }
+    else if (o.material) { x(o.material.opacity); x(o.material.userData.base?.value.z || 0); }
+  }
+  return n.join();
+}
+let sitioAntes = '', clavePintada = '', persianaPintada = 0, bandejaQuieta = false, sueltosAntes = [];
+const pintados = new Map();   // qué se ve ahora de cada estante
+function zonaCambiada(orden, sueltos, { ox, oy, cw, ch, gw, gh, geo, todo }) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const sumar = (r, m) => { x0 = Math.min(x0, ox + r.x - m); y0 = Math.min(y0, oy + r.y - m); x1 = Math.max(x1, ox + r.x + r.w + m); y1 = Math.max(y1, oy + r.y + r.h + m); };
+  const ahora = new Set(orden);
+  for (const [c, p] of pintados) if (!ahora.has(c)) { sumar(p.r, p.r.h * .3); pintados.delete(c); }
+  for (const c of orden) {
+    const p = pintados.get(c), foto = c.fresca ? c.foto : null;
+    if (p && foto && p.foto === foto && p.r.x === c.r.x && p.r.y === c.r.y) continue;
+    if (p) sumar(p.r, p.r.h * .3);
+    sumar(c.r, c.r.h * .3); pintados.set(c, { foto, r: c.r });
+  }
+  const zonas = sueltos.filter(it => it.o.visible).map(it => it.zona);
+  for (const z of [...zonas, ...sueltosAntes]) sumar(z, 0);
+  sueltosAntes = zonas;
+  if (todo) return null;
+  if (geo.altoPrensa && x0 < Infinity) { x0 = Math.min(x0, ox); x1 = Math.max(x1, ox + cw); y1 = Math.max(y1, oy + ch); }   // la correa de la rotativa corre con sus estantes
+  x0 = Math.max(0, Math.floor(x0) - 2); y0 = Math.max(0, Math.floor(y0) - 2); x1 = Math.min(gw, Math.ceil(x1) + 2); y1 = Math.min(gh, Math.ceil(y1) + 2);
+  return { x: x0, y: y0, w: Math.max(0, x1 - x0) && y1 > y0 ? x1 - x0 : 0, h: Math.max(0, y1 - y0) };
+}
+const album = crearAlbum(renderer, cam), fachada = crearFachada(renderer);
+// Ahorro: la calle queda quieta, como foto. Empieza así sin placa de video, y se prende solo si el aparato no llega.
+let ahorro = sinPlaca;
 const estiloJuego = document.createElement('style');
 estiloJuego.textContent = 'html.g3d #board .it:not(.hint) .bob:not(.vivo){animation:none}';
 document.head.append(estiloJuego);
 
 // Sólo se aligera la luz de la calle. El tablero conserva sus píxeles,
 // su frecuencia de dibujo y todas las pistas de interacción.
-let anterior=0, tiempo=0, muestras=0, lentas=0, rapidas=0, detalle=1;
+let seguidoAntes=false, anterior=0, tiempo=0, muestras=0, lentas=0, rapidas=0, detalle=1;
 function detalleCalle(t,seguido) {
   const dt=t-anterior; anterior=t;
   // La velocidad se mide sólo mientras se pide un cuadro por refresco.
-  if (!seguido || dt>250 || dt<=0) { tiempo=muestras=lentas=rapidas=0; return; }
+  if (ahorro || !seguido || !seguidoAntes || dt>500 || dt<=0) { seguidoAntes=seguido; return; }
   tiempo+=dt; muestras++;
   if (tiempo>=1000) {
     const hz=muestras*1000/tiempo;
     lentas=hz<43 ? lentas+1 : 0;
     rapidas=hz>54 ? rapidas+1 : 0;
-    if (lentas>=3) detalle=0;
+    if (lentas>=2) detalle=0;
+    if (lentas>=3) ahorro=true;
     if (rapidas>=6) detalle=1;
     tiempo=muestras=0;
   }
@@ -575,7 +614,7 @@ function detalleCalle(t,seguido) {
 // frontal permanece fijo en pantalla y conserva las coordenadas táctiles.
 let gesto=null;
 function acento(game,i,racha){
-  gesto=game&&!quieto()?{game,i,racha,inicio:performance.now()}:null;
+  gesto=game&&!ahorro&&!quieto()?{game,i,racha,inicio:performance.now()}:null;
 }
 function perspectiva(t,G,cw,ch,par){
   if(!gesto)return;
@@ -635,24 +674,28 @@ function cuadro(t) {
   if (FR && cierre && cierre.offsetHeight) fPers = THREE.MathUtils.clamp(1 + matriz(getComputedStyle(cierre).transform)[5] / cierre.offsetHeight, 0, 1);
   if (fPers !== persianaAntes) { persianaAntes = fPers; persianaHasta = t + 300; }
   destinoPar.set(objetivo.x * AMP.x, objetivo.y * AMP.y);
-  const corrida = !sinMovimiento && puntero.distanceTo(destinoPar) > 3e-4;
+  const corrida = !ahorro && !sinMovimiento && puntero.distanceTo(destinoPar) > 3e-4;
   if (!sinMovimiento) hamacar(t, board, G);
   const conBandeja = G.box && (G.mode==='av'||G.mode==='dia');
   const elBandeja = conBandeja ? juego.querySelector('.caja.final') || juego.querySelector('.caja') : null;
   const vuelta = G.nb ? G.off : null;
-  const seguido = nuevoTam || t < hasta || t < persianaHasta || vuelta !== vueltaAntes || faltanFotos || hayPista || !!gesto || !!G.cuenta || !!G.lock?.size ||
+  // dónde está cada cosa en la pantalla: si algo se corre, hay que repintar todo
+  const rb = elBandeja && !elBandeja.hidden ? elBandeja.getBoundingClientRect() : null;
+  const sitio = [ox, oy, cw, ch, Z, rb ? [rb.x, rb.y, rb.width, rb.height].map(Math.round) : ''].join();
+  const corrido = sitio !== sitioAntes;
+  const seguido = nuevoTam || corrido || t < hasta || t < persianaHasta || vuelta !== vueltaAntes || faltanFotos || hayPista || !!gesto || (ahorro && fachada.falta(t)) || !!G.cuenta || !!G.lock?.size ||
     !!G.sel?.classList.contains('drag') || (corrida && conMouse) || !!(bandeja && conBandeja && bandeja.activa(G, elBandeja, t));
-  const espera = seguido ? 0 : corrida || t < vaivenHasta ? CUADRO_SUAVE : sinMovimiento ? Infinity : CUADRO_CALLE;
+  const espera = seguido ? 0 : corrida || t < vaivenHasta ? CUADRO_SUAVE : sinMovimiento || ahorro ? Infinity : CUADRO_CALLE;
   if (t - ultimoDibujo < espera - 4) return;
   const dtDibujo = Math.min(100, t - ultimoDibujo);
-  ultimoDibujo = t; vueltaAntes = vuelta;
+  ultimoDibujo = t; vueltaAntes = vuelta; sitioAntes = sitio;
   if (nuevoTam) renderer.setDrawingBufferSize(gw,gh,pr);
 
   const geo = G.geo, kw = W0 / geo.shelfW;           // unidades de maqueta por px del tablero
   const rect = { l: 0, r: cw * kw, t: 0, b: -ch * kw };
   LOD.value = Math.max(0, Math.log2((W0 / 0.0004) / (geo.shelfW * pr)));
   // paralaje
-  if (!sinMovimiento) puntero.lerp(destinoPar, 1 - Math.exp(-dtDibujo / 270)); else puntero.set(0, 0);
+  if (!sinMovimiento && !ahorro) puntero.lerp(destinoPar, 1 - Math.exp(-dtDibujo / 270)); else puntero.set(0, 0);
   perspectiva(t,G,cw,ch,par.copy(puntero));
 
   album.medir({ ox, oy, cw, ch, gh, pr, kw, geo, sinMovimiento });
@@ -702,7 +745,7 @@ function cuadro(t) {
     piso = Math.max(piso, r.y + r.h);
     // la luz que entra por debajo de la persiana sólo pasa por una fila a la vez
     const borde = ch * fPers, margen = .06 / kw;
-    c.rayo = !sinMovimiento && fPers >= .012 && fPers <= .99 && borde > r.y - margen && borde < r.y + r.h + margen;
+    c.rayo = !ahorro && !sinMovimiento && fPers >= .012 && fPers <= .99 && borde > r.y - margen && borde < r.y + r.h + margen;
     c.luz.uApertura.value = c.rayo ? -ch * kw * fPers : 10;
     c.activo = c.rayo || c.slot >= 0 || despiertos.get(d) > t;
     c.cuenta = 0;
@@ -724,7 +767,6 @@ function cuadro(t) {
     if (enAccion(el, t)) { c.activo = true; if (el.classList.contains('hint')) hayPista = true; }
   }
   for (const c of lista) {
-    if (c.activo) album.soltar(c);
     c.fresca = !c.activo && album.vale(c);
     if (!c.fresca) for (const sombra of c.luz.uBultos.value) sombra.z = 0;
   }
@@ -839,6 +881,7 @@ function cuadro(t) {
       const P = proyectar(Q, ojoS, Zp); X = P.x; Y = P.y;
       it.ojoS = ojoS;
       sueltos.push(it);
+      it.zona = { x: px - geo.iw * 1.4, y: py - alza / kw - geo.ih * 1.9, w: geo.iw * 2.8, h: geo.ih * 2.5 };
       if (it.o.parent !== escenaSuelta) escenaSuelta.add(it.o);
     } else {
       it.camOjo = null;
@@ -920,9 +963,41 @@ function cuadro(t) {
   });
   for (const [el, it] of items) if (!vistos.has(el)) { retirarItem(it); items.delete(el); }
 
-  // --- dibujo ---
+  // --- fotos ---
   renderer.setClearColor(0x000000, 0);
-  renderer.setScissorTest(false); renderer.setViewport(0, 0, gw, gh);
+  const orden = lista.slice().sort((p, q2) => (q2.r.y - p.r.y));   // de abajo hacia arriba
+  // Las fotos nuevas se sacan de a pocas por cuadro. Hasta que le toca, el estante se dibuja en 3D.
+  let cupo = 6; faltanFotos = false;
+  const conApertura = new Set();
+  for (const [el, it] of items) if (it.apertura) conApertura.add(cajas.get(G.shelfEls[el.shelf]));
+  for (const c of orden) if (c.activo) {
+    const firma = c.rayo || conApertura.has(c) ? '' : firmar(c);
+    if (firma && firma === c.firma) {
+      if (!album.vale(c) || c.foto.firma !== firma) { album.sacar(c, pase); if (c.foto) c.foto.firma = firma; }
+      c.fresca = true;
+    } else album.soltar(c);
+    c.firma = firma;
+  }
+  for (const c of orden) if (!c.fresca && !c.activo) {
+    if (cupo-- > 0) { album.sacar(c, pase); c.fresca = true; } else faltanFotos = true;
+  }
+  for (const c of orden) if (c.fresca && !c.foto) { c.fresca = false; faltanFotos = true; }   // el álbum se agrandó y hay que repetirla
+
+  // --- dibujo ---
+  const barrio = G.mode==='av' ? Math.floor((G.n-1)/10) : -1;
+  clavePintada = [barrio,gw,gh,pr,ox,oy,cw,ch].join();
+  // Sin placa se conserva la imagen anterior y se repinta sólo la zona que cambió.
+  const zona = sinPlaca && FR ? zonaCambiada(orden, sueltos, { ox, oy, cw, ch, gw, gh, geo,
+    todo: nuevoTam || corrido || fPers > 0.003 || persianaPintada > 0.003 || !!(bandeja && conBandeja && (bandeja.activa(G, elBandeja, t) || !bandejaQuieta)) || !fachada.lista(clavePintada, t) }) : null;
+  persianaPintada = fPers;
+  bandejaQuieta = !(bandeja && conBandeja && bandeja.activa(G, elBandeja, t));
+  if (zona && !zona.w) { taparTablero(board, cierre, fPers); cambios.takeRecords(); return; }
+  const tijera = (x, y, w, h, siempre) => {   // recorta en px de la pantalla del juego, con y hacia abajo
+    if (!zona) { renderer.setScissor(x, gh - y - h, w, h); renderer.setScissorTest(siempre); return; }
+    const x0 = Math.max(x, zona.x), y0 = Math.max(y, zona.y), x1 = Math.min(x + w, zona.x + zona.w), y1 = Math.min(y + h, zona.y + zona.h);
+    renderer.setScissor(x0, gh - y1, Math.max(0, x1 - x0), Math.max(0, y1 - y0)); renderer.setScissorTest(true);
+  };
+  renderer.setViewport(0, 0, gw, gh); tijera(0, 0, gw, gh, false);
   renderer.clear(true, true, true);
   if (FR) {
     // El fondo, las fichas y las áreas táctiles comparten la abertura
@@ -944,16 +1019,17 @@ function cuadro(t) {
     camF.projectionMatrix.makePerspective((vista.l - px) * k, (vista.r - px) * k, (vista.t - py) * k, (vista.b - py) * k, n, camF.far);
     camF.projectionMatrixInverse.copy(camF.projectionMatrix).invert();
     detalleCalle(t, seguido);
-    FR.U.uT.value = t / 1000; FR.U.uQuieto.value = sinMovimiento ? 1 : 0;
-    FR.U.uNube.value = quieto() ? -40 : ((t / 1000) * 0.35) % 60 - 30;
-    FR.barrio(G.mode==='av' ? Math.floor((G.n-1)/10) : -1);
+    FR.U.uT.value = t / 1000; FR.U.uQuieto.value = sinMovimiento || ahorro ? 1 : 0;
+    FR.U.uNube.value = sinMovimiento || ahorro ? -40 : ((t / 1000) * 0.35) % 60 - 30;
+    FR.barrio(barrio);
     FR.encuadrarCalle(vista,ar);
-    renderer.render(FR.escena, camF);
+    if (ahorro) { fachada.dibujar(clavePintada, t, FR.escena, camF); renderer.setViewport(0, 0, gw, gh); tijera(0, 0, gw, gh, false); }
+    else renderer.render(FR.escena, camF);
     // persiana del juego: cuánto bajó (la del DOM no se ve; da el tiempo, el rebote y los sonidos)
     FR.persiana(fPers);
     taparTablero(board, cierre, fPers);
     cambios.takeRecords();   // recortar no cambia ninguna foto
-    renderer.setViewport(ox, gh - oy - ch, cw, ch); renderer.setScissor(ox, gh - oy - ch, cw, ch); renderer.setScissorTest(true);
+    renderer.setViewport(ox, gh - oy - ch, cw, ch); tijera(ox, oy, cw, ch, true);
   }
   if (!FR && lista.length && minX < Infinity) {
     const cx = (minX + maxX) / 2 * kw;
@@ -961,15 +1037,15 @@ function cuadro(t) {
     LUZ_MESA.value.set(cx, (maxX - minX) / 2 * kw + 0.03, 0.32);
     pase(escenaFondo, new THREE.Vector3(entorno.position.x + par.x, entorno.position.y + par.y, D), rect);
   }
-  const orden = lista.slice().sort((p, q2) => (q2.r.y - p.r.y));   // de abajo hacia arriba
-  // Las fotos nuevas se sacan de a pocas por cuadro. Hasta que le toca, el estante se dibuja en 3D.
-  let cupo = 6; faltanFotos = false;
-  for (const c of orden) if (!c.fresca && !c.activo) {
-    if (cupo-- > 0) { album.sacar(c, pase); c.fresca = true; } else faltanFotos = true;
-  }
-  for (const c of orden) if (c.fresca && !c.foto) { c.fresca = false; faltanFotos = true; }   // el álbum se agrandó y hay que repetirla
   album.pegar(orden.filter(c => c.fresca));
-  for (const c of orden) if (!c.fresca) { renderer.clearDepth(); pase(c.escena, c.ojo, rect); }
+  for (const c of orden) if (!c.fresca) {
+    if (ahorro && FR) {   // sólo la zona del estante
+      const m = c.r.h * .3, x0 = Math.max(0, c.r.x - m), x1 = Math.min(cw, c.r.x + c.r.w + m), y0 = Math.max(0, c.r.y - m), y1 = Math.min(ch, c.r.y + c.r.h + m);
+      tijera(ox + x0, oy + y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0), true);
+    }
+    renderer.clearDepth(); pase(c.escena, c.ojo, rect);
+  }
+  if (ahorro && FR) tijera(ox, oy, cw, ch, true);
   if (G.nb && geo.altoPrensa) {
     prensa ??= crearRotativa();
     prensa(renderer,G,cw,ch,sinMovimiento);
@@ -982,15 +1058,15 @@ function cuadro(t) {
       sueltos.forEach((o, j) => { o.o.visible = j === k; });
       // La pieza en la mano puede sobresalir del tablero. La rotativa conserva el recorte.
       if (FR && it.ampliar) {
-        renderer.setScissorTest(false); renderer.setViewport(0,0,gw,gh);
+        renderer.setViewport(0,0,gw,gh); tijera(0,0,gw,gh,false);
         pase(escenaSuelta, it.ojoS, {l:-ox*kw,r:(gw-ox)*kw,t:oy*kw,b:(oy-gh)*kw});
-        renderer.setViewport(ox,gh-oy-ch,cw,ch); renderer.setScissorTest(true);
+        renderer.setViewport(ox,gh-oy-ch,cw,ch); tijera(ox,oy,cw,ch,true);
       } else pase(escenaSuelta, it.ojoS, rect);
     });
     sueltos.forEach((o, j) => { o.o.visible = vis[j]; });
   }
   if (FR) {
-    renderer.setScissorTest(false); renderer.setViewport(0, 0, gw, gh);
+    renderer.setViewport(0, 0, gw, gh); tijera(0, 0, gw, gh, false);
     if (fPers > 0.003) { renderer.clearDepth(); renderer.render(FR.escenaPersiana, camF); }
   }
   if (bandeja && conBandeja) {
@@ -999,5 +1075,5 @@ function cuadro(t) {
   frames++;
   if (t - tFps > 1000) { fps = frames * 1000 / (t - tFps); frames = 0; tFps = t; }
 }
-window.__g3d = { acento, enviar, get fps() { return fps; }, get activo() { return activo; }, renderer, items, cajas, frente: FR, album };
+window.__g3d = { acento, enviar, get fps() { return fps; }, get activo() { return activo; }, renderer, items, cajas, frente: FR, album, get ahorro() { return ahorro; }, set ahorro(v) { ahorro = v; despertar(); } };
 requestAnimationFrame(cuadro);

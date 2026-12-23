@@ -78,7 +78,7 @@ html.g3d #board .shelf.rear::before,html.g3d #board .shelf.rear2::after{display:
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosco</title>
-<meta name="application-version" content="0.15.2">
+<meta name="application-version" content="0.15.3">
 <link rel="preload" href="fonts/alfa-slab-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -2686,7 +2686,7 @@ const TUTORIAL_COPY = (() => {
     { n: 7, key: 'lives', title: 'Vidas en Aventura', text: 'Tenés 3 vidas. Perdés 1 si no ganás un nivel o si salís a medias. A las 00:00 recuperás todas.', sceneTitle: '3 vidas', alt: 'Tres corazones y la frase Todas a las 00:00.' }
   ];
   const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
-  return freeze({ version: '0.15.2', rules, mechanics, steps });
+  return freeze({ version: '0.15.3', rules, mechanics, steps });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TUTORIAL_COPY;
 
