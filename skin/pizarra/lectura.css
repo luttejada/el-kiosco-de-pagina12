@@ -1,0 +1,158 @@
+/* Lectura de la góndola. Las guías no reciben eventos ni intervienen en el tamaño de las fichas. */
+@layer pizarra {
+.soloLectura{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+#board{outline:none}
+#board.con-teclado #beltlabel{letter-spacing:.03em!important;color:#ffdf85!important}
+#board .marcas{position:absolute;inset:0;pointer-events:none;z-index:12;--bronce:#ffce64;--sombra:#3a1c0c;--papel:#fff4c6}
+#board .marcas .reserva:not([hidden]){
+  position:absolute;display:grid;place-items:center;left:50%;bottom:calc(var(--pie) + var(--alto));transform:translate(-50%,50%);
+  width:clamp(15px,calc(.45 * var(--celda)),29px);height:clamp(12px,calc(.32 * var(--celda)),22px);
+  background:#4b2616;border:1px solid #e7ad63;box-shadow:0 1px 2px #210e09ba;border-radius:23%;color:#ffedb8}
+/* El candado queda en el hueco entre los dos primeros productos.
+   La parte baja de la pieza central (en especial el joystick) queda libre. */
+html.g3d #board .marcas .reserva:not([hidden]){
+  left:34.35%;bottom:calc(var(--pie) + var(--alto) + .028 * var(--celda));
+  width:clamp(10px,.34 * var(--celda),24px);height:clamp(9px,.27 * var(--celda),19px)}
+@media(max-height:380px){
+  html.g3d #board .marcas .reserva:not([hidden]){
+    width:clamp(9px,.34 * var(--celda),13px);height:clamp(8px,.27 * var(--celda),10px)}
+}
+#board .reserva svg{height:100%;width:100%;min-height:0;position:absolute}
+#board .marca{position:absolute;bottom:var(--pie);height:var(--alto);width:calc(var(--celda) * .90);transform:translateX(-50%)}
+#board .marca.hueco::after{
+  content:"";position:absolute;left:50%;top:59%;transform:translate(-50%,-50%);
+  width:clamp(12px,calc(.46 * var(--celda)),28px);aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(var(--papel) 0 0) center/56% 12% no-repeat,linear-gradient(var(--papel) 0 0) center/12% 56% no-repeat,#154836;
+  border:1px solid #ffedbf;box-shadow:0 0 0 1px #241409,0 2px 2px #301b0f77}
+#board .marca.tomada::before{
+  content:"";position:absolute;bottom:-4%;left:50%;transform:translateX(-50%);
+  width:82%;height:15%;background:var(--bronce);clip-path:polygon(0 0,10% 0,10% 62%,32% 62%,50% 8%,68% 62%,90% 62%,90% 0,100% 0,100% 100%,0 100%)}
+#board .marca.tomada{filter:drop-shadow(0 1px 1px #2c1209) drop-shadow(0 -1px 0 #41220f)}
+#board.con-teclado .marca.cursor{
+  outline:2px solid #fffbd1;outline-offset:-2px;box-shadow:inset 0 0 0 4px #132922,0 0 0 1.5px #25190e;
+  border-radius:23% / 16%}
+#board.con-teclado .marca.cursor.tomada{outline-color:#ffcb43}
+#board.con-teclado .marca.cursor.hueco{background:#16493425}
+#board:has(.drag) .marca.tomada::before{display:none}
+#board .target .marca.hueco::after{opacity:.45}
+#game>.hud .bar.est .mk.num.off{opacity:1!important;filter:none!important}
+#game>.hud .bar.est .mk.num.off svg path{fill:#172820!important;stroke:#ffe3a3!important;stroke-width:1.85!important;stroke-dasharray:none!important;opacity:1!important}
+#game>.hud .bar.est .mk.num.off svg{opacity:1!important}
+#game>#hOrder .cuentaPedido{display:grid;place-items:center;gap:.15em}
+#game>#hOrder #hOrderN{line-height:1!important;margin:0!important;letter-spacing:.02em!important;font-variant-numeric:tabular-nums}
+#game>#hOrder #hOrderN::before{content:none!important}
+#tildesPedido{display:flex;align-items:center;justify-content:center;gap:.19em}
+#tildesPedido:empty{display:none}
+#tildesPedido i{display:block;width:.52em;height:.32em;border:1px solid #ffdf96;border-radius:1px;background:#162820}
+#tildesPedido .hecho{background:#ffd35c;box-shadow:0 1px #8f5715}
+#game>#hOrder:not([hidden]){flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important}
+#app :is(button,select,input[type=range]):focus-visible,#modal :is(button,select,input[type=range]):focus-visible{
+  outline:3px solid #fff0ad!important;outline-offset:2px!important;box-shadow:0 0 0 7px #1d231e!important}
+#modal .sw input:focus-visible+i{outline:3px solid #fff2b0!important;outline-offset:3px!important}
+#modal .card:has(.accesible){max-width:425px!important;zoom:1!important;scrollbar-color:#d7a85c #23302a}
+#modal .card .body.accesible{padding:.6em .85em 1.1em!important;font:500 16px/1.32 system-ui!important;text-align:left!important}
+#modal .accesible .sw,#modal .accesible .movimiento{
+ display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:48px;
+ font:bold 1.04em/1.18 system-ui!important;text-transform:none!important;letter-spacing:0!important;cursor:pointer}
+#modal .accesible .sw i{order:1}
+#modal .accesible .pistas-visuales{font-size:.92em;line-height:1.32;color:#f1dfbb!important;padding-bottom:.7em;border-bottom:1px solid #c9a04a80}
+#modal .accesible select{color:#fff0c6!important;border:1px solid #e0b66b!important;background:#183b33!important;border-radius:6px;min-height:42px;padding:0 .42em;max-width:54%;font:inherit!important;font-size:.93em!important}
+#modal .accesible .atajos{margin-top:12px;border-top:1px solid #c9a04a80;padding-top:12px}
+#modal .accesible h2{font:bold 1.16em/1.2 Georgia!important;color:var(--oro)!important;text-align:center!important;margin:0 0 .4em!important}
+#modal .atajos div{display:grid;grid-template-columns:4.6em 1fr;align-items:center;gap:.6em;min-height:2.1em;font-size:.94em;text-align:left}
+#modal .atajos kbd{display:block;text-align:center;white-space:nowrap;background:#fcdf9e!important;color:#2f2417!important;box-shadow:0 2px 0 #ac6a31;border-radius:4px;font:bold .94em/1.72 system-ui!important}
+#modal .accesible .cfg-actions{grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+#modal .accesible .cfg-actions button{min-height:46px!important}
+html[data-text-size=large] #modal .card .body.accesible{font-size:18px!important}
+html[data-text-size=large] #modal .cfg-simple :is(.tag,.sw){font-size:18px!important}
+html[data-text-size=large] #game>.tips :is(.bubble,.tutbox,.rule-copy,p){font-size:1.09em!important}
+html:not(.frente) #game>.top .sp{visibility:hidden!important}
+#modal .card:has(.accesible){display:flex!important;flex-direction:column;overflow:hidden!important}
+#modal .card .body.accesible{display:flex!important;flex-direction:column;min-height:0;width:100%;box-sizing:border-box}
+#modal .accesible .opcionesLectura{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px;scrollbar-width:thin;scroll-padding:9px}
+#modal .atajos:focus-visible{outline:2px solid #ffdc8a;outline-offset:3px}
+#modal .accesible .cfg-actions{flex:none}
+#modal .accesible :is(.movimiento,.sw){flex-wrap:wrap;row-gap:4px}
+@media(max-width:360px){
+  #modal .card .body.accesible{padding:.22em .32em .65em!important}
+  #modal .accesible .movimiento{display:grid!important;grid-template-columns:1fr;gap:6px}
+  #modal .accesible select{max-width:none;width:100%}
+  #modal .accesible .sw{display:grid!important;grid-template-columns:1fr auto}
+  #modal .accesible .sw i{grid-column:2;grid-row:1}
+  #modal .atajos div{grid-template-columns:4.2em 1fr}
+  #modal .accesible .atajos div+div{margin-top:.4em}
+}
+@media (orientation:portrait),(max-width:479px){
+ html[data-text-size=large] #game>.hud #hTimeBox .k{font-size:3.95cqw!important}
+ html[data-text-size=large] #game>.bottom .tag{font-size:4.32cqw!important}
+ #app #game:has(>.order:not([hidden]))>.tips{top:max(51.5cqw,calc(38cqw + 46px))!important}
+ #game>#hOrder:not([hidden]){gap:.5em!important;padding:.55em 1.3em!important;max-width:94cqw!important}
+}
+@media (min-width:480px) and (orientation:landscape){
+ html[data-text-size=large] #game>.hud #hTimeBox .k{font-size:calc(1.26vw / var(--z))!important}
+ html[data-text-size=large] #game>.bottom .tag{font-size:calc(2.04vw / var(--z))!important}
+ #game>#hOrder:not([hidden]){gap:.48em!important;padding-inline:.92em!important}
+}
+@media (max-height:550px) and (orientation:landscape){
+ #modal .card:has(.accesible){width:96vw!important;max-width:770px!important;padding:12px 20px 16px!important}
+ #modal .card .body.accesible{padding:.1em .42em .25em!important}
+ #modal .card:has(.accesible) .sign{padding:5px 0!important;margin:0!important}
+ #modal .accesible .cfg-actions{margin-top:8px}
+ #modal .accesible .opcionesLectura{align-items:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+ #modal .accesible .atajos{border:0;padding:0;margin:0}
+ #modal .accesible .sw,#modal .accesible .movimiento{min-height:44px}
+ #modal .accesible .sw{display:grid!important;grid-template-columns:1fr auto}
+ #modal .accesible .sw i{grid-column:2;grid-row:1}
+ #modal .accesible .movimiento select{max-width:100%}
+ #modal .atajos div{margin-bottom:4px}
+}
+@media (max-height:550px) and (max-width:650px) {
+ #modal .accesible .opcionesLectura{display:block}
+ #modal .accesible .pistas-visuales{padding-bottom:.36em}
+ #modal .accesible .atajos{margin-top:12px}
+ #modal .atajos div{min-height:1.8em;margin-bottom:2px}
+ #modal .accesible .cfg-actions{margin-top:6px}
+ #modal .card:has(.accesible){padding-top:9px!important;padding-bottom:11px!important}
+ #modal .card:has(.accesible) .sign{padding-block:3px!important}
+}
+@media (orientation:landscape) and (min-width:480px) and (max-width:900px) {
+ #app #game:has(>.tips:not(:empty)){
+    grid-template-columns:1.8% 22.4% 1fr!important;
+    grid-template-rows:max(56px,18vh) repeat(4,max-content) 1fr!important}
+ #game:has(>.tips:not(:empty))>.tips{padding:6px 7px!important}
+ html[data-text-size=large] #game:has(>.tips:not(:empty))>.tips :is(.bubble,.tutbox,.rule-copy,p){font-size:max(12px,1.36vw)!important}
+ #game:has(>.tips:not(:empty))>.tips *{line-height:1.18!important}
+ #game>.top .iconbtn{min-height:40px!important;min-width:40px!important}
+ #game>.hud #hTimeBox .k{font-size:max(10px,1.32vw)!important}
+ html[data-text-size=large] #game>.hud #hTimeBox .k{font-size:max(11px,1.4vw)!important}
+ #game>.bottom .tag{min-height:39px!important}
+ #game>.bottom{width:20vw!important;left:73%!important;top:38%!important}
+ #game>.tips,#game>.tips *{font-size:max(11px,1.25vw)!important}
+ #game>#hOrder:not([hidden]){font-size:max(10px,1.5vw)!important;gap:.32em!important;padding:.5em .64em!important}
+ #game>#gameVidas{min-height:32px!important}
+ #game>#gameVidas .vt{font-size:max(13px,1.6vw)!important}
+ #game>.hud #hTimeBox .k br{display:initial!important}
+ #game>.hud #hLvlBox :is(.k,.v){font-size:max(12px,2.15vw)!important}
+ #board .marcas .reserva:not([hidden]){max-height:10px;max-width:13px}
+}
+html[data-motion=reduced] #app :is(.vi,.bob,.it,.bar,.mk,.stars svg,.order,.stat,.tag,.iconbtn,.lvl,.shutter,.sw i,.sw i::after),
+html[data-motion=reduced] #modal :is(.stars svg,.sw i,.tag),html[data-motion=reduced] #modal .sw i::after{
+ animation:none!important;transition:none!important}
+html[data-motion=reduced] #app :is(.part,.confetti,.hand){display:none!important}
+}
+@layer pizarra {
+  /* Las preferencias crecen sólo si también alcanza el alto de la ventana. */
+  @media (min-width:900px) and (min-height:600px) and (orientation:landscape) {
+    #modal .card:has(.cfg-simple){zoom:clamp(1,calc(.8 * var(--cz)),1.65)!important}
+    #modal .card:has(.accesible){zoom:clamp(1,calc(.65 * var(--cz)),1.4)!important}
+  }
+  /* En celulares apaisados, compartir la fila de movimientos y estrellas
+     para que entren el motivo de la derrota y ambas acciones completas. */
+  @media (orientation:landscape) and (min-width:480px) and (max-height:420px) {
+    #modal .card:has(#rStars){max-width:530px!important}
+    #modal .card:has(#rStars) .body{
+      display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center;padding:.47em 1.3em 1em!important}
+    #modal .card:has(#rStars) .body>:not(#rStars,#rRow){grid-column:1/-1;margin:.45em auto 0!important;width:100%}
+    #modal .card:has(#rStars) :is(#rRow,#rStars){margin:0!important}
+  }
+}

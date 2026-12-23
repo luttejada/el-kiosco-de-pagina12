@@ -62,14 +62,29 @@
 @keyframes latido{0%,100%{transform:scale(1)}15%{transform:scale(1.15)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
 @keyframes gira{to{transform:rotate(360deg)}}
 @keyframes chispa{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1);opacity:0}}
+
+/* Góndola 3D (g3d/g3d.js): el tablero sigue manejando el juego; el lienzo 3D dibuja los cubículos y los productos.
+   Sin WebGL no se activa (no aparece la clase g3d) y queda el tablero 2D de siempre. */
+#g3d{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+html.g3d #board .shelf,html.g3d #board .shelf.cart{background:none!important}
+html.g3d #board .it img{visibility:hidden}
+/* Frente 3D de la cuadra (g3d/frente.js): el lienzo va detrás de toda la pantalla de juego; la góndola se ve por la boca
+   del kiosco y la persiana 3D reemplaza a la dibujada (la del tablero sigue dando el tiempo, el cartel y los sonidos). */
+html.frente #game{isolation:isolate}
+html.frente #game>#g3d{position:absolute;left:0;top:0;z-index:-1}
+html.frente #board .cierre{background:none!important;box-shadow:none!important}
+html.frente #game>.top .sp{visibility:hidden}
+html.g3d #board .shelf.rear::before,html.g3d #board .shelf.rear2::after{display:none}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosco</title>
-<meta name="application-version" content="0.14.5">
+<meta name="application-version" content="0.15.0">
 <link rel="preload" href="fonts/alfa-slab-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="preload" href="skin/img/inicio/titulo.webp" as="image" fetchpriority="high">
+<link rel="preload" href="skin/pizarra/atril.webp" as="image" fetchpriority="high">
+<link rel="preload" href="skin/img/inicio/fondo-horizontal.webp" media="(orientation:landscape) and (min-width:480px)" as="image">
+<link rel="preload" href="skin/img/inicio/fondo-vertical.webp" media="(orientation:portrait), (max-width:479px)" as="image">
 <style>
 :root{
   --red:#c2272d; --red-d:#7d1519; --cream:#f4e8c8; --cream-d:#e2d0a4; --ink:#3a2313;
@@ -422,7 +437,7 @@ html[data-motion="reduced"] #board .it.boxgone{opacity:0}
 .modebtn small{font-family:var(--cond);font-weight:600;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.85}
 
 /* Pantalla horizontal: los controles van en una columna a la izquierda y la góndola ocupa el resto */
-@media (orientation: landscape) and (min-width: 600px) {
+@media (orientation: landscape) and (min-width:480px) {
   #app{max-width:1200px}
   #game{display:grid;grid-template-columns:minmax(210px,27%) 1fr;grid-template-rows:auto auto auto auto 1fr;column-gap:6px}
   #game>.top{grid-column:1;grid-row:1}
@@ -565,7 +580,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 @media (orientation: landscape) and (min-width: 900px) and (min-height: 600px) { #modal .card{zoom:var(--cz,1)} }
 
 /* ---------- vertical: las piezas caen sobre el marco ---------- */
-@media (orientation: portrait), (max-width: 599px) {
+@media (orientation: portrait), (max-width:479px) {
   #game>.top{flex:none;height:7.4%;padding:1.3% 6.4% 0 6.6%;gap:0;align-items:flex-start;justify-content:space-between}
   #game>#gameVidas{flex:none;margin:0 auto 1.6%}   /* vidas: debajo del título, separadas de Nivel y Tiempo */
   #game>.hud{flex:none;height:8.2%;padding:0 6.6% 0 6.9%;gap:1.6%;grid-template-columns:196fr 236fr 196fr}
@@ -593,7 +608,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
    Centro: la góndola en su vitrina. Columna derecha: los botones (como abajo en vertical).
    A los costados, las tiras fileteadas del marco, sin estirar.
    ===================================================================== */
-@media (orientation: landscape) and (min-width: 600px) {
+@media (orientation: landscape) and (min-width:480px) {
   :root{--orn:calc(calc(100vh / var(--z)) * .0326);--pw:clamp(168px,calc(18vw / var(--z)),250px)}
   #app{max-width:1440px;background:radial-gradient(90% 120% at 50% 45%,#16245a 0%,#0e1633 55%,#080d22 100%);box-shadow:0 0 40px rgba(0,0,0,.6)}
   /* tiras del marco: el borde izquierdo y el derecho de marco.webp, en su proporción */
@@ -647,7 +662,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #mapScroll{display:block;width:100%;max-width:820px;margin:0 auto;padding:4px 12px 20px}
 }
 /* celular acostado: sin barra de arriba; el menú va arriba de los contadores y Configuración arriba de los botones */
-@media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
+@media (orientation: landscape) and (min-width:480px) and (max-height: 500px) {
   :root{--pw:clamp(150px,calc(20vw / var(--z)),200px)}
   #game{grid-template-rows:auto 1fr auto auto auto auto 1fr;padding:6px 0 8px}
   #game>.top{grid-column:1/-1;grid-row:1;height:0;border:0;margin:0;overflow:visible;z-index:5}
@@ -697,7 +712,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #home .modebtn:disabled{opacity:.55}
 #home .modebtn .icon{width:.9em;height:.9em}
 
-@media (orientation: landscape) and (min-width: 600px) {
+@media (orientation: landscape) and (min-width:480px) {
   /* el arte ocupa toda la pantalla: sin el ancho máximo ni las tiras del marco de antes */
   #app{max-width:none;background:#0b0f1e url(skin/img/juego/fondo.webp) 50% 50%/cover no-repeat}
   #app:has(#home:not(.off)){background:#0e1633 url(skin/img/inicio/fondo-horizontal.webp) 50% 50%/cover no-repeat}
@@ -733,7 +748,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.bottom .tag.red{background-image:url(skin/img/juego/boton.webp)}
 }
 /* celular acostado: menos alto, el panel conserva el cartel y los contadores se achican */
-@media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
+@media (orientation: landscape) and (min-width:480px) and (max-height: 500px) {
   #game{padding-top:calc(2vh / var(--z))}
   #game>.hud{margin-top:0}
   #game>.bottom{padding-top:0}
@@ -744,7 +759,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 /* versión anuncios: las vidas del inicio van entre el cartel del título y el cuadro de los modos */
 #home>#homeVidas{order:1;margin:0}
 /* en horizontal, las vidas van abajo del espacio libre de la columna izquierda, justo arriba de los contadores (no debajo del botón Volver) */
-@media (orientation: landscape) and (min-width: 600px) { #game>#gameVidas{align-self:end;margin:0 auto 14px!important} }
+@media (orientation: landscape) and (min-width:480px) { #game>#gameVidas{align-self:end;margin:0 auto 14px!important} }
 /* Escala fija: en pantallas más grandes que 1920×1080 todo se agranda igual (zoom en <html>, ver zoomUI).
    Las medidas en vw/vh se dividen por --z para no agrandarse dos veces. */
 :root{--z:1}
@@ -763,7 +778,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #game>.vidabox .vh b{font-size:28px;padding-bottom:5px}
 #game>.vidabox .vk{font-size:19px}
 #game>.vidabox .vt{font-size:20px}
-@media (orientation: portrait), (max-width: 599px) {
+@media (orientation: portrait), (max-width:479px) {
   #game>.hud{position:relative;margin-bottom:14px}
   #game .hud>.bar{position:absolute;left:21%;right:21%;top:calc(100% + 5px);height:9px}
   #game>.hud:not(.sinpts):not(.sinlvl)>.bar{left:8%;right:8%}
@@ -774,12 +789,12 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   #game>.vidabox .vk{font-size:15px}
   #game>.vidabox .vt{font-size:18px}
 }
-@media (orientation: landscape) and (min-width: 600px) {
+@media (orientation: landscape) and (min-width:480px) {
   #game>.hud{row-gap:22px}
   #game .hud>.bar{grid-column:1/-1;order:-1;width:auto;margin:6px 8px 4px}
   #game>.hud .stat.timer{order:-2}
 }
-@media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
+@media (orientation: landscape) and (min-width:480px) and (max-height: 500px) {
   #game>.hud{row-gap:12px}
   #game .hud>.bar{height:10px;margin:2px 6px}
   #game .hud>.bar .mk{width:22px;height:22px}
@@ -794,12 +809,12 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
   font:800 13px/1 var(--ui,system-ui),sans-serif;color:#2a1206;pointer-events:none}
 #game .hud>.bar .mk.num{width:40px;height:40px}
 #game .hud>.bar .mk.num b{font-size:14px}
-@media (orientation: portrait), (max-width: 599px) {
+@media (orientation: portrait), (max-width:479px) {
   #game .hud>.bar .mk.num{width:36px;height:36px}
   #game .hud>.bar .mk.num b{font-size:14px}
   #game>.hud .stat.timer .k{font-size:clamp(9px,calc(2.6vw / var(--z)),11px);line-height:1.05;text-align:center}   /* "Tiempo" en 2 líneas, sin tocar el marco */
 }
-@media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
+@media (orientation: landscape) and (min-width:480px) and (max-height: 500px) {
   #game .hud>.bar .mk.num{width:34px;height:34px}
   #game .hud>.bar .mk.num b{font-size:13px}
 }
@@ -823,7 +838,7 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 #ad .adbar i{display:block;height:100%;width:0;background:#f5c518}
 #ad .adtest{align-self:center;margin-top:12px;height:44px;padding:0 16px;border-radius:6px;border:2px dashed #888;background:transparent;color:#bbb;font-size:14px;cursor:pointer}
 /* botones que muestran un anuncio: llevan el ícono de pantalla con "play" */
-.adico{width:18px;height:18px;flex:none}
+.adico{width:22px;height:22px;flex:none;display:inline-block;vertical-align:middle;object-fit:contain}
 /* ---------- Debug (solo en la prueba) ---------- */
 #dbgTab{position:fixed;left:6px;bottom:6px;z-index:500;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px;padding:9px 10px;background:rgba(17,17,17,.78);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;cursor:pointer}
 #dbg{position:fixed;left:0;bottom:0;z-index:501;width:min(100vw,380px);max-height:100vh;max-height:100dvh;overflow:auto;background:rgba(18,22,28,.96);color:#e8e8e8;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px 10px 14px;border-top:2px solid #f2b632;border-right:2px solid #f2b632;box-sizing:border-box;text-align:left}
@@ -865,9 +880,6 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 .cierre.cuenta .cierre-cartel .num.ya{font-size:3.4em}
 .polvo{position:absolute;z-index:61;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(220,205,180,.75),rgba(220,205,180,0) 70%)}
 /* frase de cada venta ("¡Bárbaro!"), en el medio de la góndola */
-#board .motiva{position:absolute;left:50%;top:30%;z-index:55;pointer-events:none;white-space:nowrap;line-height:1;perspective:400px;
-  font-family:'Alfa Slab One',Georgia,serif;color:#fff1c9;
-  text-shadow:0 2px 0 #c0392b,2px 2px 0 #2a1206,-2px 2px 0 #2a1206,2px -2px 0 #2a1206,-2px -2px 0 #2a1206,0 5px 0 #2a1206,0 8px 14px rgba(0,0,0,.6)}
 /* partículas de cada venta, según el producto: vuelan a Puntos (en Aventura, a la caja) */
 .pp{position:absolute;z-index:2;pointer-events:none;will-change:transform,opacity;line-height:1}
 .pp-nota{font-family:Georgia,'Times New Roman',serif;font-weight:700;text-shadow:0 0 2px #2a1206,0 1px 0 #2a1206,1px 0 0 #2a1206,-1px 0 0 #2a1206,0 3px 5px rgba(0,0,0,.5)}
@@ -876,10 +888,13 @@ button.tag.red{background:var(--bermellon);border-color:#ffd75a;color:#fff3d0}
 .pp-vino{border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,#e0607a 0 12%,#9c1730 40%,#5a0716);box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .pp-caramelo img{width:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 .pp-letra{font-family:'Playfair Display',Georgia,serif;font-weight:900;color:#2a1206;text-shadow:0 0 2px #fff6e0,0 0 3px #fff6e0,1px 1px 0 #fff6e0,-1px -1px 0 #fff6e0}
+/* El mismo elemento sigue dando la posición, la escala y los tiempos al 3D. */
+#game>.caja[data-volumen],#fx>.pp-vuela[data-volumen]{opacity:0!important}
 .pp-vuela{object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
 /* caja de cartón: junta un producto de cada venta. Compu: arriba de las vidas, en la columna de la izquierda. Celular: a la izquierda de los contadores */
 #game>.caja{position:absolute;pointer-events:none;z-index:4}
-#game>.caja svg,.caja-items{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#game>.caja svg,.caja>img,.caja-items{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.caja>img{display:block;object-fit:fill;-webkit-user-drag:none;user-select:none}
 .caja-items img{position:absolute;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 #game>.caja.final{z-index:70;filter:drop-shadow(0 12px 16px rgba(0,0,0,.6))}
 .chispa{position:absolute;background:#FFE15C;border:3px solid #6B3510;box-sizing:border-box;pointer-events:none}
@@ -904,7 +919,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .access-switch{min-height:44px;font-size:17px}
 #modal>.card,#modal>.tapa{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
 .float.notice{max-width:min(270px,75vw);padding:7px 10px;border:1px solid #c9a04a;border-left:4px solid #a3121a;border-radius:6px;background:#fbf3dc;color:#301e14;text-shadow:none;white-space:normal;font:600 17px/1.25 var(--cond);text-align:center}
-@media (orientation:portrait),(max-width:599px){
+@media (orientation:portrait),(max-width:479px){
   #game>.tips{flex:none;width:auto;margin:6px 6.3% 4px;max-height:none}
   #game>.tips>.tutbox{width:100%}
   #game>.bottom{height:auto;min-height:72px;max-height:none;padding:3px 6% 6px;align-items:center;gap:4px}
@@ -918,14 +933,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
   #game.practice>.bottom{min-height:54px}
   #game.practice>.bottom .tag{min-height:46px;height:46px;max-width:210px;flex:none;width:58%;margin:auto}
 }
-@media (orientation:landscape) and (min-width:600px){
+@media (orientation:landscape) and (min-width:480px){
   #game>.tips{width:100%;max-height:none;align-self:center}
   #game>.tips>.tutbox .th{font-size:16px;padding:5px 8px}
   #game>.tips>.tutbox p{font-size:17px}
   #game>.bottom .tag{min-height:62px}
   #game>.bottom .tag,#game>.bottom .tag .lbl{font-size:clamp(15px,1.7vw,26px)}
 }
-@media (orientation:landscape) and (min-width:600px) and (max-height:500px){
+@media (orientation:landscape) and (min-width:480px) and (max-height:500px){
   #game{grid-template-rows:0 1fr auto auto auto auto auto; padding-bottom:6px}
   #game>.tips{grid-column:1/-1;grid-row:7;justify-self:stretch;width:auto;margin:5px 2% 0;align-self:end}
   #game>#board{grid-row:1/7;margin-bottom:4px}
@@ -953,12 +968,12 @@ html[data-motion="reduced"] .tutpic .swap img:first-child{opacity:0}
 .star-rules{width:100%;border-collapse:collapse;margin:12px 0;font:600 18px/1.4 var(--cond)}
 .star-rules th,.star-rules td{padding:7px;border-bottom:1px solid #c9a04a;text-align:left}
 .result-outcome{font-weight:700}
-@media (orientation:landscape) and (min-width:600px) and (min-height:501px){
+@media (orientation:landscape) and (min-width:480px) and (min-height:501px){
   #game>.tips>.bubble{flex-wrap:wrap}
   #game>.tips .rule-copy{flex-basis:100%}
   #game>.tips .rule-open{flex:1}
 }
-@media (orientation:landscape) and (min-width:600px) and (max-height:500px){
+@media (orientation:landscape) and (min-width:480px) and (max-height:500px){
   #game>#gameVidas{margin:48px auto 4px!important}
   #game>.vidabox .vh{width:32px;height:32px}
   #game>.hud{width:min(100%,160px);row-gap:8px}
@@ -1024,7 +1039,7 @@ html[data-text-size="large"] .journey-barrio .play-label{font-size:19px}
   html[data-text-size="large"] .journey-barrio .lvl b{font-size:26px}
   html[data-text-size="large"] .journey-barrio .play-label{font-size:17px}
 }
-@media (orientation:landscape) and (min-width:600px) {
+@media (orientation:landscape) and (min-width:480px) {
   #map>.top{width:100%;max-width:880px;margin-inline:auto;padding-inline:12px}
   #map #mapScroll:has(.journey-barrio){max-width:880px;margin:0 auto;padding-inline:12px}
   .journey-levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -1057,14 +1072,14 @@ summary:focus-visible{outline:3px solid #a3121a;outline-offset:2px;border-radius
 html[data-effects="light"] .it .bob,html[data-effects="light"] .vi .bob,html[data-effects="light"] .asocel *,html[data-effects="light"] .vidabox{animation:none!important}
 html[data-background="paused"] *,html[data-background="paused"] *::before,html[data-background="paused"] *::after{animation-play-state:paused!important}
 #game>.tips:not(:has(>:not([hidden]))){display:none}
-@media(orientation:portrait) and (max-height:600px),(max-width:599px) and (max-height:600px){
+@media(orientation:portrait) and (max-height:600px),(max-width:479px) and (max-height:600px){
   #home{padding-top:12px;padding-bottom:8px;gap:6px}
   #home>.top .sp{width:78%}
   #home .menu{width:85%;min-height:235px;aspect-ratio:auto;padding:12px 6px;flex-shrink:1}
   #home .modebtn{width:65%;min-height:44px}
   #home>.top .cfg{width:44px!important;height:44px!important}
 }
-@media(orientation:landscape) and (min-width:600px) and (max-height:500px){
+@media(orientation:landscape) and (min-width:480px) and (max-height:500px){
   #home{padding:8px 0;gap:5px}
   #home>.top .sp{height:52px}
   #home>.vidabox{position:absolute;left:calc(50% - 210px);top:90px;margin:0}
@@ -1103,13 +1118,13 @@ html[data-text-size="large"] #game>.tips .rule-copy{font-size:21px!important}
 #game.practice>.tips>.tutbox .th span{display:inline;color:#ffd9b0;font-size:14px}
 #game.practice>.tips>.tutbox p{font:500 19px/1.3 var(--cond);padding:10px 14px 12px}
 html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
-@media(orientation:portrait),(max-width:599px){
+@media(orientation:portrait),(max-width:479px){
   #home{padding-top:min(calc(12vh / var(--z)),calc(20vw / var(--z)))}
   #game>.bottom{height:auto;min-height:76px;padding:4px 6.3% 8px;gap:8px}
   #game>.bottom .tag{flex:1 1 0;max-width:none;padding:4px 2px!important}
   #game>.hud{min-height:70px}
 }
-@media(orientation:landscape) and (min-width:600px){
+@media(orientation:landscape) and (min-width:480px){
   #game>.bottom{min-height:0;height:auto;padding-top:0}
   #game>.bottom .tag{height:clamp(64px,calc(10vh / var(--z)),90px);min-height:64px;aspect-ratio:auto}
   #game>.tips .rule-copy{-webkit-line-clamp:3}
@@ -1131,7 +1146,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
   .card:has(#rMedal) .desglose>div{padding:4px 0;gap:5px}
   .card:has(#rMedal) .desglose span{font-size:16px;line-height:1.15}
 }
-@media(orientation:landscape) and (min-width:600px) and (max-height:600px){
+@media(orientation:landscape) and (min-width:480px) and (max-height:600px){
   .card:has(#rMedal){max-width:620px}
 }
 
@@ -1139,7 +1154,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
 #game:not(.practice)>.tips>.bubble:has(.rule-reserve){display:grid!important}
 #game>.tips .rule-copy{grid-area:1/1}
 #game>.tips .rule-reserve{visibility:hidden}
-@media (orientation:portrait),(max-width:599px){
+@media (orientation:portrait),(max-width:479px){
   #game:not(.practice)>.top{height:clamp(55px,7.4%,74px)}
   #game:not(.practice)>.hud{margin-bottom:20px;min-height:74px}
   #game:not(.practice)>.hud .stat.timer .k{font-size:15px;line-height:1}
@@ -1152,7 +1167,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
   #game:not(.practice) #gameVidas .vh{width:37px;height:37px}
   #game:not(.practice) #gameVidas .vt{font-size:15px}
 }
-@media (orientation:portrait) and (max-height:600px),(max-width:599px) and (max-height:600px) {
+@media (orientation:portrait) and (max-height:600px),(max-width:479px) and (max-height:600px) {
   /* El corazón ocupa el lugar del adorno superior sólo si el alto no alcanza. */
   #game:not(.practice)>#gameVidas:not([hidden]){position:absolute;inset:3px calc(7% + 50px) auto;height:46px;pointer-events:none}
   #game:has(>.top>.paid-hint-message)>#gameVidas{display:none!important}
@@ -1163,19 +1178,19 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
   html[data-text-size="large"] #game:not(.practice)>.tips .rule-copy{font-size:19px!important;line-height:1.27}
   #game:not(.practice)>.bottom .tag,#game>.bottom .tag .lbl{font-size:15px}
 }
-@media (orientation:landscape) and (min-width:600px){
+@media (orientation:landscape) and (min-width:480px){
   #game:not(.practice){grid-template-columns:minmax(0,1fr) min(calc(97.5vh / var(--z) * 1005 / 1058),calc(100% - 340px - clamp(24px,4vw,80px))) minmax(0,1fr)}
   #game:not(.practice)>.hud,#game:not(.practice)>.tips,#game:not(.practice)>.bottom{max-width:100%}
   #game:not(.practice)>.bottom{align-self:center}
 }
-@media (orientation:landscape) and (min-width:600px) and (min-height:501px) and (max-height:720px) {
+@media (orientation:landscape) and (min-width:480px) and (min-height:501px) and (max-height:720px) {
   #game:not(.practice) #gameVidas{margin:52px auto 5px!important}
   #game:not(.practice) #gameVidas .vh{width:40px;height:40px}
   #game:not(.practice)>.hud{width: min(170px,100%);row-gap:8px}
   #game:not(.practice)>.hud .stat.timer .v{font-size:30px}
   #game:not(.practice)>.tips{grid-row:6!important;margin-top:8px}
 }
-@media (orientation:landscape) and (min-width:600px) and (max-height:500px){
+@media (orientation:landscape) and (min-width:480px) and (max-height:500px){
   #game:not(.practice) #gameVidas{margin:48px auto 2px!important}
   #game:not(.practice)>.tips{margin:3px 2% 0}
   #game:not(.practice)>.tips>.bubble{padding:4px 9px!important}
@@ -1198,7 +1213,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
 .sinvidas .reloj{display:block;margin:6px 0}
 .screen>.vidabox{border-radius:16px;background:rgba(7,15,37,.91);padding:2px 11px 3px 8px;
   box-shadow:inset 0 0 0 1px #dab465ac,0 2px 4px #0003;max-width:100%}
-@media (orientation:portrait),(max-width:599px){
+@media (orientation:portrait),(max-width:479px){
   #game>.hud #hTimeBox .k{font-size:clamp(13px,10cqw,15px)}
   #game>.hud:is(.sinlvl,.sinpts){min-height:clamp(73px,10vh,84px)}
   #game>.hud.sinlvl{padding:0 10%;grid-template-columns:1.35fr 1fr}
@@ -1210,7 +1225,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
   #game:not(.practice)>.bottom .tag{height:clamp(50px,8vh,64px);min-height:50px}
   #game.practice>.hud .stat.timer .v{font-size:26px}
 }
-@media (orientation:landscape) and (min-width:600px){
+@media (orientation:landscape) and (min-width:480px){
   #game>.hud .stat.timer{width:100%}
   #game>.hud.sinpts #hLvlBox,#game>.hud.sinlvl #hScoreBox{width:70%}
   #game>#gameVidas{width:fit-content;max-width:100%}
@@ -1219,7 +1234,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
   #game.practice>.bottom .tag{font-size:clamp(18px,1.65vw,29px)}
   #game .hud>.bar.est{margin-block:8px}
 }
-@media (orientation:landscape) and (min-width:600px) and (max-height:500px){
+@media (orientation:landscape) and (min-width:480px) and (max-height:500px){
   #game>#gameVidas .vt{font-size:14px;line-height:1.04}
   #game>.hud .stat.timer{aspect-ratio:2.04}
   #game>.hud.sinpts #hLvlBox,#game>.hud.sinlvl #hScoreBox{width:66%;aspect-ratio:1.86}
@@ -1307,7 +1322,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
   #home>#homeVidas .vk:has(+ .vt:not([hidden])),#home>#homeVidas .vt{align-self:center;white-space:normal;text-align:center;font-size:14px}
 }
 .card:has(#rRow,#rMedal) .body>p{text-wrap:balance}
-@media (orientation:portrait),(max-width:599px){
+@media (orientation:portrait),(max-width:479px){
   .card:has(#rRow,#rMedal) .sub{font-size:16px}
   .card:has(#rRow,#rMedal) .body>p,.card:has(#rRow,#rMedal) .btns .tag{font-size:clamp(16px,4.7vw,19px)}
   .card:has(#rRow,#rMedal) .btns .tag{white-space:normal;line-height:1.15;letter-spacing:.4px;padding-inline:6px}
@@ -1326,6 +1341,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
 #game.practice>.hud #hTimeBox .v { font-size:clamp(10px,11.5cqw,27px) }
 #rTime { font-variant-numeric:tabular-nums }
 #rTimeBox { min-width:120px }
+
 /* Una sola actualización sin transiciones al entrar o girar el dispositivo. */
 #board.reflow .it { transition:none }
 
@@ -1357,7 +1373,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
 #app #game>.bottom .tag { aspect-ratio:auto; background:url(skin/img/juego/boton.webp) 50% 50%/contain no-repeat }
 #app:has(#game:not(.off)) { background:#0b0f1e url(skin/img/juego/fondo.webp) 50% 50%/cover no-repeat }
 
-@media (orientation:portrait),(max-width:599px) {
+@media (orientation:portrait),(max-width:479px) {
   #app:has(#game:not(.off)) { max-width:max(440px,66vh) }
   #app #game { display:grid; grid-template:"volver vidas cont config" auto "gondola gondola gondola gondola" minmax(0,1fr)
     "ayuda ayuda ayuda ayuda" auto "botones botones botones botones" auto / 48px auto minmax(0,1fr) 48px;
@@ -1379,7 +1395,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
   #app #game>.bottom { grid-area:botones; min-height:0; height:auto; gap:6px; padding:4px 2px max(8px,env(safe-area-inset-bottom)) }
   #app #game>.bottom .tag { flex:1 1 0; max-width:170px; height:50px; min-height:50px }
 }
-@media (orientation:landscape) and (min-width:600px) {
+@media (orientation:landscape) and (min-width:480px) {
   #app #game { grid-template-columns:minmax(clamp(128px,16vw / var(--z),340px),1fr) minmax(0,var(--mueble,900px)) minmax(clamp(120px,15vw / var(--z),340px),1fr);
     column-gap:clamp(8px,calc(1.2vw / var(--z)),24px); padding:clamp(6px,calc(1.4vh / var(--z)),14px) clamp(8px,calc(1.2vw / var(--z)),24px) }
   #app #game>#board { grid-column:2; margin:0 }
@@ -1395,6 +1411,434 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
 }
 
 </style>
+<style id="carton">
+/* Cartón pintado (lote Codex u4): ventanas, sus botones, persiana de cierre y mapa de Aventura.
+   Misma forma y lugar que el original; solo cambia el material. */
+#modal .card,#modal .tapa{background:none;border:18px solid transparent;border-image:url(skin/img/carton/mapa-casilla.webp) 64 fill / 18px stretch;
+  border-radius:0;box-shadow:none;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))}
+#modal .card .sign,#modal .tapa .mast{background:none;border:9px solid transparent;border-image:url(skin/img/carton/boton-rojo.webp) 42 fill / 9px stretch;
+  border-radius:0;box-shadow:none}
+#modal button.tag{background:none;border:9px solid transparent;border-image:url(skin/img/carton/boton-azul.webp) 42 fill / 9px stretch;
+  border-radius:0;box-shadow:none;color:#ffe08a;text-shadow:0 1px 0 #070d20}
+#modal button.tag.red{border-image-source:url(skin/img/carton/boton-rojo.webp);color:#fff4cd;text-shadow:0 1px 0 #4a0c08}
+#modal button.tag:disabled{filter:grayscale(.6) brightness(.85)}
+#board .cierre{background:url(skin/img/carton/persiana-cierre.webp) 50% 50%/100% 100% no-repeat;box-shadow:inset 0 6px 10px rgba(0,0,0,.45),0 8px 16px rgba(0,0,0,.55)}
+#board .cierre .cierre-filete,#board .cierre .cierre-barra{display:none}
+.cierre-cartel{background:url(skin/img/carton/cartel-rojo.webp) 0 0/100% 100% no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 .3em .4em rgba(0,0,0,.55))}
+.cierre.win .cierre-cartel{background:url(skin/img/carton/mapa-casilla-azul.webp) 0 0/100% 100% no-repeat}
+.journey-barrio{background:none;border:14px solid transparent;border-image:url(skin/img/carton/mapa-barrio.webp) 36 64 fill / 14px 24px stretch;
+  border-radius:0;box-shadow:none;filter:drop-shadow(0 4px 4px rgba(7,13,32,.6))}
+.journey-barrio .lvl{background:none;border:7px solid transparent;border-image:url(skin/img/carton/mapa-casilla-azul.webp) 60 fill / 7px stretch;border-radius:0;box-shadow:none}
+.journey-barrio .lvl.lock{background:none;border:7px solid transparent;border-image:url(skin/img/carton/mapa-casilla.webp) 60 fill / 7px stretch}
+.journey-barrio .lvl.aso{border:7px solid transparent;border-image:url(skin/img/carton/mapa-casilla.webp) 60 fill / 7px stretch}
+.journey-barrio .lvl.cur{background:none;border-color:transparent;border-image-source:url(skin/img/carton/mapa-casilla-roja.webp);box-shadow:none}
+#map>.top .sign{background:none;border:8px solid transparent;border-image:url(skin/img/carton/cinta-titulo.webp) 22 110 fill / 8px 40px stretch;border-radius:0;box-shadow:none}
+#map>.top .sign::before,#map>.top .sign::after{display:none}
+.tutpic .shutter .tag{top:76%}
+
+/* juego3d: íconos de cartón (Codex u7) en lugar de los dibujados con líneas */
+.iconbtn.cfg svg.icon,#btnHome svg.icon,#btnMap svg.icon,svg.icon:has(> rect[y="11"][width="14"]){stroke:none!important;fill:none!important;background:center/contain no-repeat}
+.iconbtn.cfg svg.icon>*,#btnHome svg.icon>*,#btnMap svg.icon>*,svg.icon:has(> rect[y="11"][width="14"])>*{display:none}
+.iconbtn.cfg svg.icon{background-image:url(skin/img/carton/icono-engranaje.webp)}
+#btnHome svg.icon,#btnMap svg.icon{background-image:url(skin/img/carton/icono-volver.webp)}
+svg.icon:has(> rect[y="11"][width="14"]){background-image:url(skin/img/carton/icono-candado.webp)}
+</style>
+<style id="ui-p2">
+/* =====================================================================
+   INTERFAZ «Mínima y limpia» (propuesta 2 aprobada por Santi, 20/12/2026; arte/v3/ui_propuestas/p2).
+   La escena 3D es la protagonista: textos Satoshi crema sobre la escena, pastillas crema o con borde fino,
+   íconos de línea, sin marcos ni carteles. Pisa lo visual de #skin y #carton; no cambia mecánicas ni textos.
+   ===================================================================== */
+:root{--crema:#f4ebdd;--tinta:#2a2320;--tinta2:#3b2e26;--acento:#c0392b;--sombra:0 1px 2px rgba(0,0,0,.6),0 0 12px rgba(0,0,0,.35);
+  --slab:'Satoshi','Segoe UI',system-ui,sans-serif;--cond:'Satoshi','Segoe UI',system-ui,sans-serif}
+body,button,#app{font-family:'Satoshi','Segoe UI',system-ui,sans-serif}
+/* fondo: la calle desenfocada también en vertical (sin el marco fileteado) */
+#app{background:#0b0f1e url(skin/img/juego/fondo.webp) 50% 50%/cover no-repeat}
+#app::before,#app::after{display:none!important}
+#game .stat .v,#game .stat .k,.lvl b,.float,.sect{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--crema)!important;filter:none!important}
+
+/* ---------- íconos de arriba: solo la línea ---------- */
+.iconbtn,#home>.top .cfg,#home>.top .cfg.ayuda{background:none!important;border:0!important;box-shadow:none!important;color:var(--crema)!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.iconbtn .icon,#home>.top .cfg .icon{opacity:1!important;width:64%!important;height:64%!important;stroke-width:1.7}
+.iconbtn.cfg svg.icon,#btnHome svg.icon,#btnMap svg.icon{background:none!important;stroke:currentColor!important}
+.iconbtn.cfg svg.icon>*,#btnHome svg.icon>*,#btnMap svg.icon>*{display:inline!important}
+
+/* ---------- título: K I O S C O ---------- */
+#home>.top .sp,#game>.top .sp{background:none!important;aspect-ratio:auto!important;height:auto!important;display:flex!important;align-items:center;justify-content:center}
+#home>.top .sp::before,#game>.top .sp::before{content:'KIOSCO';font:700 1em/1 'Satoshi',sans-serif;letter-spacing:.34em;margin-right:-.34em;color:var(--crema);text-shadow:var(--sombra)}
+
+/* ---------- vidas: pastilla crema con el corazón rojo ---------- */
+.vidabox,#map>.vidabox,#game>.vidabox,#home>#homeVidas{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap;justify-content:center;
+  background:var(--crema)!important;border:0!important;border-image:none!important;border-radius:999px!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;padding:.3em .95em .3em .4em!important;gap:.1em .45em!important;width:max-content!important;font-size:16px}
+.vidabox[hidden],#game>.vidabox[hidden]{display:none!important}
+.vidabox .vh,#map>.vidabox .vh,#game>.vidabox .vh,#home>#homeVidas .vh{width:1.7em!important;height:1.55em!important}
+.vidabox .vh img{filter:none!important}
+.vidabox .vh b,#map>.vidabox .vh b,#game>.vidabox .vh b,#home>#homeVidas .vh b{font:700 .82em/1 'Satoshi',sans-serif!important;color:#fff!important;text-shadow:none!important;padding:0 0 .12em!important}
+.vidabox .vk,.vidabox .vt{font:600 1em/1 'Satoshi',sans-serif!important;color:var(--tinta)!important;text-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+.vidabox .vt{font-weight:500!important;font-size:.85em!important;opacity:.75}
+.vidabox.cero .vh img{filter:grayscale(1) brightness(.8)!important}
+
+/* ---------- botones ---------- */
+button.tag{font-family:'Satoshi',sans-serif!important;text-transform:none!important;letter-spacing:0!important;text-shadow:none!important}
+#home .modebtn{background:var(--crema)!important;color:var(--tinta)!important;border:0!important;border-radius:999px!important;border-image:none!important;
+  box-shadow:0 3px 10px rgba(0,0,0,.25)!important;font-weight:700!important;aspect-ratio:auto!important;padding:0 1.1em!important}
+#home .modebtn:not(.red){background:var(--tinta2)!important;color:var(--crema)!important;box-shadow:0 0 0 2px var(--crema),0 3px 10px rgba(0,0,0,.25)!important}
+#home .note{color:var(--crema);text-shadow:var(--sombra);font:500 14px/1.3 'Satoshi',sans-serif;margin:0}
+#game>.bottom .tag,#game>.bottom .tag.red{background:rgba(20,14,10,.3)!important;border:2px solid var(--crema)!important;border-radius:999px!important;border-image:none!important;
+  color:var(--crema)!important;font:600 clamp(15px,calc(1.45vw / var(--z)),26px)/1 'Satoshi',sans-serif!important;aspect-ratio:auto!important;min-height:44px;padding:.6em 1em!important;
+  box-shadow:none!important;text-shadow:0 1px 2px rgba(0,0,0,.5)!important}
+#game>.bottom .tag .lbl,#game>.bottom .tag .lbl b,#game:not(.practice)>.bottom .tag .lbl{font:inherit!important;letter-spacing:0!important}
+#game>.bottom .tag:disabled{opacity:.55}
+
+/* ---------- contadores: texto sobre la escena ---------- */
+#game>.hud{display:flex!important;flex-direction:column;align-items:flex-start;gap:.9em!important;padding:0!important;height:auto!important}
+#game>.hud .stat,#game>.hud .stat.timer,#game>.hud .stat:last-child{background:none!important;border:0!important;box-shadow:none!important;aspect-ratio:auto!important;padding:0!important;
+  width:auto!important;height:auto!important;min-height:0!important;flex:none!important;container-type:normal!important;display:flex!important;flex-direction:row;align-items:baseline;gap:.35em;justify-content:flex-start}
+#game>.hud .stat.timer{flex-direction:column;align-items:flex-start;gap:.15em}
+#game>.hud .stat[hidden]{display:none!important}
+#game>.hud #hLvlBox{order:1!important}#game>.hud .stat.timer{order:2!important}#game>.hud #hScoreBox{order:3!important}#game>.hud>.bar{order:4!important}
+#game>.hud .stat .k{font:500 clamp(14px,calc(1.15vw / var(--z)),22px)/1.15 'Satoshi',sans-serif!important;text-transform:none!important;letter-spacing:0!important;text-shadow:var(--sombra)!important;text-align:left}
+#game>.hud .stat .v{font:600 clamp(18px,calc(1.45vw / var(--z)),28px)/1 'Satoshi',sans-serif!important;text-shadow:var(--sombra)!important}
+#game>.hud #hLvlBox .k,#game>.hud #hScoreBox .k{font-size:clamp(18px,calc(1.45vw / var(--z)),28px)!important;font-weight:500!important}
+#game>.hud .stat.timer .v{font-size:clamp(34px,calc(3.2vw / var(--z)),62px)!important;font-weight:600!important}
+#game>.hud .stat.timer.low .v,#game>.hud .stat.timer.zero .v{color:#ffb3a3!important}
+#game .hud>.bar,.bar{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:100%!important;align-self:stretch}
+.bar i{background:var(--crema)!important;height:2px!important;position:absolute!important;left:0;top:50%!important;transform:translateY(-50%)}
+#game .hud>.bar::before{content:'';position:absolute;left:0;right:0;top:50%;height:2px;transform:translateY(-50%);background:rgba(244,235,221,.35)}
+/* con estrellas, como el ejemplo aprobado: una línea crema de estrella a estrella (el número de movimientos ya dice cuántos quedan) */
+#game .hud>.bar.est::before{left:var(--ini,0%);right:calc(100% - var(--fin,100%));background:var(--crema)}
+#game .hud>.bar.est i{opacity:0}
+#game .hud>.bar .mk.num b{display:none}
+#game .hud>.bar .mk.num svg{filter:none!important}
+#game .hud>.bar .mk.num svg *{fill:none!important;stroke:var(--crema)!important;stroke-width:1.4px!important}
+#game .hud>.bar .mk.num.off svg *{fill:none!important;opacity:.5}
+#game .hud>.bar .mk.off{filter:none!important}
+.order{background:none!important;box-shadow:none!important;color:var(--crema)!important;text-shadow:var(--sombra)}
+.order b{color:var(--crema)!important}
+#game .bubble,#game .tutbox{background:none!important;border:0!important;box-shadow:none!important;color:var(--crema)!important;text-shadow:var(--sombra)}
+#game .bubble *,#game .tutbox p{color:var(--crema)!important;font-family:'Satoshi',sans-serif!important;font-weight:500!important}
+#game .tutbox .th{background:none!important;color:var(--crema)!important;font-family:'Satoshi',sans-serif!important;font-weight:700!important;padding-left:0!important}
+#game .tutbox .th span{color:var(--crema)!important;opacity:.7}
+#game .tutbox p{padding-left:0!important}
+
+/* ---------- horizontal (PC) ---------- */
+@media (orientation: landscape) and (min-width:480px) {
+  #game::before{border:0!important;border-image:none!important;background:none!important}
+  #game>.top .sp{display:flex!important;position:absolute;left:50%;top:calc(3.6vh / var(--z));transform:translateX(-50%);width:auto!important;font-size:calc(4.6vw / var(--z));letter-spacing:0}
+  #game>.top .sp::before{letter-spacing:.27em;margin-right:-.27em}
+  #game>.top .iconbtn{top:calc(5.5vh / var(--z))!important;width:calc(4.4vw / var(--z))!important;height:calc(4.4vw / var(--z))!important;aspect-ratio:1!important}
+  #game>.top #btnMap{left:calc(4.2vw / var(--z))!important}
+  #game>.top #btnCfg{right:calc(4.2vw / var(--z))!important;left:auto!important}
+  /* frente 2: la góndola cabe en la boca del kiosco y el cartel queda siempre a la vista (boca ≈ 1/3 del ancho, como el ejemplo) */
+  #game>#board{position:absolute!important;grid-column:auto!important;grid-row:auto!important;left:31.41%!important;width:35.11%!important;top:34.66%!important;height:55.62%!important;margin:0!important}   /* toda la boca del kiosco, con margen chico y parejo */
+  #game>.hud #hTimeBox .k br{display:none}
+  #game>.hud,#game>.bar,#game>.order,#game>.tips{justify-self:start!important;margin-left:calc(5vw / var(--z))!important;width:calc(22vw / var(--z))!important;max-width:none!important}
+  #game>.hud{gap:calc(1.6vh / var(--z))!important}
+  #game>.hud #hLvlBox .k,#game>.hud #hScoreBox .k,#game>.hud #hLvlBox .v,#game>.hud #hScoreBox .v{font-size:calc(2.15vw / var(--z))!important}
+  #game>.hud #hTimeBox .k{font-size:calc(1.75vw / var(--z))!important}
+  #game>.hud .stat.timer .v{font-size:calc(4.4vw / var(--z))!important}
+  #game .hud>.bar{height:calc(2.6vw / var(--z))!important;margin-top:calc(1vh / var(--z))!important}
+  #game .hud>.bar .mk{width:calc(2.6vw / var(--z))!important;height:calc(2.6vw / var(--z))!important}
+  #game>.tips,#game>.tips *{font-size:calc(1.65vw / var(--z))!important;line-height:1.3!important}
+  #game>.top .iconbtn .icon{width:78%!important;height:78%!important}
+  #game>#gameVidas{justify-self:start!important;align-self:end;margin:0 0 calc(2vh / var(--z)) calc(5vw / var(--z))!important;font-size:calc(2.15vw / var(--z))!important;
+    background:none!important;box-shadow:none!important;padding:0!important}
+  #game>#gameVidas .vk,#game>#gameVidas .vt{color:var(--crema)!important;text-shadow:var(--sombra)!important;font-weight:500!important}
+  #game>#gameVidas .vh{width:2.2em!important;height:2em!important}
+  #game>#gameVidas .vh b{font-size:1em!important}
+  #game>.bottom{justify-self:start!important;margin-left:calc(-6.3vw / var(--z))!important;margin-top:calc(3vh / var(--z))!important;width:calc(20.5vw / var(--z))!important;gap:calc(3vh / var(--z))!important}
+  #game>.bottom .tag,#game>.bottom .tag.red{height:calc(4.9vw / var(--z))!important;font-size:calc(2.25vw / var(--z))!important;padding:0 .8em!important;border-width:2.5px!important}
+  #home{padding-right:calc(26vw / var(--z))!important;padding-top:calc(14vh / var(--z))!important;gap:calc(3vh / var(--z))!important}
+  #home>.top .sp{font-size:calc(8.5vh / var(--z))}
+  #home .menu{background:none!important;aspect-ratio:auto!important;height:auto!important;gap:calc(2vh / var(--z))!important;padding:0!important}
+  #home .modebtn{width:auto!important;min-width:calc(46vh / var(--z));height:calc(8.8vh / var(--z))!important;font-size:calc(4.6vh / var(--z))!important}
+  #home>#homeVidas{font-size:calc(2.7vh / var(--z))}
+  #home>.top .cfg{left:auto!important;right:calc(3.5vw / var(--z));top:calc(5vh / var(--z))!important;width:calc(7.5vh / var(--z))!important}
+
+  /* juego (compu): columna izquierda y botones en el lugar del ejemplo aprobado arte/v4/frentes/f2 (1600 × 900: posiciones en % de la pantalla, tamaños en vw) */
+  #game>#gameVidas{position:absolute!important;grid-column:auto!important;grid-row:auto!important;left:6.56%!important;top:25.8%!important;margin:0!important;font-size:calc(2.6vw / var(--z))!important;gap:.2em!important;align-self:auto!important}
+  #game>.top .iconbtn{width:calc(4.47vw / var(--z))!important;height:calc(4.47vw / var(--z))!important;top:calc(5vh / var(--z))!important}
+  #game>.top #btnMap{left:calc(2.75vw / var(--z))!important}
+  #game>.top #btnCfg{right:calc(2.15vw / var(--z))!important;width:calc(4.2vw / var(--z))!important;height:calc(4.2vw / var(--z))!important;top:calc(5.25vh / var(--z))!important}
+  #game>.top .iconbtn .icon{width:100%!important;height:100%!important}
+  #game>#gameVidas .vh{width:2.1em!important;height:1.89em!important}
+  #game>.hud{position:static!important;display:block!important;margin:0!important;padding:0!important;height:0!important;width:auto!important}
+  #game>.hud .stat{position:absolute!important;grid-column:auto!important;grid-row:auto!important;left:7.06%!important;margin:0!important}
+  #game>.hud #hLvlBox{top:35.4%!important;gap:.3em!important}
+  #game>.hud #hLvlBox .k{margin-right:.3em!important}
+  #game>.hud #hScoreBox{top:35.4%!important;left:20%!important}
+  #game>.hud #hLvlBox .k,#game>.hud #hScoreBox .k,#game>.hud #hLvlBox .v,#game>.hud #hScoreBox .v{font-size:calc(2.63vw / var(--z))!important;line-height:1!important}
+  #game>.hud .stat.timer{top:42.1%!important;gap:0!important}
+  #game>.hud #hTimeBox .k{font-size:calc(1.98vw / var(--z))!important;line-height:1.15!important}
+  #game>.hud .stat.timer .v{font-size:calc(4.82vw / var(--z))!important;line-height:1!important}
+  #game .hud>.bar{position:absolute!important;grid-column:auto!important;grid-row:auto!important;left:7.1%!important;width:18.9%!important;top:calc(58.3% - 1.625vw / var(--z))!important;height:calc(3.25vw / var(--z))!important;margin:0!important}
+  #game .hud>.bar .mk{width:calc(3.3vw / var(--z))!important;height:calc(3.3vw / var(--z))!important}
+  #game>.order{position:absolute!important;grid-column:auto!important;grid-row:auto!important;left:7.06%!important;top:62%!important;margin:0!important;width:auto!important}
+  #game>.order,#game>.order *{font-size:calc(1.98vw / var(--z))!important}
+  #game>.order{display:flex!important;align-items:center;gap:.4em}
+  #game>.order[hidden]{display:none!important}
+  #game>.order>span{display:inline!important;text-transform:uppercase;letter-spacing:.06em}
+  #game>.order img{width:calc(2.6vw / var(--z))!important;height:calc(2.6vw / var(--z))!important}
+  #game>.tips{position:absolute!important;grid-column:auto!important;grid-row:auto!important;left:7.06%!important;top:64%!important;width:22.5%!important;margin:0!important}
+  #game>.tips .bubble{padding:0!important;margin:0!important}
+  #game:has(>.order:not([hidden]))>.tips{top:68%!important}
+  #game>.tips,#game>.tips *{font-size:calc(1.77vw / var(--z))!important;line-height:1.2!important}
+  #game>.bottom{position:absolute!important;grid-column:auto!important;grid-row:auto!important;left:71.7%!important;top:41.3%!important;width:20.75%!important;margin:0!important;gap:calc(4.8vh / var(--z))!important;display:flex!important;flex-direction:column!important}
+  #game>.bottom .tag,#game>.bottom .tag.red{height:calc(4.85vw / var(--z))!important;width:100%!important;font-size:calc(2.44vw / var(--z))!important;font-weight:500!important;margin:0!important}
+}
+/* ---------- vertical (celular) ---------- */
+@media not ((orientation: landscape) and (min-width:480px)) {
+  #home{padding-top:calc(9vh / var(--z))!important;gap:14px!important;padding-bottom:calc(5vh / var(--z))!important}
+  #home>.top .sp{font-size:min(calc(9vw / var(--z)),48px)}
+  #home>#homeVidas{font-size:17px}
+  #home .menu{background:none!important;aspect-ratio:auto!important;margin-top:auto!important;gap:14px!important;width:100%!important}
+  #home .modebtn{width:62%!important;height:54px!important;font-size:21px!important}
+  #home>.top .cfg{position:absolute!important;right:10px;top:10px;width:46px!important;height:46px!important}
+  #home{padding-top:calc(11vh / var(--z))!important}
+  /* juego (celular): todo en el lugar del ejemplo aprobado arte/v4/frentes/f2/f2_cel.png, ajustado al ancho de la pantalla.
+     Unidades cqw = 1 % del ancho del juego. Arriba (íconos, contadores, estrellas, caja) se mide desde arriba;
+     el kiosco, la ayuda y los botones, desde abajo. El kiosco 3D se encuadra igual en g3d.js. */
+  #game{container-type:size}
+  #game>.top .sp{font-size:clamp(20px,6vw,30px)}
+  #game>.top .iconbtn{position:absolute!important;top:1.7cqw!important;width:10cqw!important;height:10cqw!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important}
+  #game>.top #btnMap{left:5.7cqw!important;right:auto!important}
+  #game>.top #btnCfg{right:6.6cqw!important;left:auto!important}
+  #game>.top .iconbtn .icon{width:72%!important;height:72%!important}
+  #game>#gameVidas{position:absolute!important;left:11.8cqw!important;top:calc(11.3cqw + max(0px, 100cqh - 150cqw))!important;height:7.3cqw;margin:0!important;z-index:3;gap:.3em!important;
+    background:none!important;box-shadow:none!important;border:0!important;padding:0!important;font-size:4.2cqw!important}
+  #game>#gameVidas .vh{width:1.75em!important;height:1.6em!important}
+  #game>#gameVidas .vh b{font-size:.95em!important}
+  #game>#gameVidas .vk,#game>#gameVidas .vt{color:var(--crema)!important;text-shadow:var(--sombra)!important;font-weight:500!important}
+  #game>.hud{position:static!important;display:block!important;margin:0!important;padding:0!important;height:0!important}
+  #game>.hud .stat{position:absolute!important;top:calc(11.3cqw + max(0px, 100cqh - 150cqw))!important;height:7.3cqw!important;align-items:center!important;z-index:2}
+  #game>.hud #hLvlBox{left:38cqw!important;gap:.3em!important}
+  #game>.hud #hScoreBox{left:38cqw!important;top:calc(19.5cqw + max(0px, 100cqh - 150cqw))!important}
+  #game>.hud #hLvlBox .k,#game>.hud #hScoreBox .k,#game>.hud #hLvlBox .v,#game>.hud #hScoreBox .v{font-size:4.2cqw!important;font-weight:500!important}
+  #game>.hud .stat.timer{left:56cqw!important;flex-direction:row!important;gap:1.7cqw!important;border-left:1.5px solid rgba(244,235,221,.8)!important;padding-left:3.6cqw!important}
+  #game>.hud .stat.timer .k{font-size:3.55cqw!important;line-height:.86!important;font-weight:500!important;text-align:left!important}
+  #game>.hud .stat.timer .v{font-size:8.6cqw!important;line-height:1!important}
+  #game .hud>.bar{position:absolute!important;left:18.5cqw!important;top:calc(21.7cqw + max(0px, 100cqh - 150cqw))!important;width:41.6cqw!important;height:5.1cqw!important;margin:0!important;flex:none!important}
+  #game .hud>.bar .mk{width:7.6cqw!important;height:7.6cqw!important}
+  #game>.order{position:absolute!important;left:18.5cqw!important;top:calc(29cqw + max(0px, 100cqh - 150cqw))!important;margin:0!important}
+  #game>#board{position:absolute!important;left:18.06cqw!important;width:65.08cqw!important;height:58.18cqw!important;top:calc(100cqh - 89.65cqw)!important;margin:0!important;flex:none!important}
+  #game>.tips{position:absolute!important;left:8cqw!important;right:8cqw!important;bottom:11.5cqw!important;margin:0!important;text-align:center!important;font-size:4.23cqw!important;line-height:.97!important;font-weight:600!important}
+  #game>.tips .bubble,#game>.tips .rule-copy{display:block!important}
+  #game>.tips .rule-copy .fr{display:block}
+  #game>.tips .bubble *{font-weight:600!important}
+  #game>.tips *{text-align:center!important;font-size:inherit!important;line-height:inherit!important;margin-left:auto!important;margin-right:auto!important}
+  #game>.bottom{position:absolute!important;left:7.3cqw!important;bottom:4.4cqw!important;width:auto!important;margin:0!important;padding:0!important;display:flex!important;gap:3.1cqw!important;justify-content:flex-start!important;align-items:flex-end!important;height:auto!important;min-height:0!important}
+  #game>.bottom .tag,#game>.bottom .tag.red{height:6.9cqw!important;min-height:0!important;padding:0!important;font-size:4cqw!important;border-width:2px!important;flex:none!important;justify-content:center!important}
+  #game>.bottom #btnRetry{width:25.3cqw!important}
+  #game>.bottom #btnUndo{width:28.7cqw!important}
+  #game>.bottom #btnHint{width:24.4cqw!important}
+}
+/* ---------- ventanas, configuración, mapa (interfaz 2: crema sobre oscuro, pastillas de línea) ---------- */
+#modal{background:rgba(12,9,7,.58)!important}
+#modal .card,#modal .tapa{background:rgba(30,23,19,.93)!important;border:1.5px solid rgba(244,235,221,.8)!important;border-image:none!important;
+  border-radius:22px!important;box-shadow:0 18px 50px rgba(0,0,0,.5)!important;filter:none!important;color:var(--crema)!important;outline:0!important}
+#modal .card::before,#modal .card::after,#modal .tapa::before,#modal .tapa::after{display:none!important}
+#modal .card .sign,#modal .tapa .mast{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;padding:22px 22px 4px!important;margin:0!important}
+#modal .card .sign::before,#modal .card .sign::after,#modal .tapa .mast::before,#modal .tapa .mast::after{display:none!important}
+#modal .card .sign h1,#modal .tapa .mast h1,#modal .tapa h1{font:700 clamp(22px,3.2vh,32px)/1.15 var(--slab)!important;color:var(--crema)!important;text-shadow:none!important;letter-spacing:.02em!important;text-transform:none!important}
+#modal .card .sign .sub,#modal .tapa .sub{font:600 12px/1.3 var(--slab)!important;color:rgba(244,235,221,.68)!important;letter-spacing:.2em!important;text-transform:uppercase;text-shadow:none!important}
+#modal .card .body,#modal .tapa .body{background:none!important;color:var(--crema)!important}
+#modal .card,#modal .card *:not(svg):not(svg *),#modal .tapa,#modal .tapa *:not(svg):not(svg *){font-family:var(--slab)!important}
+#modal .card p,#modal .card li,#modal .card .body,#modal .card label,#modal .tapa p{color:var(--crema)!important;text-shadow:none!important}
+#modal .card hr,#modal .card .redline{border-color:rgba(244,235,221,.3)!important;background:rgba(244,235,221,.3)!important}
+#modal button.tag,#map button.tag:not(.lvl),#modal .tag.cfgbtn{background:rgba(20,14,10,.35)!important;border:2px solid var(--crema)!important;border-image:none!important;
+  border-radius:999px!important;box-shadow:none!important;color:var(--crema)!important;text-shadow:none!important;font-weight:600!important;filter:none!important}
+#modal button.tag::before,#modal button.tag::after,#map button.tag:not(.lvl)::before,#map button.tag:not(.lvl)::after{display:none!important}
+#modal button.tag.red,#map button.tag.red:not(.lvl){background:var(--crema)!important;color:var(--tinta)!important;border-color:var(--crema)!important}
+#modal button.tag:disabled{opacity:.45!important;filter:none!important}
+#modal button.tag .lbl,#modal button.tag b,#modal button.tag span{color:inherit!important;text-shadow:none!important}
+#modal .stars svg *{fill:none;stroke:var(--crema)}
+/* configuración */
+.sw{color:var(--crema)!important;font-weight:600!important}
+.sw i{background:rgba(244,235,221,.22)!important;box-shadow:none!important;border:1.5px solid rgba(244,235,221,.7)}
+.sw i::after{background:var(--crema)!important;box-shadow:none!important;top:2px!important;left:2px!important}
+.sw input:checked+i{background:rgba(244,235,221,.55)!important}
+.sw input:checked+i::after{background:#fff!important}
+.sndrow input[type=range]{accent-color:var(--crema)!important}
+.rec{color:var(--crema)!important}
+/* mapa de Aventura */
+#map>.top .sign{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;padding:0!important}
+#map>.top .sign h1{font:700 clamp(22px,4.2vh,40px) var(--slab)!important;letter-spacing:.3em!important;color:var(--crema)!important;text-shadow:var(--sombra)!important;text-transform:uppercase}
+.journey-barrio{background:rgba(30,23,19,.82)!important;border:1.5px solid rgba(244,235,221,.55)!important;border-image:none!important;border-radius:20px!important;filter:none!important;box-shadow:none!important}
+.journey-barrio::before,.journey-barrio::after{display:none!important}
+.journey-barrio,.journey-barrio *{font-family:var(--slab)!important;color:var(--crema)!important;text-shadow:none!important}
+.journey-barrio h2,.journey-barrio .dh,.journey-barrio .journey-summary{letter-spacing:.06em}
+.journey-barrio .lvl,.journey-barrio .lvl.lock,.journey-barrio .lvl.aso,.journey-barrio .lvl.done{background:rgba(20,14,10,.35)!important;border:1.5px solid rgba(244,235,221,.75)!important;border-image:none!important;border-radius:14px!important;box-shadow:none!important}
+.journey-barrio .lvl.lock{border-color:rgba(244,235,221,.3)!important;opacity:.8}
+.journey-barrio .lvl.cur,.journey-barrio .lvl.cur *{background:var(--crema)!important;color:var(--tinta)!important;border-color:var(--crema)!important}
+.journey-barrio .lvl.cur{border:2px solid var(--crema)!important;border-image:none!important}
+.journey-barrio .lvl::before,.journey-barrio .lvl::after{display:none!important}
+.journey-barrio .lvl .stars svg *{fill:none!important;stroke:var(--crema)!important}
+svg.icon:has(> rect[y="11"][width="14"]){background:none!important;stroke:rgba(244,235,221,.7)!important;fill:none!important}
+svg.icon:has(> rect[y="11"][width="14"])>*{display:inline!important}
+.iconbtn.cfg svg.icon,#btnHome svg.icon,#btnMap svg.icon{background:none!important;stroke:var(--crema)!important}
+.iconbtn.cfg svg.icon>*,#btnHome svg.icon>*,#btnMap svg.icon>*{display:inline!important}
+#map .vidabox{background:var(--crema)!important}
+#modal .hud.res .stat,#modal .hud.res .stat.timer,#modal .hud.res .stat.zero{background:none!important;border:1.5px solid rgba(244,235,221,.6)!important;border-image:none!important;border-radius:16px!important;box-shadow:none!important;color:var(--crema)!important}
+#modal .hud.res .stat::before,#modal .hud.res .stat::after{display:none!important}
+#modal .hud.res .stat .k,#modal .hud.res .stat .v{color:var(--crema)!important;text-shadow:none!important}
+#modal .desglose,#modal .desglose *{color:var(--crema)!important;background:none!important;border-color:rgba(244,235,221,.35)!important;text-shadow:none!important}
+#modal .stars svg *,#modal .stars svg path{fill:none!important;stroke:var(--crema)!important;stroke-width:1.5px!important}
+#modal .stars svg.on *,#modal .stars .on svg *,#modal .stars svg[data-on] *{fill:var(--crema)!important}
+.journey-barrio .plank,.journey-levels .plank,.journey-barrio .lvl+.plank{display:none!important}
+#map>.top .iconbtn{background:none!important;border:0!important;box-shadow:none!important;border-image:none!important}
+#map>.top .iconbtn::before,#map>.top .iconbtn::after{display:none!important}
+/* cartel de la persiana (cuenta, ¡Vendido!, Cerrado) en la línea de la interfaz 2 */
+.cierre-cartel,.cierre.win .cierre-cartel{background:rgba(30,23,19,.92)!important;border:1.5px solid rgba(244,235,221,.85)!important;border-radius:18px!important;filter:none!important;box-shadow:0 10px 30px rgba(0,0,0,.45)!important}
+.cierre-cartel,.cierre-cartel *{color:var(--crema)!important;text-shadow:none!important;font-family:var(--slab)!important}
+.cierre-cartel b,.cierre-cartel .num{font-weight:700!important}
+
+/* =====================================================================
+   HUD 3 y menú centrado (20/12/2026, pedido de Santi jugando): maqueta arte/v4/pulido/c_hud (Codex).
+   Bloques con estructura: vidas · tarjeta de nivel, movimientos y estrellas · ayuda · acciones.
+   Pastillas y tarjetas crema sólidas con tinta (como «Partida del día»); la ayuda en tarjeta oscura.
+   Mismos márgenes en todos los bordes. Pisa los lugares de ui_p2 (#app #game > … gana por especificidad).
+   ===================================================================== */
+#app{--card:var(--crema);--cardsh:0 3px 12px rgba(0,0,0,.28),0 1px 2px rgba(0,0,0,.25);--oscuro:rgba(38,30,26,.9)}
+/* foco: anillo redondo solo con teclado (nada de recuadros al tocar) */
+#app button:focus:not(:focus-visible){outline:none!important}
+#app .iconbtn:focus-visible{outline:2px solid var(--crema)!important;outline-offset:3px;border-radius:50%!important}
+#app .iconbtn{border-radius:50%!important;outline-color:transparent}
+
+/* ---------- menú ---------- */
+#app #home>#homeVidas{flex-wrap:nowrap!important;white-space:nowrap;align-items:center!important}
+#app #home>#homeVidas .vk,#app #home>#homeVidas .vt{margin:0!important;padding:0!important;line-height:1.1!important;align-self:center!important;transform:none!important}
+#app .vidabox .vt:not([hidden])::before{content:'·';margin:0 .45em 0 .05em;opacity:.6}
+#app #home .note{display:none}
+#app #home .note:not(:empty){display:block;background:rgba(38,30,26,.78)!important;color:var(--crema)!important;text-shadow:none!important;border-radius:999px;
+  padding:.38em 1em;font:500 15px/1.25 'Satoshi',sans-serif!important;width:max-content;max-width:100%;margin:-.2em auto .2em!important;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+/* ---------- mapa: los mismos íconos de línea que en el juego (sin círculo) y las vidas legibles ---------- */
+#app #map>.top .iconbtn,#app #map>.top button.tag.iconbtn{border:0!important;background:none!important;box-shadow:none!important}
+#app #map>.top .iconbtn .icon{width:78%!important;height:78%!important}
+#app #map>#mapVidas{font-size:clamp(15px,2.2vh,20px)!important;padding:.3em .95em .3em .45em!important}
+
+/* ---------- juego: piezas comunes ---------- */
+#app #game>.hud,#app #game>#gameVidas,#app #game>.order,#app #game>.tips,#app #game>.bottom{grid-column:auto!important;grid-row:auto!important}
+#app #game>.hud{background:var(--card)!important;border-radius:1.1em!important;box-shadow:var(--cardsh)!important;display:grid!important;align-items:center}
+#app #game>.hud .stat{position:static!important;margin:0!important;padding:0!important;border:0!important;background:none!important;height:auto!important;width:auto!important}
+#app #game>.hud .stat .k,#app #game>.hud .stat .v{color:var(--tinta)!important;text-shadow:none!important;-webkit-text-fill-color:currentColor}
+#app #game>.hud .stat.timer{display:contents!important}
+#app #game>.hud .stat[hidden],#app #game>.hud #hScoreBox[hidden]{display:none!important}
+#app #game>.hud .stat .k,#app #game>.hud .stat .v{text-align:left!important}
+#app #game>.hud #hLvlBox,#app #game>.hud #hTimeBox .k{justify-self:start!important}
+#app #game>.tips{text-wrap:pretty}
+#app #game>.hud #hTimeBox .k br{display:none}
+#app #game>.hud .stat.timer.low .v,#app #game>.hud .stat.timer.zero .v{color:#b3261e!important}
+#app #game .hud>.bar{position:relative!important;left:auto!important;top:auto!important;width:100%!important;justify-self:stretch!important;margin:0!important}
+#app #game .hud>.bar.est::before{background:var(--tinta)!important;height:1.5px}
+#app #game .hud>.bar::before{background:rgba(42,35,32,.25)}
+#app #game .hud>.bar .mk.num svg *{stroke:var(--tinta)!important;stroke-width:1.5px!important}
+#app #game .hud>.bar .mk.num.on svg *,#app #game .hud>.bar .mk.num:not(.off) svg *{fill:none!important}
+#app #game>#gameVidas{background:var(--card)!important;box-shadow:var(--cardsh)!important;border-radius:999px!important;display:grid!important;grid-template-columns:auto 1fr;align-items:center;column-gap:.45em!important;row-gap:0!important}
+#app #game>#gameVidas[hidden]{display:none!important}
+#app #game>#gameVidas .vh{grid-column:1!important;grid-row:1 / span 2!important}
+#app #game>#gameVidas .vk,#app #game>#gameVidas .vt{grid-column:2!important}
+#app #game>#gameVidas .vk,#app #game>#gameVidas .vt{color:var(--tinta)!important;text-shadow:none!important;text-align:left;white-space:nowrap}
+#app #game>#gameVidas .vk{font-weight:700!important}
+#app #game>#gameVidas .vt{font-weight:500!important;opacity:.8;font-size:.72em!important}
+#app #game>#gameVidas .vt::before{content:none!important}
+#app #game>#gameVidas:has(.vt[hidden]) .vh{grid-row:auto!important}
+#app #game>.tips{background:var(--oscuro)!important;border:1.5px solid rgba(244,235,221,.45)!important;border-radius:1em!important;box-shadow:var(--cardsh)!important;box-sizing:border-box}
+#app #game>.tips:empty{display:none!important}
+#app #game>.tips .bubble,#app #game>.tips .tutbox{padding:0!important;margin:0!important;background:none!important}
+#app #game>.tips *{color:var(--crema)!important;text-shadow:none!important;font-weight:500!important}
+#app #game>.order{background:var(--card)!important;color:var(--tinta)!important;text-shadow:none!important;border-radius:999px!important;box-shadow:var(--cardsh)!important;padding:.3em .9em .3em .7em!important;width:max-content!important}
+#app #game>.order *{color:var(--tinta)!important;text-shadow:none!important}
+#app #game>.order>span{font-weight:700!important;letter-spacing:.06em}
+#app #game>.bottom .tag,#app #game>.bottom .tag.red{background:var(--card)!important;color:var(--tinta)!important;border:0!important;box-shadow:var(--cardsh)!important;text-shadow:none!important;font-weight:700!important;justify-content:center!important;padding:0 .6em!important}
+#app #game>.bottom .tag:disabled,#app #game>.bottom .tag.blocked{filter:none!important;opacity:1!important;background:rgba(244,235,221,.78)!important;color:rgba(42,35,32,.5)!important;box-shadow:0 2px 6px rgba(0,0,0,.18)!important}
+#app #game>.bottom .tag:not(:disabled):hover{background:#fff6e8!important}
+#app #game>.bottom .tag .icon{display:none!important}
+#app #game>.bottom .tag *{color:inherit!important;text-shadow:none!important}
+#app #game>.top .iconbtn{color:var(--crema)!important}
+
+/* ---------- PC ---------- */
+@media (orientation: landscape) and (min-width:480px) {
+  #app #home{padding-right:0!important;padding-left:0!important;align-items:center!important;padding-top:calc(13vh / var(--z))!important}
+  #app #home .menu{align-items:center!important}
+  #app #home>#homeVidas{font-size:calc(2.5vh / var(--z))!important}
+  #app #home .note:not(:empty){font-size:calc(1.9vh / var(--z))!important}
+  #app #home>.top .cfg{right:3.5%!important}
+
+  #app #game>.top .iconbtn{top:calc(4.4vh / var(--z))!important;width:calc(3.6vw / var(--z))!important;height:calc(3.6vw / var(--z))!important}
+  #app #game>.top #btnMap{left:3.5%!important}
+  #app #game>.top #btnCfg{right:3.5%!important;left:auto!important}
+  /* columna izquierda: 3,5 % del borde, 22 % de ancho (deja aire hasta el marco del kiosco agrandado); bloques a 1,2 % de distancia */
+  #app #game>#gameVidas{position:absolute!important;left:3.5%!important;top:40.5%!important;width:22%!important;box-sizing:border-box;margin:0!important;
+    font-size:calc(1.55vw / var(--z))!important;padding:.42em 1em .42em .55em!important;justify-content:start!important;border-radius:1em!important}
+  #app #game>#gameVidas .vh{width:2em!important;height:1.8em!important}
+  #app #game>.hud{position:absolute!important;left:3.5%!important;top:calc(40.5% + 4.6vw / var(--z))!important;width:22%!important;height:auto!important;box-sizing:border-box;
+    padding:calc(1.05vw / var(--z)) calc(1.3vw / var(--z)) calc(.9vw / var(--z))!important;margin:0!important;
+    grid-template-columns:1fr auto;row-gap:calc(.35vw / var(--z))!important;column-gap:calc(1vw / var(--z))!important}
+  #app #game>.hud #hLvlBox{grid-column:1!important;grid-row:1!important;display:flex!important;gap:.3em!important;align-items:baseline}
+  #app #game>.hud #hLvlBox .k,#app #game>.hud #hLvlBox .v{font-size:calc(1.85vw / var(--z))!important;font-weight:700!important;line-height:1!important}
+  #app #game>.hud #hLvlBox .k{margin:0!important}
+  #app #game>.hud #hScoreBox{grid-column:1!important;grid-row:3!important;display:flex!important;gap:.3em}
+  #app #game>.hud #hScoreBox .k,#app #game>.hud #hScoreBox .v{font-size:calc(1.3vw / var(--z))!important}
+  #app #game>.hud #hTimeBox .k{grid-column:1!important;grid-row:2!important;font-size:calc(1.22vw / var(--z))!important;font-weight:500!important;line-height:1.1!important}
+  #app #game>.hud #hTimeBox .v{grid-column:2!important;grid-row:1 / span 2!important;font-size:calc(3.9vw / var(--z))!important;font-weight:700!important;line-height:.9!important;align-self:center}
+  #app #game .hud>.bar{grid-column:1 / span 2!important;grid-row:4!important;height:calc(2.3vw / var(--z))!important;margin-top:calc(.3vw / var(--z))!important}
+  #app #game .hud>.bar .mk{width:calc(2.3vw / var(--z))!important;height:calc(2.3vw / var(--z))!important}
+  #app #game>.order{position:absolute!important;left:3.5%!important;top:calc(40.5% + 17.4vw / var(--z))!important;font-size:calc(1.3vw / var(--z))!important}
+  #app #game>.order *{font-size:inherit!important}
+  #app #game>.order img{width:1.7em!important;height:1.7em!important}
+  #app #game>.tips{position:absolute!important;left:3.5%!important;top:calc(40.5% + 17.4vw / var(--z))!important;width:22%!important;margin:0!important;padding:calc(.85vw / var(--z)) calc(1.15vw / var(--z))!important}
+  #app #game:has(>.order:not([hidden]))>.tips{top:calc(40.5% + 21.1vw / var(--z))!important}
+  #app #game>.tips,#app #game>.tips *{font-size:calc(1.2vw / var(--z))!important;line-height:1.3!important}
+  /* acciones: columna derecha, sobre la puerta y la peluquería */
+  #app #game>.bottom{position:absolute!important;left:72%!important;width:20.5%!important;top:44%!important;margin:0!important;gap:calc(1.5vw / var(--z))!important;display:flex!important;flex-direction:column!important}
+  #app #game>.bottom .tag,#app #game>.bottom .tag.red{height:calc(4.2vw / var(--z))!important;width:100%!important;font-size:calc(1.8vw / var(--z))!important;margin:0!important}
+}
+
+/* ---------- celular ---------- */
+@media not ((orientation: landscape) and (min-width:480px)) {
+  #app #home .note:not(:empty){font-size:13px!important}
+  #app #game>.top .iconbtn{top:3.4cqw!important;width:10cqw!important;height:10cqw!important}
+  #app #game>.top #btnMap{left:4cqw!important}
+  #app #game>.top #btnCfg{right:4cqw!important}
+  /* fila de arriba: ← · vidas · ⚙ */
+  #app #game>#gameVidas{position:absolute!important;left:50%!important;top:3.4cqw!important;transform:translateX(-50%);height:auto!important;min-height:10cqw;box-sizing:border-box;margin:0!important;
+    font-size:4.3cqw!important;padding:.3em 1em .3em .45em!important;max-width:62cqw}
+  #app #game>#gameVidas .vh{width:1.8em!important;height:1.62em!important}
+  /* tarjeta: Nivel y estrellas | Movimientos restantes y el número */
+  #app #game>.hud{position:absolute!important;left:5cqw!important;right:5cqw!important;top:16.4cqw!important;width:auto!important;height:auto!important;margin:0!important;box-sizing:border-box;
+    padding:2.6cqw 4.5cqw 2.4cqw!important;grid-template-columns:minmax(0,1fr) auto auto;column-gap:3cqw!important;row-gap:1.2cqw!important}
+  #app #game>.hud #hLvlBox{grid-column:1!important;grid-row:1!important;display:flex!important;justify-content:center;gap:.3em!important;align-items:baseline}
+  #app #game>.hud #hLvlBox .k,#app #game>.hud #hLvlBox .v{font-size:5cqw!important;font-weight:700!important;line-height:1!important}
+  #app #game>.hud #hScoreBox{display:none!important}
+  #app #game .hud>.bar{grid-column:1!important;grid-row:2!important;height:6cqw!important}
+  #app #game .hud>.bar .mk{width:5.4cqw!important;height:5.4cqw!important}
+  #app #game>.hud #hTimeBox .k{grid-column:2!important;grid-row:1 / span 2!important;font-size:3.9cqw!important;font-weight:600!important;line-height:1.08!important;border-left:1.5px solid rgba(42,35,32,.35);padding-left:3.5cqw!important;align-self:center;display:block!important;padding-top:1.4cqw!important;padding-bottom:1.4cqw!important}
+  #app #game>.hud #hTimeBox .v{grid-column:3!important;grid-row:1 / span 2!important;font-size:10.5cqw!important;font-weight:700!important;line-height:.9!important}
+  #app #game>.order{position:absolute!important;left:50%!important;transform:translateX(-50%);top:37.6cqw!important;font-size:3.8cqw!important}
+  #app #game>.order *{font-size:inherit!important}
+  #app #game>.order img{width:1.6em!important;height:1.6em!important}
+  #app #game>.tips{position:absolute!important;left:5cqw!important;right:5cqw!important;top:37.6cqw!important;bottom:auto!important;padding:2.3cqw 4cqw!important;font-size:3.9cqw!important;line-height:1.25!important}
+  #app #game:has(>.order:not([hidden]))>.tips{top:47cqw!important}
+  #app #game>.tips *{font-size:inherit!important;line-height:inherit!important;font-weight:500!important}
+  /* acciones: tres pastillas iguales abajo */
+  #app #game>.bottom{position:absolute!important;left:5cqw!important;right:5cqw!important;bottom:4cqw!important;width:auto!important;display:flex!important;gap:3cqw!important;align-items:stretch!important}
+  #app #game>.bottom .tag,#app #game>.bottom .tag.red,#app #game>.bottom #btnRetry,#app #game>.bottom #btnUndo,#app #game>.bottom #btnHint{flex:1 1 0!important;width:auto!important;height:10.5cqw!important;font-size:4.3cqw!important;min-width:0!important}
+  #app #game>.hud #hTimeBox .k br{display:inline!important}
+  #app #game>.hud #hTimeBox .k{white-space:normal!important}
+}
+</style>
+<link rel='stylesheet' href='skin/pizarra/nuestro.css'>
+<link rel='stylesheet' href='skin/pizarra/diario.css'>
+<link rel='stylesheet' href='skin/pizarra/barrios.css'>
+<link rel='stylesheet' href='skin/pizarra/carton/mapa.css'>
+<link rel='stylesheet' href='skin/pizarra/interfaz.css'>
+<link rel='stylesheet' href='skin/pizarra/lectura.css'>
+<link rel='stylesheet' href='skin/pizarra/festejo/festejo.css'>
+<link rel='stylesheet' href='skin/pizarra/artesanal.css'>
+<link rel="preload" as="image" href="skin/pizarra/festejo/cinta.svg">
+<link rel="preload" as="image" href="skin/pizarra/festejo/centella.svg">
+<link rel="preload" as="image" href="skin/pizarra/festejo/rombo.svg">
 </head>
 <body>
 <div id="app">
@@ -1403,7 +1847,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
     <section id="home" class="screen">
       <div class="top"><div class="sp"></div>
         <button class="tag iconbtn cfg" id="homeCfg" aria-label="Configuración"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
-      <div class="vidabox" id="homeVidas"></div>
+      <div class="atril" role="group" aria-label="Kiosco"><div class="vidabox" id="homeVidas"></div>
       <div class="vitrina" id="vitA" aria-hidden="true"></div>
       <div class="menu">
         <button class="tag red modebtn" id="btnDia" aria-describedby="diaNote">Partida del día</button>
@@ -1411,13 +1855,13 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
         <button class="tag modebtn" id="btnAv" aria-describedby="avNote">Aventura</button>
         <p class="note" id="avNote"></p>
       </div>
-      <div class="vitrina" id="vitB" aria-hidden="true"></div>
+      </div><div class="vitrina" id="vitB" aria-hidden="true"></div>
     </section>
     <!-- MAPA DE NIVELES (Aventura) -->
     <section id="map" class="screen off">
       <div class="top">
         <button class="tag iconbtn" id="btnHome" aria-label="Volver al inicio">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H3M10 5l-7 7 7 7"/></svg>
         </button>
         <div class="sign"><h1>Aventura</h1></div>
         <button class="tag iconbtn cfg" aria-label="Configuración"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -1442,7 +1886,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
     <section id="game" class="screen off">
       <div class="top">
         <button class="tag iconbtn" id="btnMap" aria-label="Volver">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H3M10 5l-7 7 7 7"/></svg>
         </button>
         <button class="tag iconbtn cfg" id="btnCfg" aria-label="Configuración"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
@@ -2240,7 +2684,7 @@ const TUTORIAL_COPY = (() => {
     { n: 7, key: 'lives', title: 'Vidas en Aventura', text: 'Tenés 3 vidas. Perdés 1 si no ganás un nivel o si salís a medias. A las 00:00 recuperás todas.', sceneTitle: '3 vidas', alt: 'Tres corazones y la frase Todas a las 00:00.' }
   ];
   const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
-  return freeze({ version: '0.14.5', rules, mechanics, steps });
+  return freeze({ version: '0.15.0', rules, mechanics, steps });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TUTORIAL_COPY;
 
@@ -2324,7 +2768,7 @@ const ANIM = {diario:'sway',radio:'pulse',sifon:'wob',alfajor:'bob',mate:'wob',c
   caramelo:'pulse'};
 // piezas especiales (no son productos de la planilla): la caja y el caramelo
 const SPECIAL = { caja: 'Caja', caramelo: 'Caramelo' };
-const SPR = t => 'sprites/' + t + (SPECIAL[t] ? '.svg' : '.webp');
+const SPR = t => 'sprites/' + t + '.webp';   // juego3d: todas las imágenes salen de los modelos 3D (la caja y el caramelo también)
 const nameOf = t => NAMES[t] || SPECIAL[t];
 const COLORS = ['#74b9e6','#ffffff','#c2272d','#f2b632','#2f8a87'];
 // Glosario fijo (ver GDD, secciones 9.1 y 15.6). Cada cosa se nombra siempre igual: góndola (todos los estantes), estante,
@@ -2381,7 +2825,7 @@ function starLims(baseSeconds, level) {
   // Intentos iniciados en la edición anterior conservan sus metas originales.
   return { s3: Math.floor(baseSeconds * .65), s2: Math.floor(baseSeconds * .85), s1: baseSeconds };
 }
-const STAR = on =>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z" fill="${on ? '#f2b632' : 'rgba(0,0,0,.12)'}" stroke="${on ? '#8f5527' : '#6b4a2b'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const STAR = on =>`<svg viewBox="0 0 24 24" aria-hidden="true"${on ? ' class="on"' : ''}><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2 6.4 20.2l1.1-6.3L2.9 9.5l6.3-.9z" fill="${on ? '#f2b632' : 'rgba(0,0,0,.12)'}" stroke="${on ? '#8f5527' : '#6b4a2b'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 
 /* ---------- progreso ---------- */
 // tut: ya vio Cómo jugar; avIntro: ya vio la bienvenida de Aventura
@@ -2471,7 +2915,7 @@ const asociate = () => {
    Siempre lo pide el jugador con un botón que lleva el ícono de pantalla; nunca aparece solo.
    El botón de borde punteado es solo para probar (no aparece en Página/12): termina el anuncio en el acto y da el premio.
    Devuelve una promesa: true si se ganó el premio. Los Asociados nunca ven anuncios: reciben el premio directo. */
-const AD_ICO = '<svg class="adico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M10 8.3v5.4l4.6-2.7z" fill="currentColor"/><path d="M8 21h8"/></svg>';
+const AD_ICO = '<img class="adico" src="skin/img/carton/icono-anuncio.webp" alt="" aria-hidden="true" draggable="false">';   // juego3d: ícono de cartón (Codex u6)
 /* Primer lanzamiento en la App de Página/12: SIN anuncios (Santi Peñalver vía Joaco, Slack, 09/12/2026). Las vidas quedan; las recompensas por anuncio se van.
    Todo el código de anuncios queda guardado y apagado con ADS = false, porque más adelante van a volver. Para probarlo: ?ads=1 en el link (solo en la prueba). */
 const ADS = P12.prueba && /[?&]ads=1/.test(location.search);
@@ -3352,7 +3796,7 @@ const RESUME = (() => {
 /* ---------- Versión vidas: perfil local, vidas, ofertas y racha ----------
    Todo queda en este navegador (localStorage). El perfil permite ofrecer la invitación a asociarse
    cuando al jugador le va bien. Cada derrota en Aventura descuenta una vida independientemente del perfil. */
-const VIDA_IMG = 'skin/img/vidas/vida.webp';
+const VIDA_IMG = 'skin/img/vidas/vida-p2.svg';   // interfaz «Mínima y limpia» (20/12/2026); el corazón de cartón queda en vida.webp
 // la invitación dice siempre lo mismo, con los mismos números, en todos los carteles
 const OFERTA_TXT = ADS ? 'Asociate y jugá con 10 vidas y sin anuncios.' : 'Asociate y jugá con 10 vidas.';
 const sumaDias = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
@@ -3676,7 +4120,10 @@ var VIDAS = (() => {
       e.classList.toggle('cero', v.n === 0);
       e.setAttribute('aria-label', label);
       e.querySelector('b').textContent = v.n;
-      const vt = e.querySelector('.vt'); vt.hidden = !carga; vt.textContent = aviso;
+      const vt = e.querySelector('.vt'); vt.hidden = !carga;
+      // La tarjeta conserva el aviso completo para lectores de pantalla.
+      const corto = s === '#gameVidas' && typeof matchMedia === 'function' && matchMedia('(orientation:landscape) and (max-width:900px)').matches;
+      vt.textContent = carga && corto ? reloj(v.t - now) : aviso;
     });
   }
   setInterval(() => { if (!document.hidden) { latido(); pintar(); } }, 1000);
@@ -3757,6 +4204,37 @@ function ofertaTres(stars) {
     <div class="btns"><button class="tag red small" data-a="asociate">Asociate</button></div></div>`;
 }
 
+// Edición impresa. No genera otra partida ni altera la fecha elegida por la App.
+const IMPRENTA = (() => {
+  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const fecha = d => Number(d.slice(8,10)) + ' ' + meses[Number(d.slice(5,7))-1] + ' ' + d.slice(0,4);
+  const rotulo = (seccion, texto) => `<div class="rotulo">
+    <span class="marca">Página<span>/</span>12</span>
+    <span class="edicion"><strong>${seccion}</strong><span>${texto}</span></span></div>`;
+  const cabecera = (d,titulo) => `<header class="impreso">${rotulo('Partida del día',fecha(d))}<h1>${titulo}</h1></header>`;
+  function portada(L) {
+    // Sólo se muestran los titulares y las ilustraciones del catálogo local.
+    const pieza = Object.keys(HEADS).find(t => HEADS[t].includes(L.title));
+    const titular = pieza ? L.title : 'Abre el kiosco del barrio';
+    return `${rotulo('Partida del día',fecha(DIA.fecha()))}
+      <div class="noticia"><strong>${titular}</strong><img alt="" src="${SPR(pieza || 'diario')}"></div>
+      <div class="pie-tapa"><small class="pre">El kiosco abre en</small><b class="num"></b></div>`;
+  }
+  // El contenido es el de siempre: medalla, puntos y de dónde salen. Los récords no van en esta hoja.
+  function resultado({ titulo, dia: d, puntos, medalla, desglose = '', extra = '', btns, vivo = false }) {
+    return `${cabecera(d, titulo)}
+      <div class="body">
+        <div class="premio"${vivo ? ' id="rRow"' : ''}>
+          ${medalla ? DIA.medalHTML(medalla, false) : ''}
+          <div class="puntaje"><span>Puntos</span><b class="v"${vivo ? ' id="rScore"' : ''}>${puntos}</b></div>
+        </div>
+        ${desglose && `<div class="desglose">${desglose}</div>`}
+        ${extra}<div class="btns">${btns}</div>
+      </div>`;
+  }
+  return { fecha, portada, resultado };
+})();
+
 // Asociate de prueba: animación de bienvenida
 const ASOC = {
   debug() {
@@ -3823,6 +4301,7 @@ function buildMap() {
   }
   h += `<div class="mapfoot"><button class="tag" id="btnAll">${P.all ? 'Cerrar niveles (prueba)' : 'Abrir todos (prueba)'}</button><button class="tag" id="btnReset">Borrar progreso</button></div>`;
   box.innerHTML = h;
+  $('#map').dispatchEvent(new Event('armar-cuadras'));
   box.querySelectorAll('.lvl').forEach(b => b.onclick = () => { if (!b.disabled) startLevel(+b.dataset.n); });
   $('#btnProc').onclick = () => PROC.map();
   $('#btnAll').onclick = () => { P.all = !P.all; save(); buildMap(); };
@@ -3925,6 +4404,27 @@ function show(id) {
   if (id !== '#game' && G && (G.hintPending || G.hintShown)) clearHint();
   if (id !== '#game' && typeof SND !== 'undefined' && SND.scene) SND.scene();
   if (id !== '#game' && G && G.presentation) G.presentation.cancel();
+  // La cámara se acerca durante el cambio de pantalla, sin demorar la cuenta ni el toque.
+  const desdePlaza = !$('#home').classList.contains('off');
+  const desdeMapa = !$('#map').classList.contains('off');
+  if (desdePlaza && id !== '#home') window.__ciudad?.acercar?.();
+  if (id === '#game' && desdeMapa && !ARTE.rm() && G?.mode === 'av') {
+    const mapa = $('#map'), nivel = mapa.querySelector('.lvl[data-n="' + G.n + '"]');
+    if (nivel && mapa.animate) {
+      const a = mapa.getBoundingClientRect(), b = nivel.getBoundingClientRect();
+      const x = (b.left + b.width/2 - a.left) / a.width, y = (b.top + b.height/2 - a.top) / a.height;
+      if (x>0 && x<1 && y>0 && y<1) {
+        mapa.style.transformOrigin = x*100 + '% ' + y*100 + '%';
+        mapa.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.19)',opacity:0}],
+          {duration:320,easing:'cubic-bezier(.4,0,.55,1)',id:'hacia-local'});
+      }
+    }
+  }
+  if (id === '#map') {
+    const mapa = $('#map');
+    mapa.getAnimations?.().filter(a=>a.id==='hacia-local').forEach(a=>a.cancel());
+    mapa.style.transformOrigin = '';
+  }
   ['#home', '#map', '#game'].forEach(s => $(s).classList.toggle('off', s !== id));
   UI_FOCUS.sync();
   if (VIDAS) requestAnimationFrame(VIDAS.pintar);
@@ -3942,6 +4442,7 @@ function startLevel(n, quiet, Lobj, mode, restoring = false) {
   if (typeof SND !== 'undefined' && SND.scene) SND.scene();
   if (G && G.presentation) G.presentation.dispose();
   if (G) { clearTimeout(G.endT); clearHint(); clearSel(); }
+  FX.resetCombo();
   drag = null;
   if (TEST && !Lobj) { TEST.att = TEST.att || {}; TEST.att[n] = (TEST.att[n] || 0) + 1; }
   const L = Lobj || LEVELS[n - 1];
@@ -4013,10 +4514,10 @@ function buildTimeBar() {
   G.barK = [[0, 0], [anchors[1], 28], [anchors[2], 52], [L.seconds, 100]];
   [1, 2, 3].forEach(k => {
     const p = [6, 28, 52][k - 1], medal = mode === 'dia';
-    const icon = medal ? MEDAL_SVG(['bronze', 'silver', 'gold'][k-1]) : STAR_ORO();
+    const icon = medal ? insignia(['bronze', 'silver', 'gold'][k-1]) : STAR_ORO();
     const label = medal ? '' : '<b>' + k + '</b>';
     bar.insertAdjacentHTML('beforeend', '<span class="mk ' + (medal ? 'med' : 'num') +
-      '" data-s="' + k + '" style="left:' + p + '%" aria-hidden="true">' + icon + label + '</span>');
+      '" data-s="' + k + '" style="left:' + p + '%;--p:' + p + '%" aria-hidden="true">' + icon + label + '</span>');
   });
 }
 function clockHud() {
@@ -4083,24 +4584,52 @@ function goMap() {
 
 /* La góndola llena la pantalla sin deformar el arte (24/12/2026). El cubículo mide 868 × 624:
    el estante puede ser más bajo que el dibujo (se recorta por arriba), nunca más alto. */
+// La boca del kiosco crece con la cantidad de filas: primero sale de pantalla el cartel y después el toldo.
+// Así los estantes conservan un tamaño cómodo para tocar en los niveles de siete filas y rotativa.
+function medirBoca(rows, wide) {
+  const game = $('#game'), board = $('#board'), gw = game?.clientWidth, gh = game?.clientHeight;
+  if (!gw || !gh || !board.style?.setProperty) return;
+  const lim = (a, x, b) => Math.max(a, Math.min(b, x));
+  let w, h, pie;
+  if (wide) {
+    const bajo = gh < 500;
+    pie = gh * (bajo ? .035 : .054);
+    const tope = gh - pie - gh * (bajo ? .05 : .08);
+    h = Math.min(tope, Math.max(lim(gh * .5562, gw * .46, gh * .632), rows * gh * .111));
+    w = lim(gw * .3, 3 * h / rows / .46 + 24, Math.min(gw * .44, gh * .72));
+    h = Math.max(h, Math.min(tope, w * .8));
+  } else {
+    let fin = 0;
+    document.querySelectorAll('#game>.hud,#game>.tips').forEach(p => { if (p.offsetHeight) fin = Math.max(fin, p.offsetTop + p.offsetHeight); });
+    pie = gw * (G.mode === 'tut' ? .21 : rows > 5 ? .265 : .3147);
+    const libre = gh - pie - fin - 16;
+    w = lim(gw * .7, 3 * libre / rows / .42, gw * .955);
+    h = Math.min(libre, Math.max(w * .91, rows * w * .19));
+  }
+  const px = { ancho: w, alto: h, izq: (gw - w) / 2, arriba: gh - pie - h };
+  for (const k in px) { const v = Math.round(px[k]) + 'px'; if (board.style.getPropertyValue?.('--boca-' + k) !== v) board.style.setProperty('--boca-' + k, v); }
+}
 function layout() {
   const ESTANTE = { alto: .58, bajo: .53, muyBajo: .46, base: .08, fondo: .05, max: 340, min: 90 };   // proporciones sobre el ancho del estante
   const { cols } = G.L, rows = G.L.rows + (G.nb ? 1 : 0);
-  const board = $('#board'), H = board.clientHeight;
+  const board = $('#board'), wide = typeof matchMedia === 'function' && !!matchMedia('(orientation: landscape) and (min-width:480px)')?.matches;
+  medirBoca(rows, wide);
+  const H = board.clientHeight, vol = !!document.documentElement?.classList?.contains('g3d');
   board.classList?.toggle('dense', rows >= 4);
+  // En 3D la rotativa se apoya en una prensa con rodillos, debajo de los pliegos.
+  const prensa = vol && G.nb ? Math.round(Math.min(26, Math.max(11, H * .034))) : 0;
   // La cinta sobresale 6 px por debajo del estante incluso si el rótulo se oculta.
   const label = G.nb && $('#beltlabel'), labelGap = 12;
-  const HH = H - (G.tipH || 0) - (label ? (label.offsetHeight === 0 ? 6 : (label.offsetHeight || 18) + labelGap) : 0);
-  const wide = typeof matchMedia === 'function' && !!matchMedia('(orientation: landscape) and (min-width: 600px)')?.matches;
+  const HH = H - (G.tipH || 0) - prensa - (label ? (label.offsetHeight === 0 ? 6 : (label.offsetHeight || 18) + labelGap) : 0);
   // Los costados fileteados van sólo en horizontal, en su proporción. En vertical ese ancho es para los productos.
-  const fx = wide ? Math.round(HH * .0604) : 3, fy = wide ? 6 : 4, gx = HH / rows < 60 ? 2 : wide ? 4 : 3, gy = gx;
+  const fx = vol ? 4 : wide ? Math.round(HH * .0604) : 3, fy = wide ? 6 : 4, gx = HH / rows < 60 ? 2 : wide ? 4 : 3, gy = gx;
   const rowH = (HH - 2 * fy - (rows - 1) * gy) / rows;
-  const wanted = Math.min(ESTANTE.max, Math.max(ESTANTE.min, rowH / (rowH < 60 ? ESTANTE.muyBajo : ESTANTE.bajo)));
+  const wanted = Math.min(ESTANTE.max, Math.max(ESTANTE.min, rowH / (vol ? .42 : rowH < 60 ? ESTANTE.muyBajo : ESTANTE.bajo)));
   const total = w => cols * w + (cols - 1) * gx + 2 * fx;
   $('#game')?.style?.setProperty?.('--mueble', Math.ceil(total(wanted)) + 'px');
   const W = board.clientWidth;
   const shelfW = Math.max(1, Math.min(wanted, (W - total(0)) / cols));
-  const shelfH = Math.max(1, Math.min(rowH, shelfW * ESTANTE.alto));
+  const shelfH = Math.max(1, Math.min(rowH, shelfW * (vol ? .8 : ESTANTE.alto)));
   const iw = shelfW * .985 / 3, vw = iw * .96, plank = shelfW * ESTANTE.base;
   const ih = Math.max(1, Math.min(iw * 1.55, shelfH - plank - Math.max(1, shelfW * .012)));
   const ox = (W - total(shelfW)) / 2 + fx, mh = rows * shelfH + (rows - 1) * gy, oy = Math.max(fy, (HH - mh) / 2);
@@ -4118,6 +4647,7 @@ function layout() {
     G.geo.beltY = oy + G.L.rows * (shelfH + gy);
     Object.assign($('#beltbar').style, { top: (G.geo.beltY + shelfH - 12) + 'px' });
     Object.assign(label.style, { top: (G.geo.beltY + shelfH + labelGap) + 'px' });
+    G.geo.altoPrensa = prensa;
   }
   G.shelfEls.forEach((d, i) => {
     const r = shelfRect(i);
@@ -4395,16 +4925,20 @@ let dropPreview = null;
 function clearDestination() {
   if (!dropPreview) return;
   dropPreview.shelf.classList.remove('target');
+  delete dropPreview.shelf.dataset.hueco;
+  dropPreview.shelf.style.removeProperty?.('--centro-hueco');
   dropPreview = null;
 }
 function previewDestination(i, s) {
   const shelf = s >= 0 ? G?.shelfEls[i] : null;
-  if (shelf === dropPreview?.shelf) return;
+  if (shelf === dropPreview?.shelf && s === dropPreview?.slot) return;
   clearDestination();
   if (!shelf) return;
   G.dismissTouch?.();
   shelf.classList.add('target');
-  dropPreview = { shelf };
+  shelf.dataset.hueco=String(s);
+  shelf.style.setProperty?.('--centro-hueco', ((G.geo.pad + (s+.5+(1-s)*.047)*G.geo.iw)/G.geo.shelfW*100)+'%');
+  dropPreview = { shelf, slot:s };
 }
 
 function selectProduct(el, how) {
@@ -4505,7 +5039,7 @@ $('#board').addEventListener('pointermove', e => {
   }
   const el = els.get(drag.it.id);
   if (!liveFrontItem(el, drag.it)) { cancelDrag(); return; }
-  if (!drag.moved) { drag.moved = true; selectProduct(el, 'arrastre'); el.classList.add('drag'); }
+  if (!drag.moved) { drag.moved = true; selectProduct(el, 'arrastre'); el.dataset.puntero=drag.pointerType; el.classList.add('drag'); }
   el.style.transform = `translate(${p.x - G.geo.vw / 2}px,${p.y - G.geo.ih * .75}px) scale(1.15)`;
   el.lx = p.x - G.geo.vw / 2; el.ly = p.y - G.geo.ih * .75;
   previewAt(p);
@@ -4656,8 +5190,8 @@ async function resolveShelf(i, g0, cause, layerDelay = 0) {
       if (G !== g0) return;
       const box = neighbors(i).some(j => G.sh[j].f.some(it => it && it.t === KE.BOX));
       SND.sale({ box });
-      burst(i);
-      ARTE.venta(trio, sold);
+      const venta = burst(i);
+      ARTE.venta(trio, sold, i, venta);
       trio.forEach(it => { const el = els.get(it.id); el.classList.remove('match'); el.classList.add('pop'); });
       const pts = G.L.pts || 100;   // en la Partida del día vale más si el nivel tiene mecánicas
       LOG('trio', { i, tipo: sold }); G.score += pts; G.m++; x.f = [null, null, null];
@@ -4763,7 +5297,7 @@ function unwrap(it) {
     p.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v + 20}px) rotate(${Math.random() * 300}deg)`, opacity: 0 }], { duration: 650 }).onfinish = () => p.remove();
   }
 }
-function burst(i) { FX.sale(i, ARTE.on()); }   // con el arte nuevo, las partículas del producto reemplazan los papelitos
+function burst(i) { return FX.sale(i, ARTE.on()); }   // con el arte nuevo, las partículas del producto reemplazan los papelitos
 function floatText(i, txt, notice = false) {
   const r = shelfRect(i), f = document.createElement('div'); f.className = 'float' + (notice ? ' notice' : ''); f.textContent = txt;
   if (notice) f.setAttribute('aria-hidden', 'true'); // El mismo mensaje se anuncia desde #gameStatus.
@@ -4931,7 +5465,8 @@ const MAP_SCROLL = (() => {
     const active = measure(box, current);
     const prior = current.previousElementSibling && measure(box, current.previousElementSibling);
     const start = prior && active.top + active.height - prior.top + 24 <= box.clientHeight ? prior.top : active.top;
-    const tile = level && measure(box, level);
+    const row = level?.closest('.row');
+    const tile = level && measure(box, row && row.offsetHeight + 12 <= box.clientHeight ? row : level);
     box.scrollTop = Math.max(0, start - 6, tile ? tile.top + tile.height + 8 - box.clientHeight : 0);
   }
   return { capture, place };
@@ -5254,13 +5789,13 @@ const FX = (() => {
   }
   MOTION.subscribe(reduced => { if (reduced) for (const stop of [...animations]) stop(); });
   const GOLD = ['#ffd75a', '#f2b632', '#fff3b0'], MIX = ['#c2272d', '#74b9e6', '#f2b632', '#ffffff', '#2f8a87'];
-  let live = 0, layer = null;
-  const lay = () => layer && layer.isConnected ? layer : (layer = Object.assign(document.createElement('div'), { id: 'fx' }), $('#app').appendChild(layer), layer);
+  let live = 0;
+  const lay = () => ARTE.fxLayer();
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pt = el => { const a = $('#app').getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: (r.left - a.left + r.width / 2) / Z, y: (r.top - a.top + r.height / 2) / Z, w: r.width / Z, h: r.height / Z }; };
   const shelfPt = i => G && G.shelfEls && G.shelfEls[i] ? pt(G.shelfEls[i]) : null;
   const add = (cls, css, kf, opt) => {
-    if (live > 140) return null;
+    if (live >= 140) return null;
     const d = document.createElement('div'); d.className = cls; Object.assign(d.style, css); lay().appendChild(d); live++;
     animate(d, kf, Object.assign({ fill: 'forwards' }, opt), () => { d.remove(); live--; });
     return d;
@@ -5299,15 +5834,48 @@ const FX = (() => {
       for (const stop of [...animations]) if (stop.game === game) { changed = true; stop(); }
       return changed;
     },
-    // El aro queda centrado sobre el trío, incluso en cadenas largas.
+    // La racha es visual. Nunca se comparte entre partidas ni suma puntos.
     sale(i, sinPapelitos) {
-      const now = performance.now();
-      combo = now - tCombo < 3000 ? combo + 1 : 1; tCombo = now;
-      const p = shelfPt(i); if (!p) return;
-      const c = Math.min(combo, 5);
-      ring(p, p.w * .82, c >= 3 ? '#fff3b0' : '');
-      if (!sinPapelitos) confetti(p, 8, { v: 50, cols: c >= 4 ? GOLD.concat(MIX) : MIX });
-      vib(c >= 3 ? 18 : 10);
+      const now=performance.now();
+      combo=now-tCombo<3000?Math.min(combo+1,5):1;
+      tCombo=now;
+      vib(combo>=3?18:10);
+      if(rm())return null;
+      const p=shelfPt(i);
+      if(!p)return null;
+      if(!sinPapelitos) {
+        ring(p,p.w*.82);
+        confetti(p,8,{v:50,cols:MIX});
+        return {racha:combo,p};
+      }
+      const ligero=ACCESS.get('lightEffects'), u=Math.min(p.w,p.h);
+      const n=ligero?2:2+Math.min(4,combo)*2;
+      for(let j=0;j<n;j++){
+        const a=2*Math.PI*j/n, lado=Math.cos(a);
+        const x=p.x+p.w*lado*.23, y=p.y+p.h*(.12+.11*Math.sin(a));
+        const d=u*(j%2 ? .092:.122), dx=p.w*lado*.18, dy=p.h*.103*Math.sin(a);
+        const f=[0,.26,.56,1].map(t=>({
+          transform:`translate(${dx*(2*t-t*t)}px,${dy*(2*t-t*t)}px) rotate(${(j%2 ? 1:-1)*95*t}deg) scale(${Math.sin(t*Math.PI)**.65})`,
+          opacity:t===1?0:1,offset:t
+        }));
+        add('centella',{left:x-d/2+'px',top:y-d/2+'px',width:d+'px',height:d+'px'},f,{duration:380+45*(j%3),easing:'ease-out'});
+      }
+      window.__g3d?.acento?.(G,i,combo);
+      return {racha:combo,p};
+    },
+    estela(a,dx,dy,alto,racha){
+      if(rm()||ACCESS.get('lightEffects'))return;
+      const n=3+racha;
+      // El mismo arco que recorre el producto, con un pequeño retardo.
+      for(let i=0;i<n;i++){
+        const t=(i+1)/(n+1), q=t*t*(3-2*t), e=q*q*(3-2*q);
+        const d=Math.min(18,a.w*.19)*(i%2 ? .65:1);
+        const x=a.x+dx*e, y=a.y+dy*e-Math.sin(Math.PI*q)*alto;
+        add('centella',{left:x-d/2+'px',top:y-d/2+'px',width:d+'px',height:d+'px'},
+          [{transform:'scale(.1)',opacity:0},{transform:'scale(1) rotate(20deg)',opacity:1,offset:.28},
+           {transform:'translateY(-6px) scale(.1) rotate(80deg)',opacity:0}],
+          {duration:238,delay:480*t+55,easing:'ease-out',fill:'both'});
+      }
     },
     layer(i, delay) {
       const game = G, shelf = G.sh[i], row = shelf.f, ids = row.slice();
@@ -5336,6 +5904,7 @@ const FX = (() => {
     nope(id) { const el = els.get(id); if (el) shake(el, 4); SND.play('movimiento-invalido'); },
     // deshacer: cada producto viaja de donde estaba a donde vuelve; lo que reaparece entra con un fundido
     undoBefore() {
+      FX.resetCombo();
       document.querySelectorAll('#board .new-layer').forEach(el => el.classList.remove('new-layer'));
       const m = new Map(); els.forEach((el, id) => m.set(id, el.getBoundingClientRect())); return m;
     },
@@ -5358,34 +5927,55 @@ const FX = (() => {
         animate(el, [{ opacity: 0, translate: '0 -16px' }, { opacity: 1, translate: '0 0' }], { duration: 320, delay: d, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'backwards' });
       });
     },
-    // góndola vacía: papelitos que bajan por los costados y un destello
+    // Papel plegado a los costados. El panel conserva el contraste desde el primer cuadro.
     win() {
       if (PRESENTATION.skipped(G)) return;
       SND.play('nivel-ganado');
       vib([20, 40, 30]);
       if (rm()) return;
-      const a = $('#app').getBoundingClientRect(), W = a.width / Z;
-      flash('rgba(255,236,150,.55)', .35);
-      for (let k = 0; k < fxCount(10); k++) {
-        const side = Math.random() < .5, x = side ? rnd(0, W * .22) : rnd(W * .78, W), sw = rnd(-30, 30);
-        add('fxp', { left: x + 'px', top: '-10px', background: MIX[k % MIX.length], width: rnd(8, 13) + 'px', height: rnd(6, 11) + 'px' },
-          [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${sw}px,${rnd(300, 520)}px) rotate(${rnd(200, 600)}deg)`, opacity: 1, offset: .8 }, { transform: `translate(${sw * 1.2}px,${rnd(520, 640)}px) rotate(700deg)`, opacity: 0 }],
-          { duration: rnd(300, 450), delay: rnd(0, 60), easing: 'ease-in' });
+      const marco=pt($('#app')), W=marco.w, H=marco.h;
+      const paleta=['#ebb23c','#c93c28','#45978b','#ffdf87','#f4edd4','#7db1b8'];
+      const u=Math.max(6,Math.min(16,W*.023,H*.022));
+      const total=fxCount(22);
+      for(let i=0;i<total;i++){
+        const lado=i%2 ? 1 : -1;
+        const x=W/2+lado*W*(W>1.4*H ? .205 : .404);
+        const dx=lado*W*(W>1.4*H ? rnd(.06,.266) : rnd(.027,.11));
+        const y=H*rnd(.25,.46), h=H*rnd(.05,.23);
+        const giro=rnd(140,440)*lado, fase=rnd(-2,2), w=rnd(.68,1.14)*u;
+        const f=[];
+        for(let j=0;j<=12;j++){
+          const t=j/12, v=1-(1-t)**2;
+          const a=dx*v+w*Math.sin(t*9+fase), b=H*.74*t*t-4*h*t*(1-t);
+          f.push({transform:`translate(${a}px,${b}px) rotate(${giro*t}deg) rotateX(${40+530*t}deg)`,
+            opacity:Math.min(1,t*9,(1-t)*5)});
+        }
+        add(i%5===0?'centella':'papel-fiesta',
+          {left:x+'px',top:y+'px',width:w+'px',height:w*(i%5===0?1:i%3===0?2.05:.74)+'px',
+           backgroundColor:paleta[i%paleta.length]},f,{duration:rnd(780,970),delay:rnd(0,104),easing:'linear'});
       }
+      window.__g3d?.acento?.(G,-1,3);
     },
-    // estrella: destello de rayos detrás; la tercera suelta papelitos de la tarjeta
+    // El reflejo sigue al SVG aunque la tarjeta esté bajando o cambie de escala.
     star(el, n, total) {
-      if (PRESENTATION.skipped(G)) return;
-      if (!el) return; SND.play('estrella-' + Math.min(3, n + 1)); const p = pt(el);
-      if (!rm()) add('fxrays', { left: p.x - 40 + 'px', top: p.y - 40 + 'px', width: '80px', height: '80px' },
-        [{ transform: 'scale(.3) rotate(0)', opacity: 1 }, { transform: 'scale(1.5) rotate(40deg)', opacity: 0 }], { duration: 650, easing: 'ease-out' });
-      confetti(p, 5, { cols: GOLD, v: 36, up: 20 });
-      if (n === 2 && total === 3) { const c = $('#modal .card'); if (c) { const q = pt(c); confetti({ x: q.x - q.w / 2, y: q.y - q.h / 2 + 20 }, 12, { v: 70, up: 60 }); confetti({ x: q.x + q.w / 2, y: q.y - q.h / 2 + 20 }, 12, { v: 70, up: 60 }); } }
+      if (!el || PRESENTATION.skipped(G)) return;
+      SND.play('estrella-' + Math.min(3, n + 1));
+      if(rm()) return;
+      const ligero=ACCESS.get('lightEffects');
+      [...el.parentElement.children].slice(0,total).forEach((estrella,i)=>{
+        const sombra='drop-shadow(0 1.5px .85px #51281147)';
+        animate(estrella,[
+          {transform:'scale(.86)',filter:sombra},
+          {transform:ligero?'scale(1.03)':'scale(1.13) rotate(-6deg)',offset:.37,filter:sombra+' brightness(1.25)'},
+          {transform:'scale(.98) rotate(2deg)',offset:.68,filter:sombra},
+          {transform:'scale(1)',filter:sombra}
+        ],{duration:410,delay:110+i*124,easing:ligero?'ease-out':'steps(7,end)',fill:'backwards'});
+      });
     },
     // medalla de la Partida del día: rayos; la plata suma papelitos y el oro más
     medal(el, m) {
       if (PRESENTATION.skipped(G)) return;
-      if (!el) return; SND.play(m === 'gold' ? 'estrella-3' : m === 'silver' ? 'estrella-2' : 'estrella-1'); const p = pt(el);
+      if (!el) return; SND.play(m === 'gold' ? 'estrella-3' : m === 'silver' ? 'estrella-2' : 'estrella-1'); const p = pt(el.querySelector('.insignia') || el);
       if (!rm()) add('fxrays', { left: p.x - 60 + 'px', top: p.y - 60 + 'px', width: '120px', height: '120px' },
         [{ transform: 'scale(.3) rotate(0)', opacity: 1 }, { transform: 'scale(1.6) rotate(40deg)', opacity: 0 }], { duration: 800, easing: 'ease-out' });
       if (m === 'silver') confetti(p, 12, { v: 70 });
@@ -5405,7 +5995,17 @@ const FX = (() => {
       }
       return 80;
     },
-    resetCombo() { combo = 0; }
+    resetCombo() {
+      combo = tCombo = 0;
+      window.__g3d?.acento?.(null);
+      // Frenar también el vuelo que pertenece a ARTE. Al deshacer,
+      // el inventario ya se restauró y la caja no debe volver a rebotar.
+      document.querySelectorAll('#fx .motiva,#fx .pp').forEach(el=>{
+        for(const anim of el.getAnimations())anim.cancel();
+        el.remove();
+      });
+      if(G) FX.skip(G);
+    }
   };
 })();
 /* ---------- Arte de taise.art (Drive: Kiosko/demo-completa, 11/12/2026), pasado al juego el 14/12 ----------
@@ -5497,7 +6097,9 @@ const CIERRE = (() => {
     if (restoring || !ARTE.on() || ARTE.rm()) return;
     const board = $('#board'); board.querySelectorAll('.cierre').forEach(e => e.remove());
     const c = document.createElement('div'); c.className = 'cierre cuenta'; c.style.transform = 'translateY(0)';
-    c.innerHTML = html('<div class="cierre-cartel" style="visibility:hidden"><small class="pre">El kiosco abre en</small><b class="num"></b></div>');
+    const diario = G.mode === 'dia';
+    const texto = diario ? IMPRENTA.portada(G.L) : '<small class="pre">El kiosco abre en</small><b class="num"></b>';
+    c.innerHTML = html(`<div class="cierre-cartel${diario ? ' portada' : ''}" style="visibility:hidden">${texto}</div>`);
     board.appendChild(c); medir(c); G.cuenta = true;
     const state = { game: G, c, timers: new Set(), started: false, done: false, unsubscribe: () => {} };
     opening = state;
@@ -5507,8 +6109,12 @@ const CIERRE = (() => {
     if (!state || state.game !== G || state.done) return;
     if (ARTE.rm()) { finishOpening(state, true); return; }
     SND.play('persiana-sube');
-    ARTE.animate(state.c, [{ transform: 'translateY(0)' }, { transform: 'translateY(-104%)' }],
-      { duration: RISE, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }, () => finishOpening(state, true));
+    ARTE.animate(state.c, [
+      {transform:'translateY(0)', easing:'cubic-bezier(.33,.02,.21,.98)'},
+      {transform:'translateY(-97%)',offset:.82,easing:'ease-out'},
+      {transform:'translateY(-94.5%)',offset:.91,easing:'ease-in-out'},
+      {transform:'translateY(-104%)'}],
+      { duration: RISE, easing: 'linear', fill: 'forwards' }, () => finishOpening(state, true));
     // Algunos navegadores no entregan onfinish al retirar una animación.
     later(state, () => finishOpening(state, true), RISE + 80);
   }
@@ -5540,10 +6146,15 @@ const CIERRE = (() => {
       }
       SND.play('tutorial-paso');
       const entry = n === 3;
-      ARTE.animate(sign, [{ transform: entry ? pose(0, -40) : pose(1) },
+      // La portada se queda quieta mientras corre la cuenta para poder leerla.
+      if (g0.mode === 'dia') {
+        if (entry) ARTE.animate(sign, [{transform:pose(.93,-3),opacity:.2},{transform:pose(1),opacity:1}],{ duration:240, easing:'ease-out' });
+      } else ARTE.animate(sign, [{ transform: entry ? pose(0, -40) : pose(1) },
         { transform: entry ? pose(1.12, 2) : pose(1.08, -3), offset: entry ? .6 : .3 },
         { transform: pose(1) }], { duration: entry ? 420 : 320, easing: 'ease-out' });
-      ARTE.animate(num, [{ transform: 'scale(0) rotate(-25deg)', opacity: 0 },
+      if (g0.mode === 'dia') {
+        ARTE.animate(num, [{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:160,easing:'ease-out'});
+      } else ARTE.animate(num, [{ transform: 'scale(0) rotate(-25deg)', opacity: 0 },
         { transform: 'scale(1.3) rotate(8deg)', opacity: 1, offset: .22 },
         { transform: 'scale(.92) rotate(-3deg)', offset: .38 },
         { transform: 'scale(1)', offset: .5 }, { transform: 'scale(1)', opacity: 1, offset: .84 },
@@ -5603,55 +6214,19 @@ const CIERRE = (() => {
 
 const CAJA = (() => {
   // dibujo de taise.art en un lienzo de 420 × 300: atrás (solapas y paredes de adentro) · productos · adelante (caras y solapas)
-  const SVG = `<svg class="caja-atras" viewBox="0 0 420 300" aria-hidden="true">
-  <defs>
-  <linearGradient id="cjIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b58a57"/><stop offset=".55" stop-color="#5e3d22"/><stop offset="1" stop-color="#2a170b"/></linearGradient>
-  <linearGradient id="cjIn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c7447"/><stop offset=".55" stop-color="#4a2f1a"/><stop offset="1" stop-color="#1f1108"/></linearGradient>
-  <linearGradient id="cjFb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c9a873"/><stop offset="1" stop-color="#ecd9b1"/></linearGradient>
-  <linearGradient id="cjFb2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#b8955f"/><stop offset="1" stop-color="#dcc497"/></linearGradient>
-  <clipPath id="cjRim"><path d="M78 118 212 70 346 118 212 166Z"/></clipPath></defs>
-  <path d="M78 122 212 74 186 12 40 62Z" fill="#7a2115"/>
-  <path d="M78 118 212 70 186 8 40 58Z" fill="url(#cjFb)" stroke="#2b160a" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M92 106 190 71 176 36 60 77" fill="none" stroke="#a9875a" stroke-width="1" opacity=".55"/>
-  <path d="M212 74 346 122 392 66 240 10Z" fill="#5c170e"/>
-  <path d="M212 70 346 118 392 62 240 6Z" fill="url(#cjFb2)" stroke="#2b160a" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M232 72 340 111 376 67 246 20" fill="none" stroke="#9b7a4e" stroke-width="1" opacity=".55"/>
-  <g clip-path="url(#cjRim)"><path d="M78 118 212 70 212 172 78 220Z" fill="url(#cjIn)"/><path d="M212 70 346 118 346 220 212 172Z" fill="url(#cjIn2)"/>
-  <path d="M212 70V172" stroke="#1a0d05" stroke-width="1.5" opacity=".6"/></g>
-  <path d="M78 118 212 70 346 118" fill="none" stroke="#2b160a" stroke-width="1.8" stroke-linejoin="round"/>
-</svg><div class="caja-items"></div><svg class="caja-frente" viewBox="0 0 420 300" aria-hidden="true">
-  <defs>
-  <linearGradient id="cjL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c63a22"/><stop offset=".6" stop-color="#9a2617"/><stop offset="1" stop-color="#6a170d"/></linearGradient>
-  <linearGradient id="cjR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c2818"/><stop offset=".6" stop-color="#74190f"/><stop offset="1" stop-color="#4a0f08"/></linearGradient>
-  <linearGradient id="cjFf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e0bb"/><stop offset="1" stop-color="#c8a46d"/></linearGradient>
-  <linearGradient id="cjFf2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2cb9d"/><stop offset="1" stop-color="#b08b56"/></linearGradient>
-  <linearGradient id="cjOro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe39a"/><stop offset=".5" stop-color="#d6a13f"/><stop offset="1" stop-color="#8f6420"/></linearGradient></defs>
-  <path d="M78 118 212 166 212 284 78 236Z" fill="url(#cjL)" stroke="#2b160a" stroke-width="1.8" stroke-linejoin="round"/>
-  <path d="M212 166 346 118 346 236 212 284Z" fill="url(#cjR)" stroke="#2b160a" stroke-width="1.8" stroke-linejoin="round"/>
-  <g transform="matrix(1 .358 0 1 0 0)" fill="none" stroke="url(#cjOro)" stroke-linecap="round">
-    <path d="M86 100H204M86 196H204" stroke-width="1.6"/><path d="M90 104H200M90 192H200" stroke-width=".8" opacity=".7"/>
-    <path d="M145 148c-10-16-34-14-36 2-2 12 12 16 18 8 4-6-2-12-7-9M145 148c10-16 34-14 36 2 2 12-12 16-18 8-4-6 2-12 7-9" stroke-width="2.2"/>
-    <path d="M145 134l7 14-7 14-7-14Z" fill="url(#cjOro)" stroke="#5a3a10" stroke-width=".8"/>
-    <path d="M104 170c10 6 24 6 34-2M186 170c-10 6-24 6-34-2" stroke-width="1.5" opacity=".85"/>
-  </g>
-  <g transform="matrix(1 -.358 0 1 0 0)" fill="none" stroke="url(#cjOro)" stroke-linecap="round" opacity=".8">
-    <path d="M220 252H338M220 348H338" stroke-width="1.6"/>
-    <path d="M279 300c-8-12-26-11-28 1-1 9 9 12 14 6M279 300c8-12 26-11 28 1 1 9-9 12-14 6" stroke-width="1.8"/>
-    <circle cx="279" cy="300" r="3.5" fill="url(#cjOro)" stroke="none"/>
-  </g>
-  <path d="M212 168V282" stroke="#e98a5e" stroke-width="1.2" opacity=".35"/>
-  <path d="M80 226 210 272M214 272 344 226" stroke="#000" stroke-width="6" opacity=".12"/>
-  <path d="M78 122 212 170 142 213 8 157Z" fill="#5c170e"/>
-  <path d="M78 118 212 166 140 208 6 152Z" fill="url(#cjFf)" stroke="#2b160a" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M60 136 180 179 135 196 30 157" fill="none" stroke="#a9875a" stroke-width="1" opacity=".55"/>
-  <path d="M212 170 346 122 416 157 284 213Z" fill="#4a0f08"/>
-  <path d="M212 166 346 118 414 152 284 208Z" fill="url(#cjFf2)" stroke="#2b160a" stroke-width="1.6" stroke-linejoin="round"/>
-  <path d="M236 168 340 131 390 154 290 192" fill="none" stroke="#9b7a4e" stroke-width="1" opacity=".55"/>
-  <path d="M10 153 140 207 210 166M214 166 284 207 412 153" fill="none" stroke="#d6a13f" stroke-width="1" opacity=".5"/>
-</svg>`;
-  const SLOTS = [[212, 196], [138, 184], [286, 184], [175, 172], [249, 172], [112, 162], [312, 162], [212, 156], [150, 146], [274, 146]];
+  // bandeja de cartón corrugado, del mismo cartón que la góndola (arte/v4/pulido/b_bandeja/bandeja.png, Codex): atrás la bandeja entera, adelante solo su cara de adelante
+  const SVG = `<img class="caja-atras" src="skin/img/juego/bandeja_atras.webp" alt="" draggable="false"><div class="caja-items"></div><img class="caja-frente" src="skin/img/juego/bandeja_frente.webp" alt="" draggable="false">`;
+  // los productos van ADENTRO: más chicos que antes y con la base tapada por la pared y las solapas de adelante, así se ven las paredes de adentro detrás
+  const IW = 84, IH = 126;
+  const SLOTS = [[210, 256], [150, 252], [270, 252], [180, 244], [240, 244], [100, 240], [320, 240], [210, 234], [140, 230], [280, 230]];   // bandeja de cartón (arte/v4/pulido/b_bandeja): borde de adelante en y 224
   const slot = i => { const s = SLOTS[i % 10], c = Math.floor(i / 10); return { x: s[0] + (c % 2 ? 18 : 0), y: s[1] - 14 * c }; };
-  let el = null;
+  let el = null, nCopia = 0;
+  // la copia que salta al medio lleva sus propios ids: si la caja original está oculta (display:none), sus degradados no se pintan en la copia
+  function idsPropios(k) {
+    const suf = '-c' + (++nCopia), ids = [...k.querySelectorAll('[id]')].map(e => e.id);
+    k.querySelectorAll('[id]').forEach(e => { e.id += suf; });
+    k.querySelectorAll('*').forEach(e => { for (const a of ['fill', 'stroke', 'clip-path']) { const v = e.getAttribute(a); if (v && v.includes('url(#')) e.setAttribute(a, v.replace(/url\(#([^)]+)\)/g, (m, id) => ids.includes(id) ? `url(#${id}${suf})` : m)); } });
+  }
   const caja = () => {
     if (!el || !el.isConnected) { el = document.createElement('div'); el.className = 'caja'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = SVG; el.hidden = true; $('#game').appendChild(el); }
     return el;
@@ -5659,7 +6234,7 @@ const CAJA = (() => {
   const visible = () => !!el && el.isConnected && !el.hidden;
   function addItem(t, i, anim, root) {
     const box = (root || caja()).querySelector('.caja-items'); if (!box) return;
-    const s = slot(i), w = 112, h = 168, im = document.createElement('img'), r = ((i * 37) % 11) - 5;
+    const s = slot(i), w = IW, h = IH, im = document.createElement('img'), r = ((i * 37) % 11) - 5;
     im.src = SPR(t); im.alt = '';
     im.style.cssText = `left:${(s.x - w / 2) / 4.2}%;top:${(s.y - h) / 3}%;width:${w / 4.2}%;height:${h / 3}%;transform:rotate(${r}deg)`;
     box.appendChild(im);
@@ -5669,27 +6244,21 @@ const CAJA = (() => {
     const box = c.querySelector('.caja-items'); box.innerHTML = '';
     if (G && G.box) G.box.forEach((t, i) => addItem(t, i, false, c));
   }
-  // Compu: arriba de las vidas, en la columna de la izquierda. Celular: en el lugar libre a la izquierda de los contadores.
-  // Si no hay lugar (menos de 44 px de ancho), no se muestra.
+  // La caja y las trayectorias de venta comparten el mismo rectángulo visible.
   function place() {
     const c = caja();
     if (!ARTE.on() || $('#game').classList.contains('off')) { c.hidden = true; return; }
-    const g = $('#game').getBoundingClientRect(), hud = $('#game>.hud'), hr = hud.getBoundingClientRect();
+    const g = $('#game').getBoundingClientRect();
     let w, x, y;
-    if (matchMedia('(orientation: landscape) and (min-width: 600px)').matches) {
-      // dos lugares posibles en la columna izquierda: arriba de las vidas o abajo de los contadores (y de la ayuda); va en el más alto
-      const vid = $('#gameVidas'), ref = vid && !vid.hidden ? vid.getBoundingClientRect() : hr;
-      const top0 = $('#btnMap').getBoundingClientRect().bottom + 8 * Z, bottom0 = ref.top - 6 * Z;
-      const abajo = Math.max(hr.bottom, ...['#game>.tips'].map(s => { const e = $(s); return e && !e.hidden && e.offsetHeight ? e.getBoundingClientRect().bottom : 0; })) + 10 * Z;
-      const fin = g.bottom - 10 * Z, arriba = bottom0 - top0 >= fin - abajo;
-      w = Math.min(hr.width * .9, ((arriba ? bottom0 - top0 : fin - abajo)) * 420 / 300);
-      x = hr.left + hr.width / 2 - w / 2; y = arriba ? bottom0 - w * 300 / 420 : abajo + (fin - abajo - w * 300 / 420) / 2;
+    if (typeof matchMedia === 'function' && matchMedia('(orientation: landscape) and (min-width:480px)').matches) {
+      w = Math.min(g.width * .12, g.height * .215);
+      x = g.left + g.width * .13 - w / 2;
+      y = g.bottom - g.height * .025 - w * 300 / 420;
     } else {
-      const first = [...hud.querySelectorAll('.stat')].find(s => !s.hidden); if (!first) { c.hidden = true; return; }
-      const fr = first.getBoundingClientRect(), vid = $('#gameVidas');
-      const left = vid && !vid.hidden ? vid : $('#btnMap'), from = left ? left.getBoundingClientRect().right : g.left, room = fr.left - from;
-      w = Math.min(room * .92, hr.height * 1.35 * 420 / 300);
-      x = from + room / 2 - w / 2; y = hr.top + hr.height / 2 - w * 300 / 420 * .55;
+      // En vertical la bandeja apoya en la vereda, entre el umbral y la botonera.
+      w = g.width * .218;
+      x = g.left + (g.width - w) / 2;
+      y = g.bottom - g.width * .16 - w * 300 / 420;
     }
     if (!(w >= 44 * Z)) { c.hidden = true; return; }
     c.hidden = false;
@@ -5703,10 +6272,11 @@ const CAJA = (() => {
   }
   function bounce() {
     if (!visible() || ARTE.rm()) return;
-    ARTE.animate(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.06,.93)', offset: .3 }, { transform: 'scale(.98,1.03)', offset: .65 }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+    el.style.transformOrigin='50% 100%';
+    ARTE.animate(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.055,.90)', offset: .3 }, { transform: 'scale(.98,1.03)', offset: .65 }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
   }
   // el producto del medio de la venta vuela a la caja y cae en su lugar
-  function fly(img, t) {
+  function fly(img,t,racha,origen,cajaDestino) {
     const g0 = G; G.box.push(t); const idx = G.box.length - 1;
     let finished = false;
     // si mientras volaba se tocó Deshacer, la venta ya no está en G.box: no se dibuja
@@ -5718,18 +6288,20 @@ const CAJA = (() => {
     };
     if (!visible() || ARTE.rm() || !img) { addItem(t, idx, false); return; }
     G.boxFly++;
-    const app = $('#app'), a = ARTE.rel(img, app), c = ARTE.rel(el, app), s = slot(idx);
-    const h = 168 / 300 * c.h, w = h * 112 / 168;
+    const app = $('#app'), a = origen || ARTE.rel(img, app), c = cajaDestino || ARTE.rel(el, app), s = slot(idx);
+    const h = IH / 300 * c.h, w = h * IW / IH;
     const bx = c.x - c.w / 2 + s.x / 420 * c.w, by = c.y - c.h / 2 + s.y / 300 * c.h - h / 2;
     const f = document.createElement('img'); f.className = 'pp pp-vuela'; f.src = img.src; f.alt = '';
     f.style.cssText = `left:${a.x - a.w / 2}px;top:${a.y - a.h / 2}px;width:${a.w}px;height:${a.h}px`;
     ARTE.fxLayer().appendChild(f);
-    const dx = bx - a.x, dy = by - a.y, sc = Math.min(w / a.w, h / a.h), hop = Math.min(140, Math.abs(dx) * .4 + 40), fr = [];
+    const dx = bx - a.x, dy = by - a.y, sc = Math.min(w / a.w, h / a.h), hop = Math.min(86, a.y*.43,Math.abs(dx)*.18+24), fr = [];
     for (let k = 0; k <= 14; k++) {
       const q = k / 14, e = q * q * (3 - 2 * q);
-      fr.push({ transform: `translate(${dx * e}px,${dy * e - Math.sin(q * Math.PI) * hop}px) rotate(${-14 * Math.sin(q * Math.PI)}deg) scale(${1 + (sc - 1) * e})` });
+      fr.push({ transform: `translate(${dx * e}px,${dy * e - Math.sin(q * Math.PI) * hop}px) rotate(${-10 * Math.sin(q * Math.PI)}deg) rotateY(${34 * Math.sin(q * Math.PI)}deg) scale(${1 + (sc - 1) * e})` });
     }
-    ARTE.animate(f, fr, { duration: 480, easing: 'ease-in-out', fill: 'forwards' }, cancelled => { f.remove(); fin(cancelled); });
+    FX.estela(a,dx,dy,hop,racha);
+    const vuelo = ARTE.animate(f, fr, { duration: 480, easing: 'ease-in-out', fill: 'forwards' }, cancelled => { f.remove(); fin(cancelled); });
+    if (!finished) window.__g3d?.enviar(g0,idx,f,vuelo,img.closest('.it'));
   }
   // al ganar: la caja salta desde los contadores al medio de la persiana, debajo del cartel
   function toCenter() {
@@ -5745,7 +6317,7 @@ const CAJA = (() => {
       const w = Math.min(br.w * .62, Math.max(a.w * 1.25, br.w * .49), (bottom - top) * 420 / 300);
       if (w <= 0 || !a.w) return res();
       const h = w * 300 / 420, tx = br.x, ty = Math.min(bottom - h / 2, Math.max(br.y + br.h * .1, top + h / 2)), sc = w / a.w;
-      const k = el.cloneNode(true); k.classList.add('final'); k.hidden = false;
+      const k = el.cloneNode(true); k.classList.add('final'); k.hidden = false; idsPropios(k);
       if (g0.boxFly) items(k); // Incluir también la última venta si el navegador demoró su animación.
       k.style.cssText = `left:${a.x - a.w / 2}px;top:${a.y - a.h / 2}px;width:${a.w}px;height:${a.h}px;transform-origin:50% 50%`;
       game.appendChild(k); el.style.visibility = 'hidden';
@@ -5760,15 +6332,14 @@ const CAJA = (() => {
       }
       ARTE.animate(k, fr, { duration: 750, delay: 230, easing: 'ease-in-out', fill: 'both' }, cancelled => {
         if (cancelled || done) { stop(); return; }
-        SND.play('soltar'); ARTE.animate(k, [{ filter: 'brightness(1.5)' }, { filter: 'none' }], { duration: 400 });
-        const count = fxCount(10);
-        for (let i = 0; i < count; i++) {
-          const ang = i / count * Math.PI * 2, d = h * ARTE.rnd(.55, .8), cz = Math.max(8, h * .07), ch = document.createElement('div'); ch.className = 'chispa';
-          ch.style.cssText = `left:${tx - cz / 2}px;top:${ty - cz / 2}px;width:${cz}px;height:${cz}px;border-width:${Math.max(1.5, cz / 6)}px;z-index:71`;
-          game.appendChild(ch);
-          ARTE.animate(ch, [{ transform: 'translate(0,0) rotate(45deg) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * d}px,${Math.sin(ang) * d}px) rotate(225deg) scale(.2)`, opacity: 0 }],
-            { duration: ARTE.rnd(500, 700), easing: 'cubic-bezier(.2,.7,.3,1)' }, () => ch.remove());
-        }
+        SND.play('soltar');
+        // Al apoyar la caja, la mercadería se acomoda detrás del frente de cartón.
+        ARTE.animate(k.querySelector('.caja-items'), [
+          { transform: 'translateY(0)', easing: 'ease-out' },
+          { transform: 'translateY(1.6%)', offset: .22, easing: 'ease-out' },
+          { transform: 'translateY(-1%)', offset: .55, easing: 'ease-in' },
+          { transform: 'translateY(0)' }
+        ], { duration: 240 });
         endTimer = setTimeout(finish, 750);
       });
     });
@@ -5781,34 +6352,41 @@ const CAJA = (() => {
 // en Aventura no hay puntos y vuelan a la caja.
 (() => {
   const MOTIVA = ['¡Bien hecho!', '¡Bárbaro!', '¡De diez!', '¡Qué ojo!', '¡Un golazo!'];
-  const T = (x, y, s, r, extra = '') => `translate(calc(-50% + ${x}%), calc(-50% + ${y}%)) scale(${s}) rotate(${r}deg)${extra}`;
-  // cinco maneras de entrar y salir: cada vez otra, al azar
-  const ANIM = [
-    [{ transform: T(0, 0, .2, -16), opacity: 0 }, { transform: T(0, 0, 1.2, 4), opacity: 1, offset: .16 }, { transform: T(0, 0, .95, -2), opacity: 1, offset: .28 },
-     { transform: T(0, 0, 1, 0), opacity: 1, offset: .74 }, { transform: T(0, -40, 1.1, 0), opacity: 0 }],
-    [{ transform: T(-160, 0, 1, 0, ' skewX(-25deg)'), opacity: 0 }, { transform: T(12, 0, 1, 0, ' skewX(14deg)'), opacity: 1, offset: .18 }, { transform: T(-4, 0, 1, 0, ' skewX(-5deg)'), opacity: 1, offset: .28 },
-     { transform: T(0, 0, 1, 0, ' skewX(0deg)'), opacity: 1, offset: .72 }, { transform: T(160, 0, 1, 0, ' skewX(-25deg)'), opacity: 0 }],
-    [{ transform: T(0, -260, 1, 0, ' scaleY(1.3)'), opacity: 0 }, { transform: T(0, 0, 1, 0, ' scaleY(.7) scaleX(1.25)'), opacity: 1, offset: .16 }, { transform: T(0, -30, 1, 0, ' scaleY(1.1) scaleX(.95)'), opacity: 1, offset: .26 },
-     { transform: T(0, 0, 1, 0), opacity: 1, offset: .34 }, { transform: T(0, 0, 1, 0), opacity: 1, offset: .74 }, { transform: T(0, 10, .1, 0), opacity: 0 }],
-    [{ transform: T(0, 0, 3, 8), opacity: 0 }, { transform: T(0, 0, .9, -3), opacity: 1, offset: .14 }, { transform: T(0, 0, 1.06, 1), opacity: 1, offset: .24 },
-     { transform: T(0, 0, 1, 0), opacity: 1, offset: .72 }, { transform: T(0, 0, 1.6, 0), opacity: 0, filter: 'blur(6px)' }],
-    [{ transform: T(0, 120, .6, 0, ' rotateX(90deg)'), opacity: 0 }, { transform: T(0, -10, 1.1, 0, ' rotateX(-20deg)'), opacity: 1, offset: .18 }, { transform: T(0, 0, 1, 0, ' rotateX(0deg)'), opacity: 1, offset: .3 },
-     { transform: T(0, 0, 1, 0, ' rotateX(0deg)'), opacity: 1, offset: .72 }, { transform: T(0, 0, 1, 360, ' rotateX(0deg)'), opacity: 0 }]
-  ];
-  let lastMot = -1, lastAnim = -1;
-  function frase() {
-    const board = $('#board'); board.querySelectorAll('.motiva').forEach(e => e.remove());
-    let i; do i = Math.floor(Math.random() * MOTIVA.length); while (i === lastMot);
-    let a; do a = Math.floor(Math.random() * ANIM.length); while (a === lastAnim);
-    lastMot = i; lastAnim = a;
-    const b = document.createElement('div'); b.className = 'motiva'; b.textContent = MOTIVA[i];
-    b.style.fontSize = Math.max(26, Math.min(68, board.clientWidth * .085)) + 'px';
-    board.appendChild(b);
-    ARTE.animate(b, ANIM[a], { duration: 1250, easing: 'ease-out', fill: 'both' }, () => b.remove());
+  let lastMot=-1;
+  function frase(i,racha,p) {
+    const estante=G.shelfEls[i];
+    if(!estante) return;
+    document.querySelectorAll('#fx .motiva').forEach(e=>e.remove());
+    // La cinta está por encima de los recortes y burbujas. Reutiliza
+    // el centro de la venta medido en el mismo sistema de coordenadas.
+    const {w,h}=p;
+    if(w<2||h<2)return;
+    // En un cubículo mínimo, la marca dorada alcanza para señalar la venta.
+    const u=Math.min(w*.104,h*.126);
+    let indice;
+    do indice=Math.floor(Math.random()*MOTIVA.length); while(indice===lastMot);
+    lastMot=indice;
+    const b=document.createElement('div'); b.className='motiva'; b.setAttribute('aria-hidden','true');
+    const texto=document.createElement('span');
+    texto.textContent=u>=9?MOTIVA[indice]:'';
+    b.style.fontSize=u+'px';
+    const marcas=document.createElement('span'); marcas.className='racha';
+    for(let j=0;j<racha;j++)marcas.appendChild(document.createElement('i'));
+    if(!texto.textContent) { marcas.style.top='35%'; marcas.style.fontSize='1.4em'; }
+    b.append(texto,marcas);
+    b.style.width=w*.94+'px';
+    b.style.left=p.x+'px';
+    b.style.top=(p.y-h*.26)+'px';
+    ARTE.fxLayer().appendChild(b);
+    if(texto.textContent.length>10)texto.style.transform='scale(.92)';
+    const rapido=G.sh[i].b.length>0||G.sh[i].belt||ACCESS.get('lightEffects');
+    const cuadro=(s,y,opacity,offset)=>({transform:`translate(-50%,${y}%) scale(${s})`,opacity,offset});
+    ARTE.animate(b,[cuadro(.72,-25,0,0),cuadro(1.035,-50,1,.19),cuadro(1,-50,1,.32),
+      cuadro(1,-50,1,.68),cuadro(.94,-67,0,1)],{duration:rapido?380:620,easing:rapido?'linear':'steps(11,end)',fill:'both'},()=>b.remove());
   }
   // tipo de partícula según el producto (los que no están en la lista tiran papelitos)
-  const PART = { bandoneon: 'nota', radio: 'nota', casete: 'nota', vinilo: 'nota', bombo: 'nota',
-    sifon: 'burbuja', pava: 'burbuja', mate: 'burbuja', pinguino: 'vino', damajuana: 'vino', chupetin: 'caramelo', caramelo: 'caramelo', maquina: 'letra' };
+  const PART = { diario:'recorte', alfajor:'miga', mate:'yerba', bandoneon: 'nota', radio: 'nota', casete: 'nota', vinilo: 'nota', bombo: 'nota',
+    sifon: 'burbuja', pava: 'burbuja', pinguino: 'vino', damajuana: 'vino', chupetin: 'caramelo', caramelo: 'caramelo', maquina: 'letra' };
   const PAPEL = ['#74b9e6', '#ffffff', '#c2272d', '#f2b632', '#2f8a87', '#e8889e'];
   const NOTAS = ['♪', '♫', '♬', '♩'], NOTA_C = ['#ffe08a', '#fff3d6', '#9fd3f5', '#f7b6c8'];
   const CARAMELO = ['#d8242c', '#2e8fd6', '#f2b632', '#2f9a6a'].map(col => 'data:image/svg+xml,' + encodeURIComponent(
@@ -5818,6 +6396,9 @@ const CAJA = (() => {
   const LETRAS = ['A', 'Ñ', '12', 'P', 'K', '/', '¡', 'S'];
   const rnd = ARTE.rnd;
   const BURST = {
+    recorte: () => ({vx:rnd(-.72,.72),vy:-rnd(.75,1.36),g:.72,wob:.14,rot:rnd(-110,110),flip:rnd(120,310),s0:.65,s1:1}),
+    miga: () => ({vx:rnd(-.95,.95),vy:-rnd(.68,1.46),g:1.55,wob:0,rot:rnd(-280,280),s0:.8,s1:1}),
+    yerba: () => ({vx:rnd(-.74,.74),vy:-rnd(.88,1.32),g:.9,wob:.14,rot:rnd(-160,160),s0:.63,s1:1}),
     nota: () => ({ vx: rnd(-.7, .7), vy: -rnd(1.1, 1.7), g: .2, wob: .16, rot: rnd(-25, 25), s0: .5, s1: 1.1 }),
     papel: () => ({ vx: rnd(-1.2, 1.2), vy: -rnd(1.3, 2), g: 1.6, wob: .1, rot: rnd(-400, 400), flip: rnd(360, 900), s0: .7, s1: 1 }),
     burbuja: () => ({ vx: rnd(-.5, .5), vy: -rnd(1.2, 1.9), g: 0, wob: .16, rot: 0, s0: .3, s1: 1 }),
@@ -5843,28 +6424,36 @@ const CAJA = (() => {
     }
     ARTE.animate(p, f, { duration: dur, delay, easing: 'linear', fill: 'both' }, cancelled => { p.remove(); if (!cancelled) fin(); });
   }
-  function particulas(trio, chain) {
+  function particulas(trio, chain, origenes, cajaDestino) {
     const g0 = G, u = G.geo ? G.geo.iw : 40, app = $('#app'), layer = ARTE.fxLayer();
     const dest = G.mode === 'av' ? (CAJA.visible() ? CAJA.el() : $('#hTimeBox')) : $('#hScoreBox');
     if (!dest || dest.hidden) return;
-    const b = ARTE.rel(dest, app), parts = [];
+    const b = dest===CAJA.el() ? cajaDestino : ARTE.rel(dest, app), parts = [];
+    const lote=document.createDocumentFragment();
+    const cantidad = chain || layer.querySelector(".pp-vuela") ? 2 : 3;
     trio.forEach((it, j) => {
-      const el = els.get(it.id), img = el && el.querySelector('img'); if (!img) return;
-      const r = ARTE.rel(img, app), kind = PART[it.t] || 'papel';
-      const n = chain ? 2 : 4;
-      for (let k = 0; k < fxCount(n); k++) {
+      const r=origenes[j], kind=PART[it.t]||'papel';
+      if(!r) return;
+      for (let k = 0; k < fxCount(cantidad); k++) {
         const p = document.createElement('div'); p.className = 'pp pp-' + kind;
         p.style.left = r.x + 'px'; p.style.top = (r.y - r.h * .08) + 'px';
-        if (kind === 'nota') { p.textContent = NOTAS[k % 4]; p.style.fontSize = u * rnd(.5, .72) + 'px'; p.style.color = NOTA_C[(k + j) % 4]; }
+        if (kind === 'recorte') { p.style.width=u*.31+'px'; p.style.height=u*.23+'px'; }
+        else if (kind === 'miga' || kind === 'yerba') {
+          const d=Math.max(4,u*rnd(.095,.16));
+          p.style.width=d+'px'; p.style.height=d*(kind==='yerba'?1.68:.87)+'px';
+          p.style.backgroundColor=(kind==='yerba'?['#597533','#a5aa46','#49725b']:['#733424','#e5aa59','#a5582c'])[(k+j)%3];
+        }
+        else if (kind === 'nota') { p.textContent = NOTAS[k % 4]; p.style.fontSize = u * rnd(.5, .72) + 'px'; p.style.color = NOTA_C[(k + j) % 4]; }
         else if (kind === 'papel') { p.style.width = u * rnd(.17, .26) + 'px'; p.style.height = u * rnd(.1, .15) + 'px'; p.style.background = PAPEL[(k + j * 2) % PAPEL.length]; }
         else if (kind === 'burbuja') { const s = u * rnd(.12, .3); p.style.width = p.style.height = s + 'px'; }
         else if (kind === 'vino') { const s = u * rnd(.09, .18); p.style.width = s + 'px'; p.style.height = s * 1.25 + 'px'; }
         else if (kind === 'caramelo') { const im = document.createElement('img'); im.src = CARAMELO[(k + j) % CARAMELO.length]; im.alt = ''; p.appendChild(im); p.style.width = u * rnd(.42, .56) + 'px'; }
         else { p.textContent = LETRAS[(k + j * 3) % LETRAS.length]; p.style.fontSize = u * rnd(.38, .52) + 'px'; }
-        layer.appendChild(p);
+        lote.appendChild(p);
         parts.push({ p, a: { x: r.x, y: r.y - r.h * .08 }, o: BURST[kind](), delay: j * 14 + rnd(0, 42) });
       }
     });
+    layer.appendChild(lote);
     let left = parts.length;
     const tgt = G.mode === 'av' ? null : $('#hScore');
     parts.forEach(q => homing(q.p, q.a, b, q.o, u, chain ? 480 : 800, q.delay, () => {
@@ -5874,15 +6463,22 @@ const CAJA = (() => {
     }));
   }
   // la llama resolveShelf cuando se vende un trío (antes de que los productos desaparezcan)
-  ARTE.venta = (trio, sold, chain) => {
+  ARTE.venta = (trio,sold,i,venta) => {
     if (!ARTE.on()) return;
     const mid = els.get(trio[1].id), img = mid && mid.querySelector('img');
+    const racha=venta?.racha||1;
+    // Tomar las cuatro medidas juntas. El producto y las partículas
+    // usan exactamente el mismo origen y la misma caja, aun con zoom.
     if (!ARTE.rm()) {
-      particulas(trio, chain);
-      if (chain) $('#board').querySelectorAll('.motiva').forEach(el => el.remove());
-      else frase();
-    }
-    CAJA.fly(img, sold);
+      const app=$('#app'), cajaDestino=CAJA.visible()?ARTE.rel(CAJA.el(),app):null;
+      const origenes=trio.map(it=>{
+        const foto=els.get(it.id)?.querySelector('img');
+        return foto ? ARTE.rel(foto,app) : null;
+      });
+      particulas(trio,racha>1,origenes,cajaDestino);
+      CAJA.fly(img,sold,racha,origenes[1],cajaDestino);
+      if(venta)frase(i,racha,venta.p);
+    } else CAJA.fly(null,sold,racha);
     if (mid && CAJA.visible() && !ARTE.rm()) mid.style.visibility = 'hidden';
   };
   // Termina la apertura: en el nivel 1 de Aventura aparece la mano que muestra el primer movimiento.
@@ -5930,20 +6526,15 @@ function starsFor() {
   return ms <= lim.s3 * 1000 ? 3 : ms <= lim.s2 * 1000 ? 2 : 1;
 }
 function resultCard(title, secondsLeft, score, extra, btns, won, earnedStars = 0) {
-  if (G.mode === 'dia') return `<div class="sign"><h1>${title}</h1></div><div class="body">
-    <div class="desglose" id="rRow">
-      ${won ? `<div><span>Puntos por ventas</span><b>${score}</b></div>
-      <div><span>Tiempo restante · ${secondsLeft} s × 2</span><b id="rBonus">+${secondsLeft * 2}</b></div>
-      ${G.pen ? `<div><span>Pistas: ${G.pen / 100} × −100</span><b>−${G.pen}</b></div>` : ''}` : ''}
-      <div class="tot"><span>Total</span><b id="rScore">${won ? G.score : score}</b></div></div>
-    ${G.medal ? DIA.medalHTML(G.medal, false) : ''}
-    ${extra || ''}
-    <div class="btns">${btns}</div></div>`;
+  if (G.mode === 'dia') return IMPRENTA.resultado({ titulo: title, dia: G.L.fecha || DIA.fecha(), puntos: won ? G.score : score, medalla: G.medal, extra: extra || '', btns, vivo: true,
+    desglose: won ? `<div><span>Puntos por ventas</span><b>${score}</b></div>
+      <div><span>Tiempo restante · ${secondsLeft} s × 2</span><b id="rBonus">+${secondsLeft * 2}</b></div>` +
+      (G.pen ? `<div><span>Pistas: ${G.pen / 100} × −100</span><b>−${G.pen}</b></div>` : '') : '' });
   return `<div class="sign"><h1>${title}</h1><div class="sub">Nivel ${G.n}</div></div><div class="body">
     <div class="hud res${G.mode === 'av' ? ' one' : ''}" id="rRow" style="position:relative">
       <div class="stat timer${secondsLeft === 0 ? ' zero' : ''}" id="rTimeBox"><span class="k">Tiempo restante</span><span class="v" id="rTime">${CLOCK.format(secondsLeft)}</span></div>
       ${G.mode === 'av' ? '' : `<div class="stat"><span class="k">Puntos</span><span class="v" id="rScore">${won ? G.score : score}</span></div>`}</div>
-    ${G.mode === 'dia' ? (G.medal ? DIA.medalHTML(G.medal, !!G.won) : '') : `<div class="stars" id="rStars">${[1, 2, 3].map(k => STAR(!!won && k <= earnedStars)).join('')}</div>`}
+    ${G.mode === 'dia' ? (G.medal ? DIA.medalHTML(G.medal, !!G.won) : '') : `<div class="stars" id="rStars" role="img" aria-label="${won ? earnedStars : 0} de 3 estrellas">${[1, 2, 3].map(k => STAR(!!won && k <= earnedStars)).join('')}</div>`}
     ${extra || ''}
     <div class="btns">${btns}</div></div>`;
 }
@@ -6662,9 +7253,17 @@ function showMove(mv, how = 'drag', expectedGame = G) {
   if (MOTION.reduced() || source.belt || target.belt) return true;
   const from = slotXY(mv[0], mv[1], 0), to = slotXY(mv[2], mv[3], 0), g = G.geo;
   const hand = document.createElement('div'); hand.className = 'hand';
-  hand.innerHTML = '<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4.5a1.5 1.5 0 0 1 3 0V10m0-1a1.5 1.5 0 0 1 3 0v5c0 4-2.5 7-6 7-2.6 0-4-1.2-5.4-3.3L4.3 14a1.6 1.6 0 0 1 2.6-1.8L9 14.5" fill="#fff6e0" stroke="#3a2313" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  $('#board').appendChild(hand);
-  const A = { x: from.x + g.vw * .4, y: from.y + g.ih * .4 }, B = { x: to.x + g.vw * .4, y: to.y + g.ih * .4 };
+  // Apuntar con la yema del índice. La mano completa debe entrar hasta
+  // en el último hueco de la fila inferior, también durante el toque.
+  const board = $('#board'), lado = Math.min(64, Math.max(22, g.iw * 1.03));
+  Object.assign(hand.style, { left:'0', top:'0', width:lado+'px', height:lado+'px', transformOrigin:'44% 7%' });
+  hand.innerHTML = '<img src="skin/img/carton/mano.webp" alt="" draggable="false" style="display:block;width:100%;height:100%">';
+  board.appendChild(hand);
+  const apunta = p => ({
+    x: Math.max(0, Math.min(board.clientWidth - lado, p.x + g.vw * .5 - lado * .44)),
+    y: Math.max(0, Math.min(board.clientHeight - lado, p.y + g.ih * .45 - lado * .07))
+  });
+  const A = apunta(from), B = apunta(to);
   const at = (P, s, o, offset) => ({ transform: `translate(${P.x}px,${P.y}px) scale(${s})`, opacity: o, offset });
   // un toque: la mano aparece, aprieta y se va, sin viajar por la pantalla
   const tap = P => [at(P, 1, 0), at(P, 1, 1), at(P, .75, 1), at(P, 1, 1), at(P, 1, 0)];
@@ -6697,14 +7296,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') dismissHint(
 function showTip() {
   hideTip();
   tipEl = document.createElement('div'); tipEl.className = 'tag bubble';
-  const copy = document.createElement('span'); copy.className = 'rule-copy'; copy.textContent = G.tip;
+  const copy = document.createElement('span'); copy.className = 'rule-copy';
+  // cada oración en su propio span: en el celular va una por renglón, como en el ejemplo aprobado del frente 2
+  String(G.tip).split(/(?<=[.!?])\s+/).forEach((o, i) => { if (i) copy.append(' '); const f = document.createElement('span'); f.className = 'fr'; f.textContent = o; copy.append(f); });
   tipEl.append(copy); $('#game>.tips').appendChild(tipEl);
 }
 function hideTip() { G?.dismissTouch?.(); clearTimeout(tipNoticeTimer); if (tipEl) { tipEl.remove(); tipEl = null; } }
 // La barra comunica tiempo y premios; las reglas se consultan en Configuración.
 // El consejo y el tutorial viven en .tips, una franja propia fuera del tablero.
 // Su altura la distribuye el layout; G.tipH queda en cero para no descontarla dos veces.
-const LAND = matchMedia('(orientation: landscape) and (min-width: 600px)');
+const LAND = matchMedia('(orientation: landscape) and (min-width:480px)');
 // Escala fija con base 1920×1080: en pantallas más grandes (2K, 4K) todo se agranda en la misma proporción.
 // Las coordenadas del puntero y de getBoundingClientRect vienen agrandadas: se dividen por Z.
 let Z = 1;
@@ -7617,14 +8218,16 @@ PROC = (() => {
       // Cada ficha comunica un solo estado. El número siempre es el destino del toque.
       const sign = closed || membership ? lockIco : current ? '<span class="play-label">Jugar</span>' :
         won ? (level.stars ? stars(level.stars) : doneIco) : '';
-      return `<button class="tag lvl ${cls}" data-n="${n}" data-state="${state}" ${closed ? 'disabled aria-disabled="true"' : ''} ${current ? 'aria-current="step"' : ''} aria-label="${label}"><b>${n}</b>${sign}</button>`;
+      return `<button class="tag lvl ${cls}" data-n="${n}" data-state="${state}" ${closed ? 'disabled aria-disabled="true"' : ''} ${current ? 'aria-current="step"' : ''} aria-label="${label}"><span class="fachada" aria-hidden="true"><i class="balcon"></i><i class="entrada"></i><i class="marquesina"></i></span><span class="chapa" aria-hidden="true"><b>${n}</b>${sign}</span></button>`;
     }
     box.innerHTML = view.barrios.map(barrio => {
       const id = 'barrio-' + barrio.index;
       const status = barrio.current && !view.current ? (view.complete ? '¡Completaste los 80 niveles!' : 'Llegaste al último nivel.') :
         barrio.current && !avLibre(view.current) ? 'Para Asociados' : '';
       return `<section class="journey-barrio" data-barrio="${barrio.index}" ${barrio.current ? 'data-current' : ''} aria-labelledby="${id}">` +
+        `<div class="calle"><span role="img" aria-label="${barrio.won} de 10 niveles ganados">${doneIco}${barrio.won}/10</span>` +
         `<h2 class="journey-summary" id="${id}">${esc(barrio.name)}</h2>` +
+        `<span role="img" aria-label="${barrio.stars} de 30 estrellas">${STAR(true)}${barrio.stars}/30</span></div>` +
         (status ? `<p class="journey-status">${status}</p>` : '') +
         `<div class="journey-levels"><div class="row">${barrio.levels.slice(0, 5).map(tile).join('')}</div>` +
         `<div class="row">${barrio.levels.slice(5).map(tile).join('')}</div></div></section>`;
@@ -7634,6 +8237,7 @@ PROC = (() => {
     if (!preview && mapN && S.n > mapN) SND.play('nivel-desbloquea', { delay: .3 }); mapN = S.n;
     box.querySelectorAll('.lvl.aso').forEach(b => b.onclick = () => { SND.play('nivel-bloqueado'); exclusivo(AV_ASO); });
     box.querySelectorAll('.lvl.done, .lvl.available, .lvl.dbgopen').forEach(b => b.onclick = () => { SND.play('nivel-abierto'); replay(+b.dataset.n, MAP_SCROLL.capture(box, b)); });
+    $('#map').dispatchEvent(new CustomEvent('armar-cuadras', { detail: previous }));
     show('#map'); VIDAS.pintar();
     MAP_SCROLL.place(box, box.querySelector('.journey-barrio[data-current]'), previous);
     if (!preview) prepare();
@@ -7801,9 +8405,7 @@ const DAILY_SAVE = (() => {
    con score = puntos + bonus de medalla (plata +5000, oro +10000): así los umbrales del Panel (0 / 5000 / 10000)
    dan la misma medalla que el juego. Los puntos de una partida no llegan a 5000.
    Debug: "Partida del día: adaptativa" usa el algoritmo de Aventura (PROC.makeDia), como antes del 25/11/2026. */
-const MEDAL_SVG = m => { const c = { gold: ['#f2b632', '#8f5527'], silver: ['#d5dade', '#5f666d'], bronze: ['#cf8a4c', '#6b3f1d'] }[m];
-  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 3h8l6 16h-8zM34 3h-8l-6 16h8z" fill="#c2272d" stroke="#3a2313" stroke-width="1.4" stroke-linejoin="round"/>
-    <circle cx="24" cy="31" r="13" fill="${c[0]}" stroke="${c[1]}" stroke-width="2"/><circle cx="24" cy="31" r="8.5" fill="none" stroke="${c[1]}" stroke-width="1.4" opacity=".55"/></svg>`; };
+const insignia = metal => `<span class="insignia ${metal}" aria-hidden="true">${STAR(true)}</span>`;
 const DIA = (() => {
   const ACCOUNT_KEY = STATE.key('kiosco-dia'), KEY = APP.app ? ACCOUNT_KEY + ':date:' + APP.fecha : ACCOUNT_KEY;
   const RKEY = STATE.key('kiosco-record');
@@ -8169,7 +8771,7 @@ const DIA = (() => {
   function stats() { const b = mejor(); if (b) P12.resultado(contracts(b)); }
   // al abrir el juego con la partida del día ya terminada: se manda el resultado una vez por carga
   function reenviar() { S = load(); if (APP.app && !enviado && !S.enCurso && mejor() && acceso() === 'ok') { enviado = true; stats(); } }
-  const medalHTML = (m, hidden) => `<div class="medalbox${hidden ? '' : ' on'}" id="rMedal"${hidden ? ' style="visibility:hidden"' : ''}>${MEDAL_SVG(m)}<b>${METAL[m]}</b></div>`;
+  const medalHTML = (m, hidden) => `<div class="medalbox${hidden ? '' : ' on'}" id="rMedal"${hidden ? ' style="visibility:hidden"' : ''}>${insignia(m)}<b>${METAL[m]}</b></div>`;
   const medalMeaning = j => j.medal === 'gold' ? 'Oro: ganaste con 3 estrellas.' : j.medal === 'silver' ? 'Plata: ganaste con 2 estrellas.' :
     j.estado === 'ganó' ? `Bronce: completaste la partida${j.estrellas === 1 ? ' con 1 estrella' : ''}.` : 'Bronce por jugar, aunque no hayas ganado.';
   function resultData(entry) {
@@ -8192,13 +8794,10 @@ const DIA = (() => {
   function verResultado() {
     S = load();
     const j = mejor() || S.jugadas[S.jugadas.length - 1]; if (!j) return;
-    const r = records();
-    modal(`<div class="sign"><h1>Partida del día</h1></div><div class="body">
-      <div class="hud res"><div class="stat"><span class="k">Puntos</span><span class="v">${j.puntos}</span></div></div>
-      ${j.medal ? medalHTML(j.medal) : ''}
-      ${r.siempre.puntos ? `<p>Tu mejor puntaje: ${r.siempre.puntos}</p>` : ''}
-      ${S.fecha === APP.hoy() ? '<p>Ya jugaste hoy. Mañana hay una partida nueva.</p>' : ''}
-      <div class="btns">${endButtons()}</div></div>`);
+    const nota = S.fecha === APP.hoy() ? '<p>Ya jugaste hoy. Mañana hay una partida nueva.</p>' : '';
+    const mejorPuntaje = records().siempre.puntos;
+    modal(IMPRENTA.resultado({ titulo: 'Tu resultado', dia: S.fecha, puntos: j.puntos, medalla: j.medal, btns: endButtons(),
+      extra: (mejorPuntaje ? `<p>Tu mejor puntaje: ${mejorPuntaje}</p>` : '') + nota }));
   }
   // debug: vuelve a habilitar las partidas de hoy
   function cancelPending() {
@@ -8210,7 +8809,7 @@ const DIA = (() => {
   }
   function reset() { cancelPending(); PROC.cancelGeneration?.(); S = { fecha: fecha(), jugadas: [] }; lastResult = null; enviado = false; store(); }
   function resetRecords() { STATE.remove(RKEY); }
-  return { otraConAnuncio, play, begin, guard, beforeMove, saveStatus, onSaveStatus, get loading() { return loadingDay; }, homeStatus, started, done, guardar, stats, reenviar, cargar, endButtons, left, acceso, reset, resetRecords, records, medalHTML, resultData, verResultado, adapt, cancelPending,
+  return { fecha, otraConAnuncio, play, begin, guard, beforeMove, saveStatus, onSaveStatus, get loading() { return loadingDay; }, homeStatus, started, done, guardar, stats, reenviar, cargar, endButtons, left, acceso, reset, resetRecords, records, medalHTML, resultData, verResultado, adapt, cancelPending,
     jugadas: () => (S = load()).jugadas, get note() { return note; } };
 })();
 
@@ -8245,7 +8844,7 @@ const HOME = (() => {
   function refreshDay(status = DIA.homeStatus()) {
     const button = $('#btnDia'), best = DIA.records().siempre.puntos;
     button.disabled = status === 'loading' || status === 'future';
-    button.innerHTML = status === 'archive' ? lockIco + 'Partida del día' : 'Partida del día';
+    button.innerHTML = (status === 'archive' ? lockIco : '<img src="sprites/diario.webp" alt="">') + '<span>Partida del día</span>';
     $('#diaNote').textContent = status === 'future' ? 'Este desafío todavía no está disponible.' :
       status === 'archive' ? 'Solo Asociados' : best ? `Tu mejor puntaje: ${best}` : '';
   }
@@ -8412,7 +9011,7 @@ const TUT = (() => {
       ['mover', 'Cómo jugar', img('mate') + img('alfajor'), STEPS[0][0]],
       ['tocar', 'Cómo jugar', img('mate') + img('sifon'), STEPS[1][0]],
       ['venta', 'Cómo jugar', img('alfajor') + img('alfajor') + img('alfajor'), STEPS[2][0]],
-      ['atras', 'Cómo jugar', img('sifon'), STEPS[3][0]],
+      ['atras', 'Cómo jugar', rowsPic(''), STEPS[3][0]],
       ['objetivo', 'Cómo jugar', img('mate') + img('alfajor') + img('sifon'), STEPS[4][0]],
       keyed('tiempo', CARDS[0]),
       ...(av ? [keyed('estrellas', CARDS[1])] : game.mode === 'dia' ?
@@ -8448,16 +9047,15 @@ const TUT = (() => {
     if (!G || G !== owner || G.mode !== 'tut' || G.over) return;
     if (box) box.remove();
     box = document.createElement('div'); box.className = 'tutbox'; $('#game>.tips').appendChild(box);
-    // reservo lugar para el texto más largo, así la góndola no salta entre pasos
-    box.innerHTML = '<div class="th">Cómo jugar<span></span></div><p></p>';
-    box.querySelector('p').textContent = STEPS.reduce((a, s) => s[0].length > a.length ? s[0] : a, '');
-    box.style.minHeight = ''; placeTips(); box.style.minHeight = box.offsetHeight + 'px'; layout(); render(true);
+    // La reserva se ajusta al ancho y a la fuente actuales incluso al girar la pantalla.
+    box.innerHTML = '<div class="th">Cómo jugar<span></span></div><div class="paso"><p></p><p aria-hidden="true"></p></div>';
+    box.querySelector('p[aria-hidden]').textContent = STEPS.reduce((a, s) => s[0].length > a.length ? s[0] : a, '');
     if (skip) skip.remove();
     skip = document.createElement('button'); skip.className = 'tag'; skip.textContent = fromCfg ? 'Cerrar' : 'Saltar';
     const g0 = G; skip.onclick = () => { if (G === g0) finish(); }; $('.bottom').appendChild(skip);
-    placeTips(); layout(); render(true);   // con el botón ya puesto, reviso que el texto siga entrando en la columna
     seen = { sold: false, revealed: false }; prev = state();
     step();
+    placeTips(); layout(); render(true);
     clearInterval(watch); watch = setInterval(guide, 400);
   }
   // lo que ya pasó en la góndola: hubo venta, algo de atrás pasó al frente
@@ -9217,6 +9815,43 @@ const REACTION_TEST = (() => {
     section.scrollIntoView({block:'nearest'});
   }
 })();
+</script>
+<script type="importmap">{"imports":{"three":"./g3d/vendor/three.module.js","three/addons/":"./g3d/vendor/addons/"}}</script>
+<script type="module" src="skin/pizarra/mapa.js"></script>
+<script type="module">
+// Prioridad al atril. Una entrada temprana al juego adelanta la carga de la góndola.
+// El tablero DOM sigue disponible mientras el navegador arma los modelos.
+if (!new URLSearchParams(location.search).has('2d')) {
+  let iniciada = false;
+  const controles = new AbortController();
+  function prepararJuego() {
+    if (iniciada) return;
+    iniciada = true;
+    controles.abort();
+    import('./g3d/g3d.js').catch(e => console.warn('Kiosco: tablero en 2D', e));
+  }
+  const opc = {signal:controles.signal, capture:true, passive:true};
+  document.addEventListener('pointerdown', prepararJuego, opc);
+  document.addEventListener('keydown', prepararJuego, opc);
+  document.addEventListener('click', prepararJuego, opc);
+  // Dejar que el navegador presente el botón de Aventura antes de crear WebGL.
+  await new Promise(requestAnimationFrame);
+  const plazo = setTimeout(prepararJuego, 1600);
+  // Adelantar sólo el código. Las texturas y modelos esperan su turno.
+  const modulo = document.createElement('link');
+  modulo.rel='modulepreload';
+  modulo.href='./g3d/g3d.js';
+  modulo.fetchPriority='low';
+  document.head.append(modulo);
+  import('./g3d/inicio3d.js').catch(e=>console.warn('Kiosco: plaza ilustrada',e)).finally(()=>{
+    clearTimeout(plazo);
+    // Darle a la plaza un cuadro completo antes de preparar la segunda escena.
+    requestAnimationFrame(()=>{
+      if (window.requestIdleCallback) requestIdleCallback(prepararJuego,{timeout:320});
+      else setTimeout(prepararJuego,0);
+    });
+  });
+}
 </script>
 </body>
 </html>

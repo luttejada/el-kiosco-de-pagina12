@@ -1,0 +1,420 @@
+/* Kiosco · Interfaz de pizarra. Los dos atlas originales están en arte/v5/ui_maqueta/p3_pizarra/v2.
+   Coordenadas de fondo en porcentajes para conservar los recortes con zoom y alta densidad.
+   La capa tiene prioridad sobre las reglas !important de los temas históricos. */
+@layer pizarra {
+#board>.float:not(.notice){font:400 clamp(15px,4.35cqw,24px)/1.2 'Alfa Slab One',Georgia,serif!important;
+  color:#ffe699!important;-webkit-text-stroke:.125em #552714;paint-order:stroke fill;
+  text-shadow:0 .13em .05em #381708aa!important;white-space:nowrap}
+#board>.float.notice{color:#351e10!important;background-color:#ffebc6!important}
+
+/* En 3D las tapas y el hilo tienen sus propios ejes y se animan con la pieza. */
+html.g3d #board .it.boxgone{animation:none!important}
+
+/* Una sola marca, en la ranura elegida por el mismo cálculo que acepta el movimiento. */
+html.g3d #board .shelf.target{box-shadow:none!important}
+html.g3d #board .shelf.target[data-hueco]::after{
+  content:"";display:block!important;position:absolute;pointer-events:none;z-index:2;
+  left:var(--centro-hueco)!important;right:auto!important;top:auto!important;bottom:2.5%!important;
+  transform:translateX(-50%)!important;width:29%!important;height:12%!important;
+  background:linear-gradient(#fff4b5 0 65%,#ffdf78 66% 83%,#c68733 84%)!important;border:0!important;box-shadow:none!important;
+  clip-path:polygon(0 0,6% 0,6% 66%,40% 66%,50% 26%,60% 66%,94% 66%,94% 0,100% 0,100% 92%,0 92%)}
+html.g3d #board .it.match .bob,html.g3d #board .it.drag .bob{animation:none!important;transform:none!important}
+html.g3d #board .it.sel:not(.drag) .bob{animation:none!important;transform:translateY(-4%) scale(1.025)!important}
+html.g3d[data-motion="reduced"] #board .it.sel:not(.drag) .bob{transform:none!important}
+.pp-recorte{background:repeating-linear-gradient(#684831 0 1px,transparent 1px 3px) center/76% 55% no-repeat,#ffedbe;
+  border-top:2px solid #964226;clip-path:polygon(5% 0,100% 5%,95% 97%,72% 92%,34% 100%,0 95%)}
+.pp-miga{clip-path:polygon(16% 6%,81% 0,100% 62%,57% 100%,0 82%);box-shadow:inset 1px 2px #ffdda880}
+.pp-yerba{border-radius:90% 4% 90% 4%;box-shadow:inset 1px 2px #ecdb7870,1px 1px 1px #3d1e1277}
+.pp-recorte,.pp-yerba,.pp-miga{pointer-events:none}
+
+/* La rotativa se dibuja detrás del rótulo. El tamaño medido del texto sigue
+   reservando el espacio de siempre, incluso en tableros muy chicos. */
+html.g3d #board #beltbar{visibility:hidden!important}
+html.g3d #board #beltlabel{
+  top:var(--eje-prensa)!important;left:50%!important;transform:translate(-50%,-50%)!important;
+  display:flex;align-items:center;justify-content:center;text-align:center!important;
+  padding:0 1.45em!important;height:19px;min-height:0;isolation:isolate;white-space:nowrap;
+  color:var(--tiza)!important;font:bold clamp(11px,3.35vw,15px)/1 var(--titulo)!important;
+  text-shadow:0 1px 2px #100900!important;letter-spacing:.105em!important;pointer-events:none}
+html.g3d #board #beltlabel::before{content:"";position:absolute;inset:-23% 0;z-index:-2;
+  background:var(--tablon);filter:drop-shadow(0 2px 1px #140a0399)}
+html.g3d #board #beltlabel::after{content:"";position:absolute;inset:-7% 6%;z-index:-1;background:var(--pintura)}
+
+/* Cartel de apertura. El eje del texto no depende de la forma de la cifra. */
+#board .cierre.cuenta .cierre-cartel{top:50%!important;left:50%!important;
+  width:60%;min-width:0!important;padding:.96em .75em .72em!important;
+  transform-origin:50% 50%!important;display:grid;justify-items:center;align-items:center;
+  box-sizing:border-box;row-gap:.22em}
+#board .cierre.cuenta .cierre-cartel .pre{font:bold min(1.08em,4.25cqw)/1.09 var(--titulo)!important;
+  letter-spacing:.01em!important;color:var(--tiza)!important;text-align:center;margin:0!important;
+  text-transform:none!important;text-shadow:0 .07em .1em #140900!important}
+#board .cierre.cuenta .cierre-cartel .num{
+  font:400 4.15em/1.05 'Alfa Slab One',Georgia,serif!important;
+  color:var(--oro)!important;letter-spacing:0!important;text-shadow:0 .044em #793711,0 .07em .065em #110602!important;
+  text-align:center;white-space:nowrap;text-transform:none!important;
+  font-variant-numeric:lining-nums tabular-nums;transform-origin:center}
+#board .cierre.cuenta .cierre-cartel .num.ya{font-size:3.34em!important}
+#board .cierre.cuenta .cierre-cartel::after{content:"";position:absolute;inset:42% 9% 24%;
+  background:url(../img/gondola/filete-izq.png) left center/29% auto no-repeat,url(../img/gondola/filete-der.png) right center/29% auto no-repeat;
+  filter:brightness(1.6) drop-shadow(0 1px 1px #130b00);pointer-events:none}
+#board .cierre.cuenta .cierre-cartel:has(.ya)::after{display:none}
+#board .shutter .tag{top:65%!important;left:12%!important;right:12%!important;
+  color:#fff1ca!important;text-align:center!important;text-wrap:balance;
+  font:bold clamp(10px,min(12cqw,14cqh),23px)/1.01 var(--titulo)!important;
+  text-shadow:0 .09em .08em #4d1204!important}
+#board .shutter{transform-origin:50% 0}
+#board .shelf:has(>.shutter.open){overflow:clip!important}
+html:not([data-motion=reduced]) #board .shutter.open{animation:levantarCartel .56s cubic-bezier(.45,0,.22,1) both;transition:none!important;pointer-events:none}
+@keyframes levantarCartel{
+  0%{transform:translateY(0);opacity:1}
+  17%{transform:translateY(-3%);opacity:1}
+  77%{transform:translateY(-96%);opacity:1}
+  88%{transform:translateY(-92%);opacity:1}
+  100%{transform:translateY(-100%);opacity:0}}
+/* Sello de la comanda sobre la misma casilla roja de cartón del mapa. */
+#game>#hOrder.done::after{content:"✓";display:grid;place-items:center;flex:none;
+  width:1.62em;height:1.62em;box-sizing:border-box;padding-bottom:.1em;
+  color:#fff4c5!important;font:bold 1em/1 system-ui;text-shadow:0 .07em .07em #782508;
+  background:url(../img/carton/mapa-casilla-roja.webp) 50% 50%/100% 100% no-repeat;
+  transform:rotate(-9deg);filter:drop-shadow(0 .1em .1em #17090080)}
+html:not([data-motion=reduced]) #game>#hOrder.done::after{animation:selloPedido .31s ease-out both}
+@keyframes selloPedido{0%{opacity:0;transform:scale(1.62) rotate(9deg)}50%{opacity:1;transform:scale(.84) rotate(-12deg)}100%{transform:scale(1) rotate(-9deg)}}
+@media (orientation:portrait),(max-width:479px){
+  #game>#hOrder.done{gap:.38em!important;padding-inline:1em!important;width:max-content!important;max-width:94cqw!important}
+}
+
+html.frente #board #beltbar{transform:translateY(10px)!important;height:8px!important;border-width:2px!important;pointer-events:none}
+
+:root {
+  --tiza:#fff0d4; --oro:#ffce64;
+  --tablon: url(placas.webp) 49.89% 3.14%/208.7% 670.74% no-repeat;
+  --boton: url(placas.webp) 7.05% 97.49%/382.3% 2363.08% no-repeat;
+  --pintura: url(placas.webp) 30.12% 12.82%/1728% 3340% no-repeat;
+  --titulo: Georgia,'Times New Roman',serif;
+  --sombra-pieza:drop-shadow(0 2px 1px #240f07aa) drop-shadow(1px 5px 4px #170d0760);
+}
+#home .modebtn::after{content:""!important;display:block!important;position:absolute!important;inset:-25% -5%!important;
+ background:none!important;border:0!important;box-shadow:none!important;pointer-events:auto}
+#home.off .modebtn::after{pointer-events:none}
+#home .modebtn:disabled::after{pointer-events:none}
+/* Atril de 568 × 760 sobre la ciudad. Las leyendas y el reloj siguen a cargo del juego. */
+#home {padding:0!important; display:flex; justify-content:center!important; align-items:center!important; gap:0!important}
+#home>.top {display:contents!important}
+#home>.top .sp {display:none!important}
+#home .atril {
+  position:absolute; bottom:4%; left:50%; transform:translateX(-50%);
+  width:min(57%,calc(66vh / var(--z))); aspect-ratio:568/760; container-type:inline-size;
+  isolation:isolate; filter:drop-shadow(1px 5px 3px #20100466)
+}
+#home .atril::before {content:"";position:absolute;inset:0;z-index:-1;
+  background:url(atril.webp) 51.653% 63.462%/270.423% 113.684% no-repeat;
+  clip-path:polygon(0 4.8%,4.4% 3.9%,5% 2%,8.4% .1%,92% .1%,96% 2.6%,96.6% 4%,100% 5%,100% 12%,96% 15.8%,96% 81.5%,98% 82.3%,98% 86.8%,94% 87.5%,99% 98%,99% 99.9%,88.6% 99.9%,86.8% 96%,82% 96%,81% 87.2%,19% 87.2%,18% 96%,13% 96%,11% 99.9%,0 99.9%,0 98%,5.2% 87.1%,1.6% 86.4%,1.6% 82.5%,3.8% 81.4%,3.8% 15%,0 12%);
+}
+#home .menu{display:contents!important}
+#home #homeVidas {position:absolute!important; top:16.9%;left:13.9%;width:70.4%!important;height:16.2%!important;
+  display:flex!important; justify-content:flex-start!important; padding:0!important; margin:0!important;
+  font-size:6.9cqw!important; background:none!important; border:none!important; box-shadow:none!important; min-height:0!important}
+#home #homeVidas .vh{position:absolute;left:0;top:0;width:35.8%!important;height:100%!important;display:grid;place-items:center}
+#home #homeVidas .vh img{visibility:hidden}
+/* La pintura cubre sólo el 1 del boceto. El valor vivo se alinea con el centro del corazón,
+   independientemente de la caja que ocupa el parche y del ancho de cada cifra. */
+#home #homeVidas .vh::before{content:"";position:absolute;inset:31% 39% 25% 37%;
+  background:url(atril.webp) 40.95% 29.9%/10971% 2880% no-repeat;border-radius:28%}
+#home #homeVidas .vh b{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  color:var(--tiza)!important;font:400 7.85cqw/1 'Alfa Slab One',Georgia,serif!important;font-variant-numeric:lining-nums tabular-nums;
+  padding:0!important;transform:translate(.6%,1.45%);text-shadow:0 .045em .045em #601800!important}
+#home #homeVidas[aria-label^="Vidas: 10"] .vh b{font-size:7.15cqw!important}
+#home #homeVidas .vk,#home #homeVidas .vt {position:absolute;left:39%;width:57%;text-align:center!important;color:var(--tiza)!important;
+  font:bold 7.2cqw/1.1 var(--titulo)!important;opacity:1!important}
+#home #homeVidas::before{content:"";position:absolute;left:39%;width:59.9%;top:18%;height:67%;background:var(--pintura);border-radius:5%}
+#home #homeVidas:has(.vt:not([hidden])) .vk{top:20%;font-size:6cqw!important}
+#home #homeVidas .vt:not([hidden]){top:58%;font:750 3.35cqw/1.1 Satoshi,sans-serif!important;color:var(--oro)!important}
+#home #homeVidas .vt::before{content:none!important}
+#home .modebtn,#home .note:not(:empty){
+  position:absolute!important;left:17.65%!important;width:64.6%!important;min-width:0!important;max-width:none!important;
+  margin:0!important;border:0!important;box-shadow:none!important;padding:0!important; background:none!important;
+  border-radius:1cqw!important;color:var(--tiza)!important;text-shadow:0 .05em .03em #150e04!important;
+  min-height:0!important; font:bold 8.1cqw/1.08 var(--titulo)!important;display:flex!important;align-items:center;justify-content:center;
+  isolation:isolate; white-space:nowrap!important; cursor:pointer
+}
+#home .modebtn::before{content:""!important;display:block!important;position:absolute!important;inset:0!important;z-index:-1;
+  background:var(--pintura)!important; border-radius:6%; pointer-events:none}
+#home #btnDia{top:40.9%!important;height:12.45%!important;color:var(--oro)!important}
+#home #btnAv{top:63.9%!important;height:11.35%!important}
+#home .modebtn:has(+.note:not(:empty)){padding-bottom:6cqw!important;font-size:7.6cqw!important}
+#home .modebtn:has(svg){font-size:6.6cqw!important}
+#home .note:not(:empty){height:4.8%;font:750 3.68cqw/1.06 Satoshi,sans-serif!important;text-align:center;pointer-events:none;white-space:normal!important}
+#home #diaNote{top:48.1%}#home #avNote{top:70.6%}
+#home #homeCfg{position:absolute!important;top:4%!important;right:3.8%!important;left:auto!important;width:clamp(44px,calc(9.5vh / var(--z)),94px)!important;aspect-ratio:1;height:auto!important;z-index:3}
+@media not ((orientation: landscape) and (min-width:480px)){
+  #home .atril{width:min(92%,57vh);bottom:6%}
+  #home #homeCfg{width:13%!important;top:3%!important}
+}
+/* Botones recortados de la misma lámina. El botón de ayuda conserva su signo. */
+#app .top .iconbtn:not(.ayuda){padding:0!important;border:none!important;border-radius:50%!important;box-shadow:none!important;
+  background:url(placas.webp) 6.21% 6.03%/617.14% 1081.69% no-repeat!important;filter:var(--sombra-pieza)!important}
+#app .top .iconbtn.cfg:not(.ayuda){background-position:93.66% 6.03%!important}
+#app .top .iconbtn:not(.ayuda) .icon{visibility:hidden!important}
+#app button:focus-visible{outline:3px solid #fff1b3!important;outline-offset:3px!important}
+#app button:enabled:hover:not(.lvl){filter:brightness(1.13) drop-shadow(0 3px 4px #20100070)!important}
+#app .modebtn:enabled:hover{color:#ffe49b!important}
+html:not([data-motion=reduced]) #app button:enabled{transition:filter .14s,scale .13s,color .14s}
+html:not([data-motion=reduced]) #app button:enabled:active{scale:.965}
+/* Cartón corrugado con remaches. La cara interior usa una zona vacía del mismo pizarrón. */
+#game>.hud,#game>.tips,#game>.order,#game>#gameVidas,#map>#mapVidas,
+#game>.bottom .tag,#modal .card,#modal .tapa,.journey-barrio,.cierre-cartel {
+  background:var(--tablon)!important; border:0!important;border-image:none!important;
+  border-radius:5.6% / 10%!important;box-shadow:none!important;isolation:isolate;
+  filter:var(--sombra-pieza)!important; color:var(--tiza)!important;
+}
+#game>.hud::before,#game>.tips::before,#game>.order::before,#game>#gameVidas::before,#map>#mapVidas::before,
+#game>.bottom .tag::before,#modal .card::before,#modal .tapa::before,.journey-barrio::before,.cierre-cartel::before{
+  content:''!important;display:block!important;position:absolute!important; inset:5.5% 5.4% 5.9%!important;
+  background:var(--pintura)!important; border:0!important; width:auto!important;height:auto!important;
+  z-index:-1!important;pointer-events:none;transform:none!important;box-shadow:none!important;
+}
+#game>.hud .stat :is(.k,.v),#game>#gameVidas :is(.vk,.vt),#map>#mapVidas :is(.vk,.vt),#game>.order *{
+  color:var(--tiza)!important; text-shadow:0 .07em .06em #160f05!important;font-weight:750!important;
+}
+#game>.hud #hTime,#game>.hud #hLvl,#game>.order b,#game>.bottom .tag .lbl b{color:var(--oro)!important;font-weight:900!important}
+#game>.hud #hTimeBox.low #hTime{color:#ff9776!important}
+#game>.hud #hLvlBox :is(.k,.v),#game>.bottom .tag,#gameVidas .vk,#mapVidas .vk{
+  font-family:var(--titulo)!important; font-weight:bold!important
+}
+#game>.hud .bar.est{right:auto!important;bottom:auto!important;left:auto!important;top:auto!important;
+  display:flex!important;flex-direction:row-reverse;justify-content:center!important;align-items:center;transform:none!important;gap:.45em!important}
+#game>.hud .bar.est::before{content:none!important}
+#game>.hud .bar.est .mk{display:grid!important;place-items:center;position:relative!important;inset:auto!important;transform:none!important;flex:0 0 auto}
+#game>.hud .bar.est .mk.num svg{filter:drop-shadow(0 2px 1px #150b03)!important}
+#game>.hud .bar.est .mk.num svg *{fill:#ffca54!important;stroke:#ffde8c!important;stroke-width:1.1!important}
+#game>.hud .bar.est .mk.num.off svg *{fill:none!important;stroke:var(--tiza)!important;stroke-dasharray:2 2;opacity:.78}
+#game>.hud .bar.est .mk.med b{display:none!important}
+#game>.hud #hLvlBox[hidden],#game>.hud #hScoreBox[hidden],#game>.order[hidden],#game>.vidabox[hidden]{display:none!important}
+#game>.tips *{font-weight:650!important;line-height:1.24!important;text-align:center!important}
+#game>.order{padding:.55em 1.25em!important}
+#game>.bottom .tag {background:var(--boton)!important;position:relative!important;border-radius:8% / 19%!important;
+  padding:0 4% .38em!important;font-weight:bold!important;min-height:0!important;text-shadow:0 1px 1px #190e04!important}
+#game>.bottom .tag::before {inset:14% 11% 32%!important}
+#game>.bottom .tag:is(:disabled,.blocked){opacity:1!important;filter:saturate(.44) brightness(.81) var(--sombra-pieza)!important;color:#dad3c3!important}
+#game>.bottom .tag .lbl{font:inherit!important}
+#game>.bottom .tag span.lbl{white-space:nowrap!important}
+#game>.bottom .tag .lbl b{font:inherit!important}
+#game>.bottom .tag .icon{display:none!important}
+
+#game>.tips:empty{display:none!important}
+@media (orientation: landscape) and (min-width:480px){
+  #game>.top .iconbtn{width:calc(5.45vw / var(--z))!important;height:calc(5.45vw / var(--z))!important;top:calc(3.8vh / var(--z))!important}
+  /* Los elementos en posición absoluta (tablero, cámara, acciones y caja) conservan su propio encuadre. */
+  #game{display:grid!important;grid-template-columns:2.2% 21.5% 1fr!important;grid-template-rows:min(40.8%,calc(100% - 33vw / var(--z))) repeat(4,max-content) 1fr!important;
+    padding:0!important;gap:0!important}
+  #game>.top{grid-column:1/-1!important;grid-row:1!important;height:0!important}
+  #game>#gameVidas,#game>.hud,#game>.order,#game>.tips{
+    width:100%!important;grid-column:2!important;position:relative!important;inset:auto!important;align-self:start!important;box-sizing:border-box!important;
+    margin:0 0 calc(.63vw / var(--z))!important;min-height:0!important}
+  #game>#gameVidas{grid-row:2!important}
+  #game>.hud{grid-row:3!important}
+  #game>.order{grid-row:4!important}
+  #game>.tips{grid-row:5!important}
+  #game>.hud #hScoreBox:not([hidden]){justify-self:start!important}
+
+  #game>.hud.sinlvl #hScoreBox:not([hidden]){display:flex!important;flex-wrap:nowrap;gap:.2em!important}
+  #game:not(.practice):has(.order:not([hidden]))>.tips{padding-block:calc(.68vw / var(--z))!important}
+  #game:has(.order:not([hidden])):has(.tips:not(:empty)){grid-template-rows:min(37%,calc(100% - 36vw / var(--z))) repeat(4,max-content) 1fr!important}
+  #game>#gameVidas{height:calc(4.6vw / var(--z))!important;justify-content:center!important;grid-template-columns:auto auto!important;padding:.25em 1em!important}
+  #game>.hud{padding:calc(1.04vw / var(--z)) calc(1.72vw / var(--z))!important;row-gap:.18em!important;column-gap:.2em!important}
+  #game>.hud #hTimeBox .k {font-size:calc(1.15vw / var(--z))!important}
+  #game>.hud #hTimeBox .v {font-size:calc(3.65vw / var(--z))!important}
+  #game>.hud.sinlvl #hScoreBox:not([hidden]){grid-row:1!important}
+  #game>.hud.sinlvl #hScoreBox :is(.k,.v){font-size:calc(1.5vw / var(--z))!important}
+  #game>.tips{padding:calc(1vw / var(--z)) calc(1.58vw / var(--z))!important}
+  #game>.tips,#game>.tips *{font-size:calc(1.08vw / var(--z))!important}
+  #game>.bottom{left:72.4%!important;width:16.8%!important;top:42.8%!important;gap:calc(1.48vw / var(--z))!important}
+  #game>.bottom .tag{height:calc(5.04vw / var(--z))!important;font-size:calc(1.9vw / var(--z))!important}
+}
+@media not ((orientation: landscape) and (min-width:480px)) {
+  /* Mismo centro y pie que la cámara 3D, sin cambiar la escala del HUD. */
+  #game>#board{--ancho-tablero:clamp(65.08cqw,50cqh - 18cqw,77.45cqw);
+    width:var(--ancho-tablero)!important;left:calc((100cqw - var(--ancho-tablero)) / 2)!important;
+    height:calc(var(--ancho-tablero) * .894)!important;top:calc(100cqh - 31.47cqw - var(--ancho-tablero) * .894)!important}
+  #game>.top .iconbtn{top:3cqw!important;width:12.4cqw!important;height:12.4cqw!important}
+  #game>#gameVidas{top:2.4cqw!important;padding:1.35cqw 5cqw!important;min-width:40cqw;justify-content:center!important;grid-template-columns:auto auto!important}
+  #game>#gameVidas .vt{font-size:3.1cqw!important}
+  #game>.hud{top:16.7cqw!important;min-height:0!important;padding:3cqw 6.4cqw!important;grid-template-columns:1fr auto auto!important;gap:.6cqw 2.7cqw!important}
+  #game>.hud #hLvlBox{justify-self:center!important}
+  #game>.hud .bar.est{gap:1.55cqw!important}
+  #game>.hud #hTimeBox .k{border-color:#f3db9688!important}
+  #game>.hud.sinlvl #hScoreBox:not([hidden]){display:flex!important;grid-area:1/1!important;align-items:center!important;justify-self:center;font-size:3.8cqw!important}
+  #game>.hud.sinlvl #hScoreBox :is(.k,.v){font-size:3.8cqw!important}
+  #game>.tips,#game>.order{top:38cqw!important}
+  #game>.tips{padding:2.7cqw 7cqw!important;font-size:3.72cqw!important}
+  #game:has(>.order:not([hidden]))>.tips{top:50cqw!important}
+  #game>.bottom{left:2.8cqw!important;right:2.8cqw!important;gap:1.3cqw!important;bottom:3cqw!important}
+  #game>.bottom .tag{font-size:4.05cqw!important;height:max(42px,12.4cqw)!important;padding-inline:.5cqw!important}
+}
+
+/* Mapa, ventanas y recuento. */
+#map>.top{display:grid!important;width:100%!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center;justify-items:center;padding:4px 4%!important;gap:4px!important;box-sizing:border-box}
+#map>.top .iconbtn{position:relative!important;inset:auto!important;width:clamp(40px,6.6vh,62px)!important;height:clamp(40px,6.6vh,62px)!important;min-width:0!important;transform:none!important;margin:0!important}
+#map>.top .sign h1{font:bold clamp(19px,min(6.9vw,4.6vh),48px)/1.16 var(--titulo)!important;letter-spacing:.06em!important;color:var(--oro)!important}
+#map>#mapVidas{position:relative!important;padding:.54em 1.6em!important;max-width:96%!important}
+#map .journey-barrio{position:relative!important;padding:14px 6.5% 16px!important}
+#map .journey-summary{font-family:var(--titulo)!important;font-weight:bold!important;color:var(--oro)!important}
+#map .journey-barrio .lvl{background:url(../img/carton/mapa-casilla-azul.webp) center/100% 100% no-repeat!important;border:0!important;opacity:1!important}
+#map .journey-barrio .lvl.lock{background:url(../img/carton/mapa-casilla.webp) center/100% 100% no-repeat!important}
+#map .journey-barrio .lvl.lock b{color:#48301c!important}
+#map .journey-barrio .lvl.lock svg.icon{stroke:#684427!important}
+#map .journey-barrio .lvl.cur{background:url(../img/carton/mapa-casilla-roja.webp) center/100% 100% no-repeat!important}
+#map .journey-barrio .lvl.cur *{color:var(--tiza)!important;background:none!important}
+#map .journey-barrio .lvl b{font:800 24px/1 Satoshi,sans-serif!important}
+#map .journey-barrio .lvl .play-label{font-size:14px!important}
+#modal .card,#modal .tapa{position:relative;box-sizing:border-box}
+#modal .card,#modal .tapa{padding:1.3em 1.4em!important}
+#modal .card .sign,#modal .tapa .mast{padding:.65em .4em .25em!important}
+#modal .card .sign h1,#modal .tapa h1,#modal .card .sign .sub{font-family:var(--titulo)!important;color:var(--oro)!important}
+#modal .card .body,#modal .tapa .body{padding:.7em .55em!important}
+#modal button.tag:not(.lvl){background:url(../img/carton/boton-azul.webp) center/100% 100% no-repeat!important;color:var(--tiza)!important;
+  border:0!important;border-radius:10px!important;min-height:42px!important;box-shadow:none!important; font-weight:750!important}
+#modal button.tag.red{background-image:url(../img/carton/boton-rojo.webp)!important}
+#modal .card:has(#rRow){background:url(../img/carton/modal-panel.webp) center/100% 100% no-repeat!important;
+  border-radius:3%!important;padding:0!important;--crema:#482a14}
+#modal .card:has(#rRow)::before{display:none!important}
+#modal .card:has(#rRow) .sign{padding:.7em .4em!important}
+#modal .card:has(#rRow) .sign :is(h1,.sub){color:#fff1ce!important}
+#modal .card:has(#rRow) .body{padding:1.25em 1.05em 1.8em!important}
+#modal .card:has(#rRow) .stat{border:0!important}
+#modal #rStars svg.on *{fill:#b7331a!important;stroke:#7e2615!important}
+#modal .sw input:checked+i{background:#217353!important}
+#modal .sw input:checked+i::after{background:var(--oro)!important}
+#modal .sndrow input[type=range]{accent-color:var(--oro)!important}
+
+#gameVidas .vh img,#mapVidas .vh img,.encarta .vh img{content:url(../img/vidas/vida.webp)!important}
+#game>#gameVidas .vh b,#map>#mapVidas .vh b{padding:0 0 .14em!important;font-variant-numeric:lining-nums tabular-nums;text-shadow:0 1px 2px #490f02!important}
+#game>.hud::before,#game>.tips::before,#game>.order::before,#game>#gameVidas::before,#map>#mapVidas::before,
+#modal .card::before,#modal .tapa::before,.journey-barrio::before,.cierre-cartel::before{
+  clip-path:polygon(2% 0,98% 0,98% 9%,100% 9%,100% 91%,98% 91%,98% 100%,2% 100%,2% 91%,0 91%,0 9%,2% 9%)
+}
+#game .hud .bar.est .mk.num{aspect-ratio:1}
+#game>.hud #hLvlBox{gap:0!important}
+#game>.hud #hLvl{margin-left:.24em!important}
+#game>.order img{filter:drop-shadow(0 1px 1px #130804)}
+#modal .card:not(:has(#rRow)) button.tag{font-family:var(--titulo)!important;font-weight:bold!important}
+#modal .card:not(:has(#rRow)) button.tag:not(.red){background:var(--boton)!important;position:relative!important;isolation:isolate;border-radius:7%/21%!important;padding:.5em 1em .9em!important}
+#modal .card:not(:has(#rRow)) button.tag:not(.red)::before{display:block!important;content:"";position:absolute!important;inset:14% 11% 32%!important;background:var(--pintura)!important;z-index:-1;border:0!important}
+/* Herrajes del atril, dos eslabones en cada unión. También sirve con solo dos acciones. */
+@media (orientation:landscape) and (min-width:480px){
+  #game>.bottom .tag{overflow:visible!important}
+  #game.practice>.bottom .tag::after,#game.practice>.bottom .tag .lbl::after{display:none!important}
+  #game>.bottom .tag:has(+.tag:not([hidden]))::after,
+  #game>.bottom .tag:has(+.tag:not([hidden])) .lbl::after{
+    content:""!important;display:block!important;position:absolute!important;top:88%!important;left:9.8%!important;
+    width:7.4%!important;height:53.5%!important;z-index:3;pointer-events:none;
+    background:url(atril.webp) 41% 59.45%/7314.28% 1661.54% no-repeat!important;
+    clip-path:polygon(24% 0,78% 0,98% 10%,97% 28%,77% 40%,77% 58%,100% 72%,100% 90%,79% 100%,20% 100%,0 88%,0 72%,22% 58%,22% 40%,0 27%,0 10%)
+  }
+  #game>.bottom .tag:has(+.tag:not([hidden])) .lbl::after{left:82.8%!important}
+  #game>.bottom .tag .lbl{position:static!important}
+  #btnRetry{z-index:3}#btnUndo{z-index:2}
+}
+#map #mapVidas .vk,#map #mapVidas .vt{margin:0!important;align-self:center!important;line-height:1.12!important;transform:none!important}
+#map #mapVidas .vt{font-size:.78em!important;color:var(--oro)!important;opacity:1!important}
+#map #mapVidas {padding:.5em 1.1em!important}
+#map #mapVidas .vt:not([hidden])::before{content:none!important}
+#map #mapVidas .vh{margin:0!important}
+#game>.hud .stat.timer.low .v{color:#ff9976!important}
+#game>#gameVidas .vt{color:var(--oro)!important;opacity:1!important}
+#game>.bottom .tag:has(.adico) .adico{display:block!important}
+#home .modebtn:enabled:active{scale:1!important;filter:brightness(.9)!important}
+#modal .card:has(#rRow) .sign{background:url(../img/carton/boton-rojo.webp) center/100% 100% no-repeat!important;position:relative;margin:-1px!important}
+#modal .card:has(#rRow){background:url(../img/carton/modal-panel.webp) center bottom/100% 130% no-repeat!important}
+#modal .card:has(#rRow) .body{padding:1.3em 1.12em 1.5em!important}
+#modal .card:has(#rRow) .sign .sub{margin-top:.22em!important}
+#modal #rRow .stat .k{font-weight:700!important}
+#modal #rRow .stat .v{font-weight:900!important}
+
+#modal .tutstep,#modal .card .tutbox .th,#game>.tips .tutbox .th{color:var(--oro)!important;text-shadow:none!important;font-weight:750!important}
+#modal .tutpic .hs img{content:url(../img/vidas/vida.webp)}
+#modal .tutpic .encarta .vk{color:#341e10!important}
+#modal .help-simple .btns{flex-wrap:wrap;gap:.42em}
+#modal .help-simple button.tag{padding-inline:.62em!important;min-width:0!important}
+#modal .card button.tag:not(.lvl) .lbl{color:inherit!important}
+#game>.bottom .tag .adico{width:1.2em!important;height:1.2em!important;margin-right:.2em}
+#game>.bottom .tag:has(.adico) .lbl{font-size:.85em!important}
+#game.practice>.tips .tutbox p{padding:.35em 0 0!important}
+#map .journey-barrio .lvl.done .st svg.on *{fill:var(--oro)!important;stroke:var(--oro)!important}
+#app .modebtn:focus-visible{outline-offset:0!important}
+#home .modebtn:hover::before{filter:brightness(1.08)}
+#home .modebtn:disabled{opacity:1!important;color:#d0bea2!important}
+#home .modebtn:focus-visible{color:var(--oro)!important}
+#home .note:not(:empty){font-size:3.75cqw!important}
+#home .modebtn:has(svg){gap:.2em!important}
+#home #btnDia svg{display:block!important;width:.8em!important;height:.8em!important}
+#game>#gameVidas .vt,#map>#mapVidas .vt{font-variant-numeric:tabular-nums}
+@media(min-aspect-ratio:22/10) and (min-width:480px){
+  #game>.top .iconbtn{height:11vh!important;width:11vh!important;top:2.4vh!important}
+  #game>.bottom{top:37%!important}
+}
+@media(max-width:359px){
+  #game>.bottom{bottom:2.25cqw!important}
+  #map #mapVidas{font-size:14px!important}
+  #map .journey-barrio .lvl .play-label{font-size:12px!important}
+}
+@media (orientation:portrait) and (max-aspect-ratio:1/2){
+  #home .atril{bottom:7%}
+}
+@media(prefers-reduced-motion:reduce){
+  #app button:enabled{transition:none!important}
+}
+}
+/* Encuadrar la abertura y la cámara a partir del mismo rectángulo. */
+@layer pizarra {
+  @media (orientation:landscape) and (min-width:480px) {
+    html.frente #game>#board{
+      --ancho:clamp(35.11vw,72dvh,44vw);
+      --alto:clamp(55.62dvh,46vw,63.2dvh);
+      width:calc(var(--ancho) / var(--z))!important;
+      height:calc(var(--alto) / var(--z))!important;
+      left:calc(50% - var(--ancho) / var(--z) / 2)!important;
+      top:calc(50% - .30 * var(--alto) / var(--z))!important;
+    }
+    html.frente #game>.bottom{left:76.8%!important;width:19.8%!important}
+  }
+  @media (orientation:landscape) and (min-width:480px) and (max-width:900px){
+    #app #game>#gameVidas{font-size:max(12px,1.55vw)!important;padding-block:1px!important}
+    #app #game>#gameVidas .vt{font-size:max(11px,1.4vw)!important}
+    #app #game>.bottom .tag{font-size:max(13px,1.9vw)!important}
+    html[data-text-size=large] #app #game>.bottom .tag{font-size:max(14px,2.04vw)!important}
+  }
+  @media (orientation:portrait) and (min-aspect-ratio:10/19){
+    html.frente #game:not(:has(>.order:not([hidden])))>.tips{top:36cqw!important}
+    html.frente #game>.tips:not(:empty){padding:1.65cqw 4cqw!important}
+  }
+  @media not ((orientation:landscape) and (min-width:480px)) {
+    /* En tablets la calle llega hasta los bordes y los controles se acotan
+       por el alto real de la pantalla para dejar lugar al mostrador. */
+    html.frente #app:has(#game:not(.off)){max-width:none!important}
+    html.frente #game{max-width:max(320px,calc(55.6dvh / var(--z)))!important;margin-inline:auto!important;overflow:visible!important}
+    html.frente #game>#board{
+      --pie-tablero:31.47cqw;
+      --libre:calc(100cqh - var(--pie-tablero) - var(--fin-hud,38cqw) - 5px);
+      --ancho-tablero:clamp(clamp(65.08cqw,50cqh - 18cqw,77.45cqw),var(--libre) * .764,calc(86.5vw / var(--z)));
+      height:calc(var(--ancho-tablero) * .91)!important;
+      top:calc(100cqh - var(--pie-tablero) - var(--ancho-tablero) * .91)!important;
+    }
+  }
+  /* El tutorial no tiene bandeja. En vertical reservamos el paso más
+     largo para que la góndola se quede quieta al cambiar el texto. */
+  /* La barra de ventas queda dentro de la misma columna que los puntos. */
+  #game.practice>.hud>.bar{inset:auto!important}
+  #game.practice>.hud>.bar::before{background:rgba(255,224,161,.24)!important;border-radius:3px}
+  #game.practice>.hud>.bar #hBar{background:var(--oro)!important;border-radius:3px}
+  #game.practice>.tips .tutbox .th{
+    padding:0!important;justify-content:center!important;align-items:center;gap:.8em;flex-wrap:wrap;row-gap:.1em}
+  #game.practice>.tips .tutbox .th span{margin:0!important;white-space:nowrap;letter-spacing:0}
+  #game.practice>.tips .paso>[aria-hidden]{display:none}
+  @media not ((orientation:landscape) and (min-width:480px)) {
+    html.frente #game.practice>#board{--pie-tablero:clamp(21.7cqw,50cqh - 68cqw,31.47cqw)}
+    #game.practice>.tips .paso{display:grid;align-items:center}
+    #game.practice>.tips .paso>p{grid-area:1/1}
+    #game.practice>.tips .paso>[aria-hidden]{visibility:hidden;display:block}
+  }
+}

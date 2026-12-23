@@ -1,0 +1,229 @@
+/* Material de la interfaz. Las medidas y los centros quedan en interfaz.css,
+   lectura.css y diario.css. Los recortes proceden de cubiculo_vacio.png
+   (1536 x 1024), del atlas placas.webp y del tablero del propio proyecto. */
+@layer pizarra {
+:root {
+  --caja-vacia:url(carton/caja.png);
+  --estante-corto:var(--caja-vacia) 49.35% 51.45% / 139.6% 147.6% no-repeat;
+  --papel-fibra:var(--caja-vacia) 57% 54% / 245% 396% no-repeat;
+  --papel-oscuro:linear-gradient(116deg,#234165,#223d62 54%,#20395f),var(--papel-fibra);
+  --canto-fino:url(../img/carton/mapa-barrio.webp) center bottom / 510px auto repeat-x;
+  --sombra-recorte:drop-shadow(1px 1px 0 #351702ad) drop-shadow(2px 3px 2px #180b0585);
+}
+
+/* El atril ya está pintado. Sólo se marca el espesor del diario apoyado encima. */
+#app #home #btnDia img{filter:var(--sombra-recorte)}
+
+/* Del centro de la cartulina se aprovecha la fibra sin dejar asomar la tabla.
+   El tinte se calculó a partir del verde alrededor de los textos originales.
+   El marco, los eslabones y los remaches de estas placas siguen en su atlas. */
+#game:not(.off)>:is(.hud,.order,.tips,#gameVidas)::before,
+#game:not(.off)>.bottom .tag::before,
+#modal .card:not(:has(#rRow,.impreso)) button.tag:not(.red)::before{
+  background:var(--papel-oscuro)!important;
+  background-blend-mode:multiply!important;
+}
+#game:not(.off)>:is(.hud,.tips,.order,#gameVidas) {
+  filter:drop-shadow(1px 2px 0 #301907ac) drop-shadow(3px 5px 3px #22100096)!important;
+}
+
+/* La pizarra reemplaza la cartulina interior de la caja. El dibujo y el borde
+   del cartón se desplazan con el contenido cuando la ventana queda baja. */
+#modal .card:has(.cfg-simple,.accesible,.tutpic) {
+  --corte:clamp(8px,min(4.6%,1.65vh),17px);
+  --separacion:5.2%;
+  background:
+    linear-gradient(115deg,#132620ea,#12241fed 52%,#10201df0)
+      center / calc(100% - var(--separacion)) calc(100% - 2 * var(--corte)) no-repeat,
+    var(--caja-vacia) 49.35% 40.1% / 139.6% 171% no-repeat!important;
+  background-attachment:local,local!important;
+  border-radius:9px!important;
+  filter:drop-shadow(1px 2px 0 #180c05be) drop-shadow(6px 10px 7px #180b0399)!important;
+}
+#modal .card:has(.cfg-simple,.accesible,.tutpic)::before,
+#modal .card:has(.cfg-simple,.accesible,.tutpic)::after {
+  content:""!important;display:block!important;position:absolute!important;
+  inset:calc(var(--corte) + 6px) auto auto calc(2.6% + 5px)!important;
+  width:12px!important;height:12px!important;z-index:-1!important;
+  background:url(placas.webp) 28.3% 3.62% / 5760% 10240% no-repeat!important;
+  clip-path:circle(49%);pointer-events:none;
+}
+#modal .card:has(.cfg-simple,.accesible,.tutpic)::after{
+  left:auto!important;right:calc(2.6% + 5px)!important;
+  background-position:71.52% 3.62%!important;
+}
+#modal .card:has(.cfg-simple,.accesible,.tutpic) .sign h1{
+  text-shadow:1px 2px 0 #301904,2px 3px 3px #180d05a6!important;
+}
+
+/* El producto conserva su silueta y apoya los pies sobre la tabla.
+   Las filas de atrás mantienen el sombreado que explica cómo se juega. */
+#modal .tutpic:has(>img,>.swap,>.filas:not(.pliego)){isolation:isolate}
+#modal .tutpic:has(>img,>.swap,>.filas:not(.pliego))::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:min(100%,254px);left:50%;transform:translateX(-50%);top:-10px;bottom:-2px;
+  background:var(--estante-corto);border-radius:4px;filter:var(--sombra-recorte);
+}
+#modal .tutpic>img,#modal .tutpic>.swap,#modal .tutpic>.filas:not(.pliego){
+  translate:0 -13px;filter:drop-shadow(1px 1px 1px #411d0c8a) drop-shadow(4px 3px 2px #6f350945)
+}
+#modal .tutpic>img{max-width:min(28%,74px);object-fit:contain;object-position:50% bottom}
+#modal .tutpic>.filas:not(.pliego){border-bottom-color:transparent!important;translate:0 -7px}
+#modal .tutpic .avtiles .lvl{
+  background:url(../img/carton/mapa-casilla-azul.webp) center / 100% 100% no-repeat!important;
+  border-color:transparent!important;box-shadow:none!important;filter:var(--sombra-recorte)!important;
+}
+#modal .tutpic .avtiles .lvl.lock{background-image:url(../img/carton/mapa-casilla.webp)!important}
+#modal .tutpic .avtiles .lvl.cur{background-image:url(../img/carton/mapa-casilla-roja.webp)!important}
+#modal .tutpic .avtiles .lvl b{color:#fff0d1!important;background:none!important}
+#modal .tutpic .avtiles .lvl.lock b{color:#4b2b14!important}
+#modal .tutpic .mini,#modal .tutpic .avtiles,#modal .tutpic .vidas{filter:drop-shadow(2px 3px 2px #16080070)}
+#modal .tutpic .cartp,#modal .tutpic .filas.pliego{
+  background:linear-gradient(#fff4d9c9,#f6e5bdd6),var(--papel-fibra)!important;
+  border-color:#85532d!important;box-shadow:inset 1px 2px 2px #6a341371;
+}
+#modal .tutpic .encarta .vk{color:var(--tiza)!important}
+html:not([data-effects=light]):not([data-motion=reduced]) #modal:not(.off) .tutpic>img{
+  animation:apoyar-muestra .25s steps(4,end) backwards;
+}
+#modal .tutpic>img:nth-child(2){animation-delay:55ms!important}
+#modal .tutpic>img:nth-child(3){animation-delay:110ms!important}
+@keyframes apoyar-muestra{
+  from{transform:translateY(-4px) rotate(-4deg)}
+  68%{transform:translateY(1px) rotate(2deg)}
+  to{transform:none}
+}
+
+
+/* En ayuda hay una acción principal y hasta dos de navegación.
+   Las columnas siguen el orden de lectura y reservan más sitio a Siguiente. */
+#modal .card:has(.help-simple){max-width:386px!important;padding-inline:20px!important;
+  overflow-y:auto;scrollbar-width:thin;scrollbar-color:#d7a85c #23302a}
+#modal .card .body.help-simple{padding-inline:0!important}
+#modal .card:has(#tutHelpClose) .help-simple .btns{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;
+}
+#modal .card:has(#tutHelpClose) .help-simple .btns:has(>:nth-child(3)){
+  grid-template-columns:minmax(0,1.12fr) minmax(0,.91fr) minmax(0,1.22fr);
+}
+#modal .card:has(#tutHelpClose) .help-simple .btns button.tag{
+  min-width:0!important;min-height:46px!important;padding-inline:2px!important;
+  font-size:16px!important;letter-spacing:0!important;order:initial!important;
+}
+@media(max-width:374px){
+  #modal:has(.help-simple){padding-inline:8px!important}
+  #modal .card:has(#tutHelpClose) .help-simple .btns{gap:6px!important}
+}
+@media(max-width:319px){
+  #modal .card:has(#tutHelpClose) .help-simple .btns:has(>:nth-child(3)){
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #modal .help-simple .btns:has(>:nth-child(3)) #tutHelpNext{grid-column:1/-1}
+}
+/* En horizontal el dibujo y la explicación se leen en paralelo.
+   La tarjeta conserva su desplazamiento nativo si el texto exige más altura. */
+@media(orientation:landscape) and (min-width:480px) and (max-height:515px){
+  #modal .card:has(.help-simple){
+    max-width:740px!important;padding:14px max(24px,4vw) 18px!important;
+  }
+  #modal .card:has(.help-simple) .sign{padding:3px 6px 1px!important}
+  #modal .card .body.help-simple{
+    display:grid!important;grid-template-columns:minmax(0,41%) minmax(0,1fr);align-items:center;
+    gap:6px 15px;padding:5px 0 0!important;
+  }
+  #modal .help-simple .tutpic{margin:12px 0 2px!important}
+  #modal .help-simple p{margin:0!important;line-height:1.24!important}
+  html[data-text-size=large] #modal .help-simple p{font-size:clamp(19px,3.6vw,22px)!important}
+  #modal .help-simple .tutstep,#modal .help-simple .btns{grid-column:1/-1;margin:0!important}
+  #modal .help-simple .tutpic>.belt{max-width:100%}
+}
+#modal .tutpic :is(.stat.timer,.ico){
+  position:relative;isolation:isolate;filter:var(--sombra-recorte);box-shadow:none!important;
+  background:url(../img/carton/mapa-casilla-roja.webp) center / 100% 100% no-repeat!important;
+  text-shadow:1px 1px 1px #501701;min-width:135px!important;padding:9px 9px 11px!important;
+  color:var(--tiza)!important;
+}
+#modal .tutpic .stat.timer .k{color:var(--tiza)!important}
+#modal .tutpic .stat.timer .v{font-weight:900}
+#modal .tutpic .ico{background-image:url(../img/carton/mapa-casilla-azul.webp)!important}
+#modal .tutpic .ico svg{color:var(--oro);filter:drop-shadow(1px 1px 0 #a56135)}
+#modal .tutpic :is(.stat.timer,.ico)::before{
+  content:"";position:absolute;inset:5% 6% 8%;z-index:-1;
+  background:var(--papel-fibra);mix-blend-mode:soft-light;opacity:.53;
+}
+#modal .tutpic .stars svg.on{background:url(festejo/estrella.svg) center/94% 94% no-repeat}
+#modal .tutpic .stars svg.on path{opacity:0}
+#modal .tutpic .order{
+  background:url(../img/carton/mapa-barrio.webp) center/100% 100% no-repeat!important;
+  color:#4b3016!important;padding:10px 13px!important;filter:var(--sombra-recorte);
+}
+
+/* Guías ya existentes. El candado y el signo + mantienen el contraste,
+   el área de toque, la alineación y el contorno de navegación por teclado. */
+#board .marcas .reserva:not([hidden]){
+  background:linear-gradient(#2b130b59,#1d0c0666),var(--caja-vacia) 23% 83.2% / 840% 1840%;
+}
+#board .marcas .marca.hueco::after{
+  background:linear-gradient(var(--papel) 0 0) center/56% 12% no-repeat,
+    linear-gradient(var(--papel) 0 0) center/12% 56% no-repeat,
+    linear-gradient(#104736eb,#0c3829fc),var(--papel-fibra);
+}
+#board .marcas .marca.tomada::before{
+  background:linear-gradient(#ffdd7ba8,#ffca56cf),var(--papel-fibra);
+}
+
+/* Teclas de cartulina, perillas de cartón prensado y selector de pizarra.
+   El control de volumen conserva su recorrido y sus funciones nativas. */
+#modal .card .atajos kbd {
+  background:url(../img/carton/mapa-barrio.webp) center / 100% 100% no-repeat!important;
+  box-shadow:none;filter:drop-shadow(1px 2px 1px #0a0b08a1);
+}
+#modal .card .accesible select{
+  background:linear-gradient(#173e34e6,#10332eef),var(--papel-fibra),#183b33!important;
+  box-shadow:1px 2px 0 #a77342,2px 3px 3px #16080080;
+}
+#modal .card .accesible select option{background:#193b31;color:#fff1d0}
+#modal .card .sw i{
+  background:linear-gradient(#231b16b3,#332319cb),var(--papel-fibra)!important;
+  border-color:#dcaf74;box-shadow:inset 1px 2px 3px #241003b8,0 1px #edd89966!important;
+}
+#modal .card .sw input:checked+i{
+  background:linear-gradient(#196349dd,#175437ec),var(--papel-fibra)!important;
+}
+#modal .card .sw i::after,#modal .card .sw input:checked+i::after{
+  background:linear-gradient(#fff2c3aa,#ffedd9d5),var(--papel-fibra)!important;
+  box-shadow:inset 1px 1px 0 #ffefc2,inset -1px -1px 0 #a46f36,1px 2px 0 #613b16,2px 3px 2px #14080094!important;
+}
+#modal .card .sw input:checked+i::after{
+  background:linear-gradient(#ffde7680,#ffcd63b0),var(--papel-fibra)!important;
+}
+
+/* Relieve de los botones y de la edición de la semana. */
+#modal .card:not(:has(#rRow)) button.tag.red,
+#modal .card:has(>.impreso) .btns button.tag {
+  position:relative;isolation:isolate;
+  filter:var(--sombra-recorte)!important;
+}
+#modal .card:not(:has(#rRow)) button.tag.red::after,
+#modal .card:has(>.impreso) .btns button.tag::after{
+  content:"";display:block!important;position:absolute;
+  inset:7% 3% 11%;pointer-events:none;z-index:-1;
+  background:var(--papel-fibra);opacity:.55;mix-blend-mode:soft-light;
+}
+#modal .card:not(:has(#rRow,.impreso)) button.tag.red::before{
+  content:"";display:block!important;position:absolute;inset:auto 5% 0;
+  height:4px;background:var(--canto-fino);pointer-events:none;z-index:-1;
+}
+#modal .sellos .presente .marca-dia svg{filter:drop-shadow(1px 1px 0 #812917)}
+#modal .sellos .presente .marca-dia{filter:drop-shadow(1px 2px 0 #9b5c29) drop-shadow(2px 3px 1px #4b260c64)}
+}
+@layer diario {
+#modal .card:has(>.impreso) .btns button.tag::before{
+  content:"";display:block!important;position:absolute!important;inset:auto 6% 0!important;height:4px;
+  pointer-events:none;background:var(--canto-fino)!important;z-index:-1;
+}
+html:not([data-effects=light]):not([data-motion=reduced]) #modal .card .presente .marca-dia,
+html:not([data-effects=light]):not([data-motion=reduced]) #modal .medalbox.on .insignia{
+  animation-timing-function:steps(4,end);
+}
+}

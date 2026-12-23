@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 88" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="verde" x1=".12" x2=".84" y2="1">
+   <stop stop-color="#386557"/><stop offset=".45" stop-color="#244a3c"/><stop offset="1" stop-color="#172f29"/>
+  </linearGradient>
+  <g id="pliegue">
+   <path fill="#a33826" stroke="#532a10" stroke-width="3" d="M3 23 49 26 48 84 26 81 22 79 5 77 14 52 10 41 11 39Z"/>
+   <path d="M29 71 48 84V58" fill="#642014"/>
+   <path d="M8 30 27 32 29 35 10 34ZM11 70 30 72 34 75 13 73Z" fill="#ffda84"/>
+   <path d="M9 35l7 15 1-9Zm8 30 6-24-1 15Z" fill="#eb8650" opacity=".65"/>
+  </g>
+  <g id="remache">
+   <circle cx="1" cy="2" r="5.5" fill="#1f251d"/>
+   <circle r="4.5" fill="#daa450"/><path d="M-3 0Q-2-5 2-3L0 0Z" fill="#fff3af"/>
+  </g>
+ </defs>
+ <use href="#pliegue"/><use href="#pliegue" transform="translate(300) scale(-1 1)"/>
+ <path d="M26 12Q104 4 150 5T274 11L271 74Q154 65 29 75Z" fill="#ac6e30" stroke="#472619" stroke-width="4"/>
+ <path d="M28 12Q104 5 150 5T272 12L269 68Q168 59 31 69Z" fill="url(#verde)" stroke="#ffdb83" stroke-width="3"/>
+ <path d="M31 15Q63 10 121 10L56 15 43 15 32 18 33 33Z" fill="#fff2cd"/>
+ <path d="M34 61Q92 54 150 58T266 63L263 65Q123 55 34 64Z" fill="#17352a"/>
+ <path d="M47 70l4 3m7-4 4 3m8-3 3 2m9-3 4 3m9-3 4 2m104-2 4 2m7-1 4 2m8-2 4 2m8-1 4 2m8-2 4 3"
+  stroke="#653a22" stroke-width="3"/>
+ <use href="#remache" x="42" y="39"/><use href="#remache" x="258" y="39"/>
+</svg>

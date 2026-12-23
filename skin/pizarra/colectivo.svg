@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158 72">
+ <defs>
+  <linearGradient id="rojo" x2=".12" y2="1"><stop stop-color="#f46534"/><stop offset=".58" stop-color="#ba2c20"/><stop offset="1" stop-color="#7d2119"/></linearGradient>
+  <linearGradient id="vidrio" x2=".5" y2="1"><stop stop-color="#092f38"/><stop offset="1" stop-color="#477370"/></linearGradient>
+  <g id="rueda">
+   <circle r="13" fill="#281a15" stroke="#180f0c" stroke-width="2"/>
+   <circle r="8.8" fill="#734430" stroke="#f7d997" stroke-width="2.3"/>
+   <circle r="5" fill="#d49245"/><circle cy="-1" r="3" fill="#fdecc4"/>
+  </g>
+  <g id="ventana">
+   <rect width="16" height="18" rx="3" fill="url(#vidrio)" stroke="#643b28" stroke-width="1.7"/>
+   <path fill="#9ed0ba" opacity=".53" d="M1 14 10 1h4L3 17H1Z"/>
+   <path d="M0 6h16" stroke="#dfab68" stroke-width="1.7"/>
+  </g>
+ </defs>
+ <ellipse cx="78" cy="65" rx="73" ry="5" fill="#20100c" opacity=".6"/>
+ <path d="M5 16Q5 6 18 5L97 3Q115 3 121 14L130 37 148 41Q154 44 153 58L7 59Z" fill="#d98a3f" stroke="#331812" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M5 18 7 10Q10 4 26 4L102 3Q113 3 120 13Z" fill="#126260"/>
+ <path d="M6 14 120 12 128 36 7 40Z" fill="#ffe4aa"/>
+ <path d="M6 39 126 36 148 42 152 56 6 57Z" fill="url(#rojo)"/>
+ <path d="M5 37 127 34M8 54 97 54" stroke="#f9b841" stroke-width="3"/>
+ <path d="M11 46 Q49 40 62 46T108 41Q82 54 60 49T11 46" fill="#f9d689"/>
+ <path d="M15 8 95 6" stroke="#ffd577" stroke-width="2"/>
+ <use href="#ventana" x="12" y="16"/><use href="#ventana" x="31" y="16"/>
+ <use href="#ventana" x="50" y="16"/><use href="#ventana" x="69" y="16"/>
+ <rect x="89" y="15" width="18" height="41" rx="2" fill="#3c5d53" stroke="#6d3423" stroke-width="2"/>
+ <path d="M98 15v39m-8-20h16" stroke="#ebbe79" stroke-width="2"/>
+ <path d="M111 15h7l7 18h-14Z" fill="#234947" stroke="#462d20" stroke-width="2"/>
+ <path d="M114 14v17l6-7Z" fill="#a1ccbb"/>
+ <path d="M135 41h9m-9 4h11m-11 4h11" stroke="#742119" stroke-width="2"/>
+ <path d="M4 56h12m125 0h14" stroke="#efb669" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="150" cy="46" r="4" fill="#fff7b4" stroke="#6e3c1e" stroke-width="1.6"/>
+ <path d="M19 56a16 16 0 0 1 32 0m59 0a16 16 0 0 1 32 0" stroke="#143d39" stroke-width="6" fill="none"/>
+ <use href="#rueda" x="35" y="56"/><use href="#rueda" x="126" y="56"/>
+</svg>

@@ -1,0 +1,132 @@
+/* Aventura. El canto, el interior y el listón se leen de la misma caja abierta.
+   Conservar los recortes en porcentajes para que coincidan en una o dos filas. */
+@layer barrios {
+#app #map:has(.recorrido) {
+  --cajita:url(caja.png);
+  --bruma:url(../../../g3d/modelo/inicio3d/h/cielo.webp);
+  --fibra:var(--cajita) 50% 57% / 198% 338%;
+  --crema:url(../../../skin/img/carton/mapa-barrio.webp);
+  background:linear-gradient(#1f1711c7,#30180540 38%,#1508018c),var(--cajita) 0% 51% / 850% 380%,#392010;
+}
+#app #map #mapScroll:has(.panorama){padding:7px clamp(15px,3.25vw,40px) 29px!important;scrollbar-color:#af7544 #37291e}
+#app #map .journey-barrio:has(.panorama) {
+  --corte:clamp(8px,1.65vw,15px);
+  --tapa:clamp(17px,1.9vw,20px);
+  --faja:clamp(21px,2.8vw,32px);
+  margin-bottom:24px!important;
+  border-radius:0!important;
+  padding:var(--tapa) 0 var(--faja)!important;
+  box-shadow:none!important;
+  background:none!important;
+}
+#app #map .journey-barrio:has(.panorama)::after{
+  content:'';display:block!important;position:absolute;inset:0 calc(-1 * var(--corte));
+  z-index:-2;pointer-events:none;background:var(--cajita) 49.35% 51.45% / 139.6% 147.6% no-repeat;
+  border-radius:10px 10px 7px 6px;
+  box-shadow:1px 3px 2px #160a07b0,6px 9px 8px #130800bc
+}
+#app #map .journey-barrio:has(.panorama) .journey-levels::before{
+  content:'';display:block;position:absolute;inset:100% calc(-1 * var(--corte)) auto;height:var(--faja);
+  pointer-events:none;background:var(--cajita) 49.5% 83.3% / 140% 1219% no-repeat;
+  border-radius:0 0 9px 7px;z-index:1;
+}
+#app #map .journey-barrio:has(.panorama) .journey-levels::after{
+  content:'';position:absolute;inset:0;
+  box-shadow:inset -6px 9px 9px -3px #2f15099e,inset 4px 3px 3px -3px #502615;
+  z-index:6;pointer-events:none;
+}
+#app #map .journey-barrio .panorama{top:var(--tapa);border-radius:1px}
+#app #map .journey-barrio .journey-levels{position:relative}
+#app #map .journey-barrio .panorama+.calle{margin-top:var(--tapa);filter:drop-shadow(1px 2px 0 #50250f) drop-shadow(4px 5px 3px #1f0f0799) saturate(.80)}
+#app #map .journey-barrio:has(.panorama) .journey-status{margin-top:var(--tapa)!important}
+#app #map .panorama .astro{display:none}
+#app #map .panorama .lejanos{
+  background:url(ciudad.png) 18% 48% / auto 100% repeat-x;
+  height:87%;bottom:1%;
+  mix-blend-mode:multiply;opacity:.49;
+}
+#app #map .panorama .lejanos>g{opacity:.39}
+#app #map :is([data-barrio="6"],[data-barrio="7"]) .panorama .lejanos{opacity:.39}
+#app #map :is([data-barrio="6"],[data-barrio="7"]) .panorama::before{opacity:.28}
+#app #map :is([data-barrio="6"],[data-barrio="7"]) .panorama .nube{opacity:.21}
+#app #map :is([data-barrio="6"],[data-barrio="7"]) .panorama .astro{display:block;z-index:0;right:17%;top:6%;opacity:.88;box-shadow:inset -2px -3px 0 #d79853,2px 3px 1px #21120b66}
+#app #map .journey-barrio:nth-child(2n) .panorama .lejanos{transform:scaleX(-1);background-position:64% 50%}
+@container(width < 590px){#app #map :is([data-barrio="6"],[data-barrio="7"]) .panorama .astro{right:39%;top:41%}}
+#app #map .journey-barrio .panorama .hito{left:.75%}
+#app #map .journey-barrio .panorama .vuelo{left:20%;top:6%;width:5.3%}
+@container (width < 590px){#app #map .journey-barrio .panorama .vuelo{left:46%;top:40%;width:12%}#app #map .journey-barrio .panorama .lejanos{height:71%;opacity:.41}}
+#app #map .panorama .nube{opacity:.5;mix-blend-mode:normal;filter:drop-shadow(4px 5px 2px #58301766)}
+#app #map .panorama .hito{filter:drop-shadow(1px 0 0 #c4935c) drop-shadow(2px 1px 0 #603311) drop-shadow(4px 5px 2px #3016098f)}
+#app #map .panorama::before{
+  content:'';position:absolute;inset:0;
+  background:var(--bruma) 51% 44% / 190% 390%;mix-blend-mode:luminosity;opacity:.65
+}
+#app #map .panorama::after{
+  background:linear-gradient(115deg,#ffcd8254,#c96d1711 56%,#2d130e66),var(--fibra);
+  opacity:.57;mix-blend-mode:soft-light;
+  box-shadow:inset -7px 7px 14px 1px #160805;
+}
+#app #map .panorama .vuelo{aspect-ratio:94/34;background:url(ave.png) 10% 50%/241% auto no-repeat;mix-blend-mode:multiply;filter:contrast(1.3) brightness(1.06);opacity:.93}
+#app #map .panorama .tendido{filter:drop-shadow(2px 2px 1px #57210a7a)}
+#app #map .journey-barrio .row{border-radius:0}
+#app #map .journey-barrio:has(.panorama) .row .lvl .fachada::before{
+  box-shadow:inset 2px 1px 1px #ffedb688,inset -3px -1px 2px #421903b0,2px -1px 0 #361300,3px 6px 5px #2e1205a1;
+}
+#app #map .journey-barrio:not([data-barrio="5"]) .lvl .entrada::before{
+  content:'';position:absolute;top:-47.1%;left:-12.5%;width:124%;height:4px;pointer-events:none;
+  background:var(--crema) center bottom / 487px auto repeat-x;box-shadow:2px 2px 1px #35170782;
+}
+#app #map .journey-barrio .lvl .marquesina::before{
+  content:'';position:absolute;inset:0;opacity:.4;background:var(--fibra);mix-blend-mode:soft-light;
+}
+#app #map .journey-barrio .lvl .marquesina{filter:drop-shadow(1px 2px 0 #55280f) drop-shadow(3px 4px 2px #241306b5) saturate(.86)}
+#app #map .journey-barrio .lvl .chapa{filter:drop-shadow(1px 3px 1px #49260d) drop-shadow(3px 4px 2px #160a06b0)}
+#app #map .journey-barrio .lvl .chapa::before{
+  content:'';position:absolute;inset:3% 4% 7%;background:var(--fibra);opacity:.55;mix-blend-mode:soft-light;border-radius:6%;
+}
+#app #map .journey-barrio .lvl .chapa::after{
+  content:'';position:absolute;inset:auto 6% -1px;height:4.5px;
+  background:var(--crema) center bottom / 530px auto repeat-x;
+}
+#app #map .journey-barrio:has(.panorama) .row{
+  background:none;
+  position:relative;
+}
+#app #map .journey-barrio:has(.panorama) .row::before{
+  content:'';display:block;position:absolute;inset:auto 0 0;height:var(--asfalto);z-index:-1;pointer-events:none;
+  background:linear-gradient(#130602ba,#2c0d0070) center / 100% 100%,var(--cajita) 50% 74.2% / 150% 1600% no-repeat;
+}
+#app #map .journey-barrio .lvl .estacion .colectivo{
+  width:min(79%,55px);max-width:calc(var(--asfalto)*1.27);
+  filter:drop-shadow(2px 2px 1px #150b04c9);
+}
+#app #map .journey-barrio .lvl .estacion::before{
+  box-shadow:1px 1px 0 #c07d3e,2px 3px 1px #210e06bd;
+}
+#app #map .journey-barrio .lvl:is(.done,.available) .estacion{background:#dcab61!important}
+@container(width < 590px) {
+  #app #map .journey-barrio .lvl .estacion .colectivo{width:min(84%,44px)}
+  #app #map .journey-barrio .lvl .chapa::after{height:3.5px;background-size:411px auto}
+}
+
+/* Misma témpera que en las medianeras del tablero. */
+#app #map .panorama .hito .tempera{
+  filter:grayscale(1) contrast(2.25);opacity:.48;mix-blend-mode:hard-light
+}
+html[data-effects=light] #app #map .panorama .hito .tempera{display:none}
+/* Las estrellas dejan a la vista el borde inferior del cartón. */
+#app #map .journey-barrio:has(.panorama) .lvl .chapa .st{
+  max-height:35%;max-width:54px
+}
+#app #map .journey-barrio:has(.panorama) .lvl .chapa .st svg{max-height:100%}
+@media (orientation:landscape) and (max-height:450px) {
+ #app #map .journey-barrio:has(.panorama) .lvl .chapa .st{max-width:41px}
+ #app #map .journey-barrio:has(.panorama) .lvl .chapa b{font-size:22px!important}
+}
+@container(width < 760px){
+ #app #map :is([data-barrio="6"],[data-barrio="7"]) .panorama .astro{right:15%;width:5%;top:8%}
+}
+@container(width < 590px){
+ #app #map :is([data-barrio="6"],[data-barrio="7"]) .panorama .astro{right:39%;top:41%;width:8%}
+}
+}

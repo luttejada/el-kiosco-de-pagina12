@@ -1,0 +1,188 @@
+/* Partida diaria. El papel, los filetes y el aro remachado son del arte del juego. */
+@layer diario {
+#home #btnDia{padding-left:9cqw!important;font-size:6.55cqw!important;line-height:1!important}
+#home #btnDia :is(img,svg){position:absolute;left:2%;top:13%;width:15%!important;height:74%!important;
+  object-fit:contain;transform:rotate(-8deg);filter:drop-shadow(.28cqw .45cqw .2cqw #060403ad);pointer-events:none}
+#home #diaNote:not(:empty){padding-left:9cqw!important;top:48.2%;font:750 3.68cqw/1.04 Satoshi,sans-serif!important;
+ text-transform:none!important;letter-spacing:0!important;color:#fff0d4!important}
+
+/* Cuerpo y cabecera del diario, compartidos por la persiana y los resultados. */
+#modal .card:has(>.impreso),#board .cierre.cuenta .portada{
+ --tinta-diario:#2d2019;--rojo:#982514;--crema:var(--tinta-diario);
+ background:url(../img/carton/modal-panel.webp) center bottom/100% 130% no-repeat!important;
+ color:var(--tinta-diario)!important;border-radius:2.5%!important;border:0!important;
+ filter:drop-shadow(0 3px 1px #311505a0) drop-shadow(2px 6px 9px #180e0599)!important;
+ text-shadow:none!important;box-shadow:none!important;isolation:isolate}
+#modal .card:has(>.impreso)::before,#board .cierre.cuenta .portada::before,#board .cierre.cuenta .portada::after{display:none!important}
+:is(#modal .card,#board .portada) .rotulo{display:flex;justify-content:space-between;align-items:center;
+ border-bottom:.23em solid var(--rojo);padding-bottom:.48em;gap:.3em;width:100%;box-shadow:0 1px 0 #67312045}
+:is(#modal .card,#board .portada) .rotulo .marca{white-space:nowrap;letter-spacing:-.052em;
+ font:400 2.04em/1 'Alfa Slab One',serif!important;color:#241c17!important}
+:is(#modal .card,#board .portada) .rotulo .marca span{color:#ad1f10!important;font:inherit!important}
+:is(#modal .card,#board .portada) .rotulo .edicion{display:grid;gap:.18em;text-align:right;white-space:nowrap;
+ font:750 .86em/1.14 Satoshi,sans-serif!important;letter-spacing:.02em;color:#523628!important}
+:is(#modal .card,#board .portada) .edicion strong{font:700 1.03em/1.15 Oswald,sans-serif!important;text-transform:uppercase;
+ letter-spacing:.11em;color:var(--rojo)!important}
+:is(#modal .card,#board .portada) .edicion span{font:inherit!important;text-transform:uppercase}
+#board .cierre.cuenta:has(.portada){container-type:size}
+#board .cierre.cuenta .portada{
+  width:min(89cqw,100cqh)!important;padding:min(4cqw,4.5cqh) min(5cqw,5.6cqh) min(4.7cqw,5.3cqh)!important;
+  font-size:min(4.24cqw,4.74cqh)!important;row-gap:.58em!important;transform:translate(-50%,-50%);overflow:visible}
+#board .portada .noticia{width:100%;display:grid;grid-template-columns:1fr 26%;gap:.5em;align-items:center;text-align:left}
+#board .portada .noticia strong{font:900 1.54em/1.06 'Playfair Display',Georgia,serif!important;
+ text-wrap:balance;letter-spacing:-.026em;color:var(--tinta-diario)!important}
+#board .portada .noticia img{width:100%;height:5.05em;object-fit:contain;
+ filter:drop-shadow(1px 2px 1px #3f18065c);transform:rotate(6deg)}
+#board .portada .pie-tapa{border-top:3px double #69462f;display:flex;justify-content:center;align-items:center;
+ gap:.75em;width:100%;padding-top:.4em}
+#board .cierre.cuenta .portada .pre{font:700 1.12em/1 Oswald,sans-serif!important;letter-spacing:.06em!important;
+ color:var(--tinta-diario)!important;text-transform:uppercase!important;text-shadow:none!important}
+#board .cierre.cuenta .portada .num{font:400 2.18em/1.17 'Alfa Slab One',Georgia,serif!important;color:var(--rojo)!important;text-shadow:none!important}
+
+/* Sello de imprenta. Aro de la esquina del atlas, centro de pizarra y estrella original. */
+#app .insignia{
+ position:relative;display:grid;place-items:center;aspect-ratio:1;width:100%;isolation:isolate;
+ background:url(placas.webp) 6.21% 6.03%/617.14% 1081.69% no-repeat;
+ filter:drop-shadow(0 2px 1px #3018067a);border-radius:50%}
+#app .insignia::before{content:'';position:absolute;inset:26% 17%;border-radius:50%;background:var(--pintura);z-index:-1}
+#app .insignia svg{width:60%!important;height:60%!important;filter:drop-shadow(0 1px 1px #120602)!important}
+#app .insignia svg path{fill:#ffbf5d!important;stroke:#ffe6a0!important;stroke-width:1.1!important}
+#app .insignia.gold{filter:saturate(1.42) brightness(1.13) hue-rotate(7deg) drop-shadow(0 2px 1px #5d3708a6)}
+#app .insignia.gold svg path{fill:#f1aa30!important;stroke:#fed076!important}
+#app .insignia.bronze svg path{fill:#da7939!important;stroke:#ffbf88!important}
+#app .insignia.silver{filter:grayscale(1) brightness(1.4) drop-shadow(0 2px 1px #2a2829a6)}
+#app .insignia.bronze{filter:saturate(1.24) hue-rotate(-9deg) drop-shadow(0 2px 1px #471605ae)}
+#game>.hud .bar.est .mk.med{aspect-ratio:1;align-self:center}
+#game>.hud .bar.est .mk.med.off .insignia{filter:grayscale(1) brightness(.8)!important;opacity:.58}
+#game>.hud .bar.est .mk.med.off svg path{fill:none!important;stroke-width:2!important}
+#game>.hud .bar.est .mk.med .insignia{width:91%}
+
+/* Hoja de resultados y suplemento semanal */
+#modal .card:has(>.impreso){
+ width:100%!important;max-width:26em!important;min-width:0!important;
+ font-size:clamp(14px,4.15vw,18px)!important;padding:1.36em 1.5em 1.72em!important;
+ zoom:1!important;scrollbar-width:thin;scrollbar-color:#98603d transparent;
+ font-variant-numeric:lining-nums tabular-nums}
+#modal .card:has(>.impreso) .body{display:block!important;color:var(--tinta-diario)!important;padding:0!important;
+ font:650 1em/1.22 Satoshi,sans-serif!important}
+#modal .card .impreso h1{font:900 2em/1.1 'Playfair Display',Georgia,serif!important;
+ margin:.35em 0 .38em!important;text-align:center!important;letter-spacing:-.018em!important;
+ color:var(--tinta-diario)!important;text-shadow:none!important;text-transform:none!important;text-wrap:balance}
+#modal .card:has(>.impreso) .body p{font:650 .96em/1.24 Satoshi,sans-serif!important;
+ color:var(--tinta-diario)!important;margin:.62em 0 0!important;text-align:center;text-wrap:balance}
+#modal .card .premio{width:100%;display:grid;grid-template-columns:1fr 1fr;
+ align-items:center;justify-items:center;padding:.7em 0 .77em;
+ border-top:3px double #75422e;border-bottom:3px double #75422e;position:relative;outline:none}
+#modal .premio::before{content:'';position:absolute;left:50%;top:14%;bottom:14%;border-left:1px solid #71472d80}
+#modal .premio .medalbox{width:100%;margin:0!important;gap:0}
+#modal .premio .insignia{width:5.22em}
+#modal .premio .medalbox b{display:grid;place-items:center;position:relative;width:min(92%,8.5em);padding:.36em .1em .4em;
+ margin-top:-.45em;background:url(../img/carton/cinta-titulo.webp) center/100% 100% no-repeat!important;
+ font:bold 1em/1 var(--titulo)!important;color:#fff2c8!important;text-shadow:0 1px 1px #771709!important}
+#modal .premio .puntaje{display:grid;justify-items:center;gap:.15em;line-height:1.2}
+#modal .premio .puntaje span:first-child{font:700 .94em/1.1 Oswald,sans-serif!important;
+ text-transform:uppercase;letter-spacing:.13em;color:var(--rojo)!important}
+#modal .premio .puntaje b{font:400 2.68em/1.18 'Alfa Slab One',Georgia,serif!important;letter-spacing:.028em}
+#modal .premio .puntaje span:last-child{font:800 1em/1.2 Satoshi,sans-serif!important}
+#modal .card:has(>.impreso) :is(.desglose,.semana){width:100%;margin:.44em 0 0!important;font-size:1em!important}
+#modal .card:has(>.impreso) :is(.desglose,.semana)>div{
+ display:flex;align-items:center;justify-content:space-between;gap:.45em;padding:.36em 0!important;
+ font-size:1em!important;border-bottom:1px dashed #9163428f!important}
+#modal .card:has(>.impreso) :is(.desglose,.semana) span{font:650 1em/1.17 Satoshi,sans-serif!important;
+ text-align:left;color:var(--tinta-diario)!important}
+#modal .card:has(>.impreso) :is(.desglose,.semana) b{font:850 1.12em/1.1 Satoshi,sans-serif!important;
+ white-space:nowrap;color:var(--tinta-diario)!important}
+#modal .card:has(>.impreso) .body .historico{display:grid;gap:.3em}
+#modal .historico span,#modal .historico b{font-family:Satoshi,sans-serif!important}
+#modal .historico b{margin-left:.5em;font-weight:900}
+#modal .historico strong{font:700 1.15em/1.2 Oswald,sans-serif!important;
+ letter-spacing:.07em;text-transform:uppercase;color:var(--rojo)!important}
+#modal .card:has(>.impreso) .btns{display:flex;gap:.55em;margin:1em 0 0!important}
+#modal .card:has(>.impreso) .btns button.tag{
+ font:800 1em/1.1 Satoshi,sans-serif!important;min-width:0!important;min-height:44px!important;
+ color:var(--tiza)!important;letter-spacing:0!important;padding:.55em .48em!important;white-space:normal!important;
+ border-radius:7px!important;flex:1.2 1 0%;background:url(../img/carton/boton-azul.webp) center/100% 100% no-repeat!important}
+#modal .card:has(>.impreso) .btns button.tag:first-child{flex-grow:.8}
+#modal .card:has(>.impreso) .btns button.tag.red{background-image:url(../img/carton/boton-rojo.webp)!important}
+#modal .card:has(>.impreso) .btns button.tag::before{display:none!important}
+#modal .card:has(>.impreso) .btns:has(> :nth-child(3)) .red{flex-basis:100%}
+#modal .card:has(>.impreso) .btns button.tag:focus-visible{outline:3px solid #78230c!important}
+#modal .card:has(>.impreso) .oferta{border:none!important;margin:0!important;padding:0!important}
+#modal .sellos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.27em;margin:0 auto;
+ padding:.78em 0;list-style:none;border-block:3px double #75422e;align-items:center}
+#modal .sellos li{display:grid;gap:.25em;align-items:center;justify-items:center;text-align:center}
+#modal .sellos li>span:first-child{font:650 .84em/1.08 Oswald,sans-serif!important;text-transform:uppercase;letter-spacing:.07em}
+#modal .sellos li b{font:800 1.18em/1.24 Satoshi,sans-serif!important}
+#modal .sellos li:not(.presente) :is(b,span){color:#705742!important}
+#modal .sellos .marca-dia{display:grid;place-items:center;width:100%;aspect-ratio:1;max-width:2.45em;
+ font:800 1em/1 Satoshi,sans-serif!important;background:url(../img/carton/mapa-casilla.webp) center/100% 100% no-repeat}
+#modal .sellos .presente .marca-dia{background-image:url(../img/carton/mapa-casilla-roja.webp);filter:drop-shadow(1px 2px 1px #48170144)}
+#modal .sellos .marca-dia svg{width:72%;height:72%}
+#modal .sellos .marca-dia path{fill:#ffe598;stroke:#fff1be}
+#modal .sellos .presente:nth-child(odd) .marca-dia{transform:rotate(-4deg)}
+#modal .sellos .presente:nth-child(even) .marca-dia{transform:rotate(3deg)}
+@media(min-width:900px) and (min-height:700px){
+ #modal .card:has(>.impreso){font-size:min(2.4vh,24px)!important}
+}
+@media(max-width:469px){
+ #modal .card:has(>.impreso){padding:1.42em 1.08em 1.56em!important}
+ #modal .impreso .rotulo{font-size:.92em}
+ #modal .card .impreso h1{font-size:1.8em!important}
+}
+@media(max-width:359px){
+ #modal:has(.impreso){padding-inline:10px!important}
+ #modal .impreso .rotulo{font-size:.87em}
+}
+@media(max-height:600px) and (orientation:landscape) {
+ #modal .card:has(>.impreso){font-size:14px!important;max-width:38em!important;padding:1em 1.7em 1.2em!important}
+ #modal .impreso .rotulo{font-size:.89em}
+ #modal .card .impreso h1{font-size:1.5em!important;margin:.18em 0!important}
+ #modal .card:has(>.impreso) :is(.desglose,.semana)>div{padding:.23em 0!important}
+ #modal .card:has(>.impreso) .body .historico{margin:0!important}
+ #modal .card:has(>.impreso) .oferta p{margin:.28em auto 0!important;font-size:.91em!important}
+ #modal .card:has(>.impreso) .semana{margin-top:.1em!important}
+ #modal .card .premio .medalbox b{font-size:.85em!important}
+ #modal .card .premio .puntaje b{font-size:1.86em!important}
+ #modal .card .premio .puntaje{font-size:.88em}
+ #modal .card:has(>.impreso) .sellos .marca-dia{max-width:1.85em}
+ #modal .card:has(>.impreso) .sellos li{gap:.1em}
+ #modal .card:has(>.impreso) .body:has(.premio){display:grid!important;grid-template-columns:41% minmax(0,1fr)!important;gap:.28em .72em!important;align-items:center}
+ #modal .card .premio{grid-row:1;grid-column:1;padding:.32em 0}
+ #modal .card .premio .insignia{width:4.45em}
+ #modal .card .body:has(.premio) .desglose{grid-row:1;grid-column:2}
+ #modal .card .body:has(.premio)>:is(p,.btns){grid-column:1/-1;margin:0!important}
+ #modal .card:has(>.impreso) .sellos {padding:.4em 0}
+ #modal .card:has(>.impreso) .semana{display:grid;grid-template-columns:1fr 1fr;gap:0 1.3em}
+ #modal .card:has(>.impreso) .btns{margin-top:.45em!important}
+}
+#board .portada .rotulo{font-size:.94em}
+#board .portada .noticia img{height:4.88em}
+#board .portada .noticia strong{overflow-wrap:anywhere}
+#modal .card:has(>.impreso) .body>[hidden]{display:none!important}
+#modal .card:has(>.impreso) .btns button.tag:only-child{max-width:72%;margin:auto}
+html[data-text-size=large] #modal .card:has(>.impreso) .body{font-size:1.08em!important}
+@media (orientation:landscape) and (max-height:360px){
+ #modal:has(.impreso){padding:4px 6px!important}
+ #modal .card:has(>.impreso){padding:.78em 1.35em 1.1em!important}
+ #modal .card .impreso .rotulo{font-size:.8em;padding-bottom:.2em}
+ #modal .card .impreso h1{margin:.12em 0!important;font-size:1.4em!important}
+ #modal .card .premio .insignia{width:3.5em}
+ #modal .card .premio .puntaje b{font-size:1.67em!important}
+ #modal .card:has(>.impreso) .sellos{padding:.24em 0}
+ #modal .card:has(>.impreso) :is(.desglose,.semana)>div{padding:.18em 0!important}
+ #modal .card:has(>.impreso) .btns button.tag{min-height:40px!important}
+ #modal .card:has(>.impreso) .btns{margin-top:.32em!important}
+}
+/* En la App hay una fila extra con el acceso a las estadísticas. */
+@media (orientation:portrait) and (max-height:610px){
+ #modal:has(.impreso){padding-block:7px!important}
+ #modal .card:has(>.impreso) .premio{padding-block:.4em}
+ #modal .card:has(>.impreso) .impreso h1{margin:.22em 0!important}
+ #modal .card:has(>.impreso) :is(.semana,.desglose)>div{padding-block:.25em!important}
+ #modal .card:has(>.impreso) .btns{margin-top:.6em!important}
+}
+@keyframes entintar{0%{scale:1.23;opacity:.1}68%{scale:.94;opacity:1}100%{scale:1}}
+html:not([data-motion=reduced]) #modal .card .presente .marca-dia{animation:entintar .28s ease-out backwards;animation-delay:calc(.09s + var(--orden,0) * .055s)}
+html:not([data-motion=reduced]) #modal .medalbox.on .insignia{animation:entintar .42s .18s ease-out backwards}
+#modal .medalbox.on svg{animation:none!important}
+}

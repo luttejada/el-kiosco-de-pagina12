@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480">
+<defs>
+  <pattern id="manzana" width="68" height="82" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+    <path fill="none" stroke="#c5bd85" stroke-width="1" d="M2 3H29V38H2ZM34 3H66V38H34ZM2 42H29V78H2ZM34 42H66V78H34Z"/>
+    <path d="M43 52H57V67H43ZM8 11H23V28H8Z" fill="#e5cf8d" opacity=".22"/>
+  </pattern>
+</defs>
+<rect width="480" height="480" fill="url(#manzana)" opacity=".46"/>
+<g fill="none" stroke="#d5b56c" stroke-width="3">
+<path d="M-2 126 79 126 226 273 326 273 482 429M126 -2 126 79 273 226 273 326 429 482"/>
+<path d="M482 126H445L309 -10M-2 429H48L213 264M429 -2V56L329 156M126 482V450L232 344"/>
+<path stroke-width="1" stroke-dasharray="4 6" d="M19 147 83 147 224 288 316 288 472 444"/>
+</g>
+<g fill="#214440" stroke="#dfbd73" stroke-width="3">
+ <circle cx="273" cy="273" r="16"/><circle cx="126" cy="79" r="8"/><circle cx="79" cy="126" r="8"/>
+</g>
+</svg>
