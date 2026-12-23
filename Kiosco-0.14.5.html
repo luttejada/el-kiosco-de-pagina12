@@ -65,7 +65,7 @@
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosco</title>
-<meta name="application-version" content="0.14.4">
+<meta name="application-version" content="0.14.5">
 
 
 <style id="kiosco-local-fonts">@font-face {
@@ -2265,7 +2265,7 @@ const TUTORIAL_COPY = (() => {
     { n: 7, key: 'lives', title: 'Vidas en Aventura', text: 'Tenés 3 vidas. Perdés 1 si no ganás un nivel o si salís a medias. A las 00:00 recuperás todas.', sceneTitle: '3 vidas', alt: 'Tres corazones y la frase Todas a las 00:00.' }
   ];
   const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
-  return freeze({ version: '0.14.4', rules, mechanics, steps });
+  return freeze({ version: '0.14.5', rules, mechanics, steps });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TUTORIAL_COPY;
 
@@ -4135,7 +4135,11 @@ function layout() {
   board.style.setProperty?.('--persiana', Math.min(shelfW * 640 / 872, shelfH * 640 / 465) + 'px');
   [G.mueble, G.marco].forEach(e => e && Object.assign(e.style, { left: ox - fx + 'px', top: oy - fy + 'px', width: total(shelfW) + 'px', height: mh + 2 * fy + 'px' }));
   if (G.nb) {
-    G.geo.sp = shelfW + gx; G.geo.loop = Math.max(G.nb * G.geo.sp, W + 2 * G.geo.sp);
+    // Los pliegos van a la misma distancia que los estantes fijos. El recorrido sólo se estira si no alcanzan
+    // para cubrir lo que se ve entre los costados y salir de pantalla antes de volver a entrar.
+    const { clip } = G.geo;
+    G.geo.sp = shelfW + gx; G.geo.lead = Math.min(ox, clip + gx);
+    G.geo.loop = Math.max(G.nb * G.geo.sp, W - clip - G.geo.lead + G.geo.sp);
     G.geo.beltSpeed = G.geo.loop / 9; // Misma espera máxima en celular y escritorio.
     G.geo.beltY = oy + G.L.rows * (shelfH + gy);
     Object.assign($('#beltbar').style, { top: (G.geo.beltY + shelfH - 12) + 'px' });
@@ -4150,7 +4154,7 @@ function layout() {
 function shelfRect(i, off = G.off) {
   if (G.sh[i].belt) {
     const g = G.geo, j = i - G.nReg, gap = (g.loop - G.nb * g.sp) / G.nb, sp = g.sp + gap;
-    return { x: ((j * sp + off) % g.loop) - g.sp, y: g.beltY, w: g.shelfW, h: g.shelfH };
+    return { x: ((j * sp + off) % g.loop) - g.sp + (g.lead || 0), y: g.beltY, w: g.shelfW, h: g.shelfH };
   }
   const g = G.geo, c = i % G.L.cols, r = Math.floor(i / G.L.cols);
   return { x: g.ox + c * (g.shelfW + g.gx), y: g.oy + r * (g.shelfH + g.gy), w: g.shelfW, h: g.shelfH };
@@ -4248,8 +4252,7 @@ function tick(t) {
   for (let i = G.nReg; i < G.sh.length; i++) {
     const r = shelfRect(i), d = G.shelfEls[i];
     d.style.left = r.x + 'px';
-    const vis = cartVisible(i); if (d.vis != null && d.vis !== vis) SND.play('rotativa-pliego'); d.vis = vis;
-    d.classList.toggle('away', !vis);
+    d.classList.toggle('away', !cartVisible(i));
     [G.sh[i].f, ...G.sh[i].b].forEach((row, l) => row.forEach((it, s) => {
       if (!it) return;
       const el = els.get(it.id);
@@ -5482,6 +5485,8 @@ const CIERRE = (() => {
     if (G !== game || game.over || ready.has(game)) return;
     ready.add(game); ARTE.listo && ARTE.listo();
   }
+  // Al terminar la cuenta, la rotativa arranca sola: no espera a que el jugador toque nada.
+  const rollBelt = () => { if (typeof BELT !== 'undefined') BELT?.sync(); };
   function finishOpening(state, announce = false) {
     if (!state || state.done) return;
     state.done = true; state.unsubscribe();
@@ -5489,7 +5494,7 @@ const CIERRE = (() => {
     state.c.querySelectorAll('*').forEach(el => el.getAnimations().forEach(a => a.cancel()));
     state.c.getAnimations().forEach(a => a.cancel()); state.c.remove();
     if (opening === state) opening = null;
-    if (G === state.game) { G.cuenta = false; hud(); if (announce) notifyReady(state.game); }
+    if (G === state.game) { G.cuenta = false; rollBelt(); hud(); if (announce) notifyReady(state.game); }
   }
   function cancelCuenta() { finishOpening(opening); }
   function skip(game = G) {
@@ -5539,7 +5544,7 @@ const CIERRE = (() => {
   function cuenta() {
     const g0 = G, c = G && $('#board .cierre.cuenta');
     if (!g0) return;
-    if (!c) { G.cuenta = false; notifyReady(g0); return; }
+    if (!c) { G.cuenta = false; rollBelt(); notifyReady(g0); return; }
     const state = opening;
     if (!state || state.game !== g0 || state.started) return;
     state.started = true;
@@ -6786,7 +6791,9 @@ document.addEventListener('click', e => {
   SND.play(atras ? 'boton-atras' : 'boton');
 }, true);
 // rotativa: zumbido de fondo mientras se juega un nivel con cinta
-setInterval(() => SND.loop(!!(G && G.nb && !G.over && !$('#game').classList.contains('off') && !AD.on && $('#modal').classList.contains('off') && !(BELT && BELT.paused()))), 400);
+// La rotativa no hace ruido de fondo: gira todo el nivel y el sonido cansaría.
+// Resguardo: si algo la dejó en pausa sin avisar al terminar, vuelve a girar.
+setInterval(() => { if (G?.nb) syncBeltFrame(); }, 400);
 window.addEventListener('resize', () => { if (G && !$('#game').classList.contains('off')) { placeTips(); layout(); render(true); CAJA.place(); } });
 
 // El HUD puede mostrar vidas o cambiar de alto después del primer render.
