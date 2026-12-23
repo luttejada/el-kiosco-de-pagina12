@@ -78,7 +78,7 @@ html.g3d #board .shelf.rear::before,html.g3d #board .shelf.rear2::after{display:
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosco</title>
-<meta name="application-version" content="0.15.0">
+<meta name="application-version" content="0.15.1">
 <link rel="preload" href="fonts/alfa-slab-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -2684,7 +2684,7 @@ const TUTORIAL_COPY = (() => {
     { n: 7, key: 'lives', title: 'Vidas en Aventura', text: 'Tenés 3 vidas. Perdés 1 si no ganás un nivel o si salís a medias. A las 00:00 recuperás todas.', sceneTitle: '3 vidas', alt: 'Tres corazones y la frase Todas a las 00:00.' }
   ];
   const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
-  return freeze({ version: '0.15.0', rules, mechanics, steps });
+  return freeze({ version: '0.15.1', rules, mechanics, steps });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TUTORIAL_COPY;
 
@@ -2881,7 +2881,14 @@ const P12 = {
     if (APP.enIframe) try { window.parent.postMessage(msg, APP.ORIGEN); } catch (e) {}
     if (TEST || this.prueba) console.log('[P12] resultado', msg);
   },
-  // eventos internos: solo se anotan en la consola de prueba (a la App va únicamente el resultado de la Partida del día)
+  // Aviso a la App (HUB) de que se abrió Aventura, sin progreso ni datos de la persona. Uno por cada entrada desde el inicio: la App descarta los repetidos.
+  aventura() {
+    if (DEBUG_SCOPE.active) return;
+    const msg = { type: 'P12_ADVENTURE_ENTER', mode: 'adventure' };
+    if (APP.enIframe) try { window.parent.postMessage(msg, APP.ORIGEN); } catch (e) {}
+    if (TEST || this.prueba) console.log('[P12] aventura', msg);
+  },
+  // eventos internos: solo se anotan en la consola de prueba (a la App van el resultado de la Partida del día y la entrada a Aventura)
   enviar(ev, datos) { if (DEBUG_SCOPE.active) return; if (TEST || /[?&]debug/.test(location.search)) console.log('[P12]', ev, datos); }
 };
 /* ---------- Debug (solo en la prueba: PC, GitHub Pages y el HTML único abierto como archivo) ----------
@@ -8829,9 +8836,11 @@ const HOME = (() => {
   };
   // Aventura: la primera vez, bienvenida (AVINTRO); si todavía no practicó, Cómo jugar; después arranca el nivel 1
   $('#btnAv').onclick = () => {
-    if (RESUME.data()) return PROC.map();
-    if (P.avIntro) return enter(() => PROC.map());
-    AVINTRO(() => enter(() => PROC.S.n === 1 ? PROC.play() : PROC.map()));
+    // el aviso a la App sale recién cuando Aventura se abre, después de la bienvenida y de Cómo jugar
+    const abrir = fn => { P12.aventura(); fn(); };
+    if (RESUME.data()) return abrir(() => PROC.map());
+    if (P.avIntro) return enter(() => abrir(() => PROC.map()));
+    AVINTRO(() => enter(() => abrir(() => PROC.S.n === 1 ? PROC.play() : PROC.map())));
   };
   $('#btnHome').onclick = () => show_();
   // vidriera (solo adorno, no reacciona al toque): un estante arriba y otro abajo de los botones, 4 productos al azar cada uno; cambian cada vez que se vuelve al inicio
