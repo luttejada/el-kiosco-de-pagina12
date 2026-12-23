@@ -65,7 +65,7 @@
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosco</title>
-<meta name="application-version" content="0.14.2">
+<meta name="application-version" content="0.14.3">
 
 
 <style id="kiosco-local-fonts">@font-face {
@@ -242,6 +242,10 @@ button.tag:disabled{opacity:.5}
 .it .bob{width:100%;height:100%;transform-origin:50% 100%;animation:var(--a) var(--d) ease-in-out var(--l) infinite}
 .it img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;pointer-events:none;
   -webkit-user-drag:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+/* El dibujo sobresale de su lugar y se encima apenas con el vecino. Los apaisados, un poco más,
+   para que no queden chatos al lado de los altos. El toque sigue tomando el lugar, no el dibujo. */
+.it img{width:118%;max-width:none;margin-left:-9%}
+.it:is([data-t="bondi"],[data-t="bandoneon"],[data-t="empanada"],[data-t="casete"],[data-t="vinilo"],[data-t="maquina"]) img{width:130%;margin-left:-15%}
 /* La fila de atrás se ve en sombra, siempre detrás del frente. Si hay más filas, no se ven */
 .it.back{z-index:1;pointer-events:none;filter:brightness(.45) saturate(.55)}
 .it.back.deep{z-index:0;opacity:0}
@@ -1359,7 +1363,7 @@ html[data-text-size="large"] #game.practice>.tips>.tutbox p{font-size:21px}
   #app:has(#game:not(.off)) { max-width:max(440px,66vh) }
   #app #game { display:grid; grid-template:"volver vidas cont config" auto "gondola gondola gondola gondola" minmax(0,1fr)
     "ayuda ayuda ayuda ayuda" auto "botones botones botones botones" auto / 48px auto minmax(0,1fr) 48px;
-    column-gap:4px; padding:6px 6px 0 }
+    column-gap:4px; padding:6px 2px 0 }
   #app #game>.top { display:contents }
   #app #game #btnMap { grid-area:volver }
   #app #game #btnCfg { grid-area:config }
@@ -2238,7 +2242,7 @@ const TUTORIAL_COPY = (() => {
     { n: 7, key: 'lives', title: 'Vidas en Aventura', text: 'Tenés 3 vidas. Perdés 1 si no ganás un nivel o si salís a medias. A las 00:00 recuperás todas.', sceneTitle: '3 vidas', alt: 'Tres corazones y la frase Todas a las 00:00.' }
   ];
   const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
-  return freeze({ version: '0.14.2', rules, mechanics, steps });
+  return freeze({ version: '0.14.3', rules, mechanics, steps });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TUTORIAL_COPY;
 
@@ -4083,7 +4087,7 @@ function goMap() {
 /* La góndola llena la pantalla sin deformar el arte (24/12/2026). El cubículo mide 868 × 624:
    el estante puede ser más bajo que el dibujo (se recorta por arriba), nunca más alto. */
 function layout() {
-  const ESTANTE = { alto: .68, bajo: .53, muyBajo: .46, base: .08, fondo: .05, max: 340, min: 90 };   // proporciones sobre el ancho del estante
+  const ESTANTE = { alto: .58, bajo: .53, muyBajo: .46, base: .08, fondo: .05, max: 340, min: 90 };   // proporciones sobre el ancho del estante
   const { cols } = G.L, rows = G.L.rows + (G.nb ? 1 : 0);
   const board = $('#board'), H = board.clientHeight;
   board.classList?.toggle('dense', rows >= 4);
@@ -4092,7 +4096,7 @@ function layout() {
   const HH = H - (G.tipH || 0) - (label ? (label.offsetHeight === 0 ? 6 : (label.offsetHeight || 18) + labelGap) : 0);
   const wide = typeof matchMedia === 'function' && !!matchMedia('(orientation: landscape) and (min-width: 600px)')?.matches;
   // Los costados fileteados van sólo en horizontal, en su proporción. En vertical ese ancho es para los productos.
-  const fx = wide ? Math.round(HH * .0604) : 5, fy = 6, gx = HH / rows < 60 ? 2 : 4, gy = gx;
+  const fx = wide ? Math.round(HH * .0604) : 3, fy = wide ? 6 : 4, gx = HH / rows < 60 ? 2 : wide ? 4 : 3, gy = gx;
   const rowH = (HH - 2 * fy - (rows - 1) * gy) / rows;
   const wanted = Math.min(ESTANTE.max, Math.max(ESTANTE.min, rowH / (rowH < 60 ? ESTANTE.muyBajo : ESTANTE.bajo)));
   const total = w => cols * w + (cols - 1) * gx + 2 * fx;
@@ -4101,9 +4105,9 @@ function layout() {
   const shelfW = Math.max(1, Math.min(wanted, (W - total(0)) / cols));
   const shelfH = Math.max(1, Math.min(rowH, shelfW * ESTANTE.alto));
   const iw = shelfW * .985 / 3, vw = iw * .96, plank = shelfW * ESTANTE.base;
-  const ih = Math.max(1, Math.min(iw * 1.55, shelfH - plank - Math.max(2, shelfW * .02)));
+  const ih = Math.max(1, Math.min(iw * 1.55, shelfH - plank - Math.max(1, shelfW * .012)));
   const ox = (W - total(shelfW)) / 2 + fx, mh = rows * shelfH + (rows - 1) * gy, oy = Math.max(fy, (HH - mh) / 2);
-  G.geo = { dense: rows >= 4, iw, ih, vw, shelfW, shelfH, plank, fondo: Math.min(shelfW * ESTANTE.fondo, ih * .2), ox, oy, gx, gy, clip: wide ? fx : 0, pad: (shelfW - 3 * iw) / 2, W };
+  G.geo = { dense: rows >= 4, iw, ih, vw, shelfW, shelfH, plank, fondo: Math.min(shelfW * ESTANTE.fondo, ih * .2), ox, oy, gx, gy, clip: wide ? fx : 0, shift: iw * .055, pad: (shelfW - 3 * iw) / 2, W };
   // Alto del dibujo de la persiana: el cartel (465 de sus 640 px) entra completo aunque el estante sea bajo.
   board.style.setProperty?.('--persiana', Math.min(shelfW * 640 / 872, shelfH * 640 / 465) + 'px');
   [G.mueble, G.marco].forEach(e => e && Object.assign(e.style, { left: ox - fx + 'px', top: oy - fy + 'px', width: total(shelfW) + 'px', height: mh + 2 * fy + 'px' }));
@@ -4132,7 +4136,8 @@ function shelfRect(i, off = G.off) {
 // corrida para que asome, y nunca más alta. Las que siguen esperan escondidas en ese lugar.
 function slotXY(i, s, layer = 0) {
   const g = G.geo, r = shelfRect(i);
-  const x = r.x + g.pad + s * g.iw - (g.vw - g.iw) / 2, base = r.y + r.h - g.plank + 1;
+  // El dibujo es más ancho que su lugar: los de las puntas se corren hacia adentro para no pisar la madera.
+  const x = r.x + g.pad + s * g.iw - (g.vw - g.iw) / 2 + (1 - s) * (g.shift || 0), base = r.y + r.h - g.plank + 1;
   return layer ? { x: x + g.iw * .15, y: base - g.fondo - g.ih, sc: 1 - g.fondo / g.ih - .02 } : { x, y: base - g.ih, sc: 1 };
 }
 function elFor(it) {
@@ -6190,7 +6195,7 @@ const HINTS = (() => {
     // Medir el hueco real, sin crear una segunda grilla de controles encima del tablero.
     const spot = (i, s) => {
       const r = shelfRect(i), g = G.geo;
-      const left = bounds.left + (r.x + g.pad + s * g.iw) * Z;
+      const left = bounds.left + (r.x + g.pad + s * g.iw + (1 - s) * (g.shift || 0)) * Z;
       const bottom = bounds.top + (r.y + r.h - g.plank + 1) * Z;
       return {left, bottom, right:left + g.iw * Z, top:bottom - g.ih * Z, width:g.iw * Z, height:g.ih * Z};
     };
