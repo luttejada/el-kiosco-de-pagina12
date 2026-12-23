@@ -78,7 +78,7 @@ html.g3d #board .shelf.rear::before,html.g3d #board .shelf.rear2::after{display:
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosco</title>
-<meta name="application-version" content="0.15.3">
+<meta name="application-version" content="0.15.4">
 <link rel="preload" href="fonts/alfa-slab-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -2681,12 +2681,12 @@ const TUTORIAL_COPY = (() => {
     { n: 2, key: 'sale', title: 'Juntá 3 iguales', text: 'Juntá 3 productos iguales en el mismo estante. Se venden y suman puntos. Vendé todos los productos para ganar.', sceneTitle: '3 iguales se venden', alt: 'Tres alfajores juntos en un mismo estante forman una venta.' },
     { n: 3, key: 'back', title: 'Los productos de atrás', text: 'Los productos oscuros están atrás. Cuando vaciás el frente de un estante, pasan adelante.', sceneTitle: 'Pasan adelante', alt: 'Los productos de atrás pasan al frente de un estante vacío.' },
     { n: 4, key: 'timer', title: 'Mirá el reloj', text: 'El reloj arranca apenas ves la góndola. Terminá antes de cero. Si ganás, cada segundo restante suma 2 puntos en la Partida del día.', sceneTitle: 'Tiempo restante', alt: 'El reloj marca un minuto y medio de tiempo restante.' },
-    { n: 5, key: 'help', title: 'Algo nuevo', text: 'Algunos días aparece algo nuevo, como una caja o un paquete envuelto. Antes de jugar, una tarjeta te explica qué hace.', sceneTitle: 'Algo nuevo', alt: 'Una caja y un paquete envuelto entre productos del kiosco.' },
+    { n: 5, key: 'help', title: 'Algo nuevo', text: 'Hay obstáculos, como la caja o el paquete envuelto. La primera vez que aparece uno, una tarjeta te explica qué hace.', sceneTitle: 'Algo nuevo', alt: 'Una caja y un paquete envuelto entre productos del kiosco.' },
     { n: 6, key: 'medals', title: 'Competí por medallas', text: 'Por jugar ya ganás el bronce. Terminá con tiempo de sobra para llevarte la plata o el oro.', sceneTitle: 'Bronce, plata y oro', alt: 'Medallas de bronce, plata y oro para los resultados de la Partida del día.' },
     { n: 7, key: 'lives', title: 'Vidas en Aventura', text: 'Tenés 3 vidas. Perdés 1 si no ganás un nivel o si salís a medias. A las 00:00 recuperás todas.', sceneTitle: '3 vidas', alt: 'Tres corazones y la frase Todas a las 00:00.' }
   ];
   const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
-  return freeze({ version: '0.15.3', rules, mechanics, steps });
+  return freeze({ version: '0.15.4', rules, mechanics, steps });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TUTORIAL_COPY;
 
@@ -2882,6 +2882,11 @@ const P12 = {
     const msg = { Medal: contracts.medal, contracts };
     if (APP.enIframe) try { window.parent.postMessage(msg, APP.ORIGEN); } catch (e) {}
     if (TEST || this.prueba) console.log('[P12] resultado', msg);
+  },
+  // Después del resultado: pide a la App que muestre su pantalla, aunque ese resultado ya lo tuviera.
+  verResultados() {
+    if (DEBUG_SCOPE.active) return;
+    if (APP.enIframe) try { window.parent.postMessage({ show: 'results' }, APP.ORIGEN); } catch (e) {}
   },
   // Aviso a la App (HUB) de que se abrió Aventura, sin progreso ni datos de la persona. Uno por cada entrada desde el inicio: la App descarta los repetidos.
   aventura() {
@@ -7985,31 +7990,39 @@ PROC = (() => {
       tip: used.filter(m => !P.vistas[m]).map(m => MECH[m].tip).join(' ') || null };   // abajo de la góndola, solo la primera vez
   }
   // Partida del día fija (la de Página/12): la misma góndola para todos ese día, armada solo con la fecha.
-  // Dificultad igual todos los días: góndola de 3x5 (3x3 hasta el 23/12/2026) con 3 capas y 1 mecánica que cambia según la fecha.
+  // Dificultad igual todos los días. Desde el 25/12/2026 (v5): góndola de 3x7 más la rotativa, 28 tríos y los cinco obstáculos de Aventura.
   // No mira el dispositivo ni el modelo del jugador. Si se cambia algo de acá, cambiar DIA_VER (los días ya jugados cambiarían).
   // v4 (24/12/2026): góndola más alta, para llenar la pantalla del celular. Los días anteriores conservan la suya.
-  const DIA_VER = 'v4', diaVer = fecha => fecha < '2026-12-24' ? 'v3' : DIA_VER;
+  // v5 (25/12/2026): pedido de Lutte. Es el modo más difícil: el tamaño y los obstáculos de Aventura desde el nivel 26.
+  const DIA_VER = 'v5', diaVer = fecha => fecha < '2026-12-24' ? 'v3' : fecha < '2026-12-25' ? 'v4' : DIA_VER;
   const DIA_MECH = ORDER;
   // extra (1 a 50): las partidas que siguen para Asociados; dependen solo del número, así son las mismas para todos y todos los días
   async function makeFija(fecha) {
-    const ver = diaVer(fecha), size = ver === 'v3' ? { rows: 3, types: 9, free: 6 } : { rows: 5, types: 15, free: 10, brisk: 1.9 };
+    const ver = diaVer(fecha), size = ver === 'v3' ? { rows: 3, types: 9, free: 6 } : ver === 'v4' ? { rows: 5, types: 15, free: 10, brisk: 1.9 }
+      : { rows: 7, types: 21, groups: 28, free: 14, brisk: 1.9 };
     let h = 2166136261; const key = `kiosco-dia-${ver}|${fecha}`;
     for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
     let s = h >>> 0;
     const r = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const names = Object.keys(NAMES); for (let i = names.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [names[i], names[j]] = [names[j], names[i]]; }
     const mech = DIA_MECH[(r() * DIA_MECH.length) | 0], d = .39, seed = (r() * 1e9) | 0;
-    const base = (mechs, sd, minRatio) => mechQ({ d, seed: sd, cols: 3, ...size, layers: 3, W: 80, minRatio, pool: names }, mechs, d, false);
-    let q = base([mech], seed, 1.6), g = await gen(q);
-    if (!g) { q = base([mech], seed + 1, 0); g = await gen(q); }
+    const todo = ver === 'v5', dayMechs = todo ? DIA_MECH.slice() : [mech];
+    const base = (mechs, sd, minRatio) => {
+      const q = mechQ({ d, seed: sd, cols: 3, ...size, layers: 3, W: 80, minRatio, pool: names }, mechs, d, false);
+      return todo && mechs.length ? { ...q, locks: [2, 4], wraps: 3, boxes: 2, wild: 2 } : q;
+    };
+    let q = base(dayMechs, seed, 1.6), g = await gen(q);
+    if (!g) { q = base(dayMechs, seed + 1, 0); g = await gen(q); }
     if (!g) { q = base([], seed + 2, 0); g = await gen(q); }
     if (!g) throw new Error('generation-no-solution');
     const front = [...new Set(g.sh.flatMap(x => x.f).filter(t => t && HEADS[t]))].sort(), t = front[(r() * front.length) | 0] || 'diario';
-    const used = q.locks.length || q.wraps || q.belt || q.boxes || q.wild ? [mech] : [];
+    const used = q.locks.length || q.wraps || q.belt || q.boxes || q.wild ? dayMechs : [];
+    // Sin cartel (tip): cinco renglones achican la góndola y las tarjetas de antes de jugar ya explican cada obstáculo.
+    // Con 28 ventas, 100 puntos cada una: la partida tiene que quedar debajo de 5000 (ver daily.js).
     return { n: 1, fecha, ver, generatorVersion: GENERATOR_VER, seed: g.seed, rulesVersion: 'daily-time-v1',
       cols: q.cols, rows: q.rows, seconds: timeFor(q,g), par: g.par, timingVersion:2, rewardClock:g.rewardClock,
-      pts: 100 + 30 * used.length, shelves: g.sh, wrap: g.wrap, belt: g.belt, goal: null, D: d, mechs: used, title: HEADS[t][(r() * 2) | 0], volanta: 'Partida del día',
-      tip: used.filter(m => !P.vistas[m]).map(m => MECH[m].tip).join(' ') || null };
+      pts: todo ? 100 : 100 + 30 * used.length, shelves: g.sh, wrap: g.wrap, belt: g.belt, goal: null, D: d, mechs: used, title: HEADS[t][(r() * 2) | 0], volanta: 'Partida del día',
+      tip: todo ? null : used.filter(m => !P.vistas[m]).map(m => MECH[m].tip).join(' ') || null };
   }
   // fin de una Partida del día: el modelo aprende igual que en Aventura, sin mover el número de nivel.
   // Si la persona salió a la mitad no se aprende nada: no dice cómo juega.
@@ -8293,7 +8306,7 @@ const DAILY_SAVE = (() => {
   const shelf = (x, valid) => obj(x) && count(x.k ?? 0) && row(x.f,valid) &&
     Array.isArray(x.b) && x.b.length <= 30 && x.b.every(r => row(r,valid));
   function level(L, date) {
-    if (!obj(L) || (L.fecha != null && L.fecha !== date) || (L.ver != null && !['v3','v4'].includes(L.ver)) ||
+    if (!obj(L) || (L.fecha != null && L.fecha !== date) || (L.ver != null && !['v3','v4','v5'].includes(L.ver)) ||
         L.rulesVersion !== 'daily-time-v1' || (L.generatorVersion != null && L.generatorVersion !== 3) ||
         (L.calendarVersion != null && L.calendarVersion !== L.ver) || (L.sourceCampaignVersion != null && !count(L.sourceCampaignVersion))) return false;
     if (!L.cols || !L.rows || !count(L.cols,5) || !count(L.rows,8) || !count(L.belt ?? 0,20) ||
@@ -8459,7 +8472,7 @@ const DIA = (() => {
     return DAILY_SAVE.day(raw,day) || DAILY_SAVE.day(STATE.json(SAFE),day) ||
       DAILY_SAVE.day(raw,day,false) || {fecha:day,jugadas:[]};
   }
-  let S = load(), cur = null, enviado = false, loadingDay = false;
+  let S = load(), cur = null, loadingDay = false;
   function persist(day) {
     if (!DAILY_SAVE.day(day,fecha())) return false;
     const text = JSON.stringify(day);
@@ -8779,13 +8792,12 @@ const DIA = (() => {
     if (adapt()) PROC.learnDia(won, stars, false);
     record(G.score);
     lastResult = { entry: j, fecha: S.fecha, previousBest, newRecord: G.score > oldRecord };
-    cur = null; enviado = true;
+    cur = null;
     return medal;
   }
   // "Ver estadísticas": manda a la App la mejor partida del día (cada toque la vuelve a mandar)
-  function stats() { const b = mejor(); if (b) P12.resultado(contracts(b)); }
-  // al abrir el juego con la partida del día ya terminada: se manda el resultado una vez por carga
-  function reenviar() { S = load(); if (APP.app && !enviado && !S.enCurso && mejor() && acceso() === 'ok') { enviado = true; stats(); } }
+  function stats() { const b = mejor(); if (b) { P12.resultado(contracts(b)); P12.verResultados(); } }
+  // Al abrir no se reenvía nada: la App responde al resultado con su pantalla y taparía el inicio (y Aventura) a quien ya jugó hoy.
   const medalHTML = (m, hidden) => `<div class="medalbox${hidden ? '' : ' on'}" id="rMedal"${hidden ? ' style="visibility:hidden"' : ''}>${insignia(m)}<b>${METAL[m]}</b></div>`;
   const medalMeaning = j => j.medal === 'gold' ? 'Oro: ganaste con 3 estrellas.' : j.medal === 'silver' ? 'Plata: ganaste con 2 estrellas.' :
     j.estado === 'ganó' ? `Bronce: completaste la partida${j.estrellas === 1 ? ' con 1 estrella' : ''}.` : 'Bronce por jugar, aunque no hayas ganado.';
@@ -8822,9 +8834,9 @@ const DIA = (() => {
     if (cur && G?.dailyAttempt === cur.id) { clearTimeout(G.endT); G.over = true; }
     cur = null;
   }
-  function reset() { cancelPending(); PROC.cancelGeneration?.(); S = { fecha: fecha(), jugadas: [] }; lastResult = null; enviado = false; store(); }
+  function reset() { cancelPending(); PROC.cancelGeneration?.(); S = { fecha: fecha(), jugadas: [] }; lastResult = null; store(); }
   function resetRecords() { STATE.remove(RKEY); }
-  return { fecha, otraConAnuncio, play, begin, guard, beforeMove, saveStatus, onSaveStatus, get loading() { return loadingDay; }, homeStatus, started, done, guardar, stats, reenviar, cargar, endButtons, left, acceso, reset, resetRecords, records, medalHTML, resultData, verResultado, adapt, cancelPending,
+  return { fecha, otraConAnuncio, play, begin, guard, beforeMove, saveStatus, onSaveStatus, get loading() { return loadingDay; }, homeStatus, started, done, guardar, stats, cargar, endButtons, left, acceso, reset, resetRecords, records, medalHTML, resultData, verResultado, adapt, cancelPending,
     jugadas: () => (S = load()).jugadas, get note() { return note; } };
 })();
 
@@ -8846,6 +8858,8 @@ const HOME = (() => {
   $('#btnAv').onclick = () => {
     // el aviso a la App sale recién cuando Aventura se abre, después de la bienvenida y de Cómo jugar
     const abrir = fn => { P12.aventura(); fn(); };
+    // sin niveles gratis por jugar: cartel de Asociate, sin entrar ni avisar a la App (regla de Santi, 23/12/2026)
+    if (PROC.S.n <= PROC.MAX && !avLibre(PROC.S.n)) return exclusivo(AV_ASO);
     if (RESUME.data()) return abrir(() => PROC.map());
     if (P.avIntro) return enter(() => abrir(() => PROC.map()));
     AVINTRO(() => enter(() => abrir(() => PROC.S.n === 1 ? PROC.play() : PROC.map())));
@@ -9188,10 +9202,10 @@ if (TEST) { buildMap(); show('#map'); }
 else if (DBG.mapa || (DEBUG_SCOPE.canPreview && location.hash === '#niveles')) PROC.map();
 else if (APP.app) {
   // La respuesta sólo actualiza el Diario. No cierra Configuración ni desplaza otro juego.
-  DIA.cargar().then(() => { HOME.refreshDay(); DIA.reenviar(); });
+  DIA.cargar().then(() => HOME.refreshDay());
   HOME.show();
 }
-else { HOME.show(); DIA.reenviar(); }
+else HOME.show();
 if (TEST) {
   modal(`<div class="sign"><h1>Prueba de dificultad</h1><div class="sub">Niveles ${TEST.from} a ${TEST.to}</div></div><div class="body">
     <p>Jugá los niveles en orden, como jugarías siempre.</p>
