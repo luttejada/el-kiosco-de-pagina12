@@ -286,5 +286,12 @@ export async function crearBandeja(nuevoModelo) {
     }
     if(!el.dataset.volumen) el.dataset.volumen='1';
   }
-  return {vender,dibujar,vaciar};
+  // ¿Se está moviendo algo? Si no, la bandeja no pide cuadros.
+  function activa(g,el,t){
+    if(!el || el.hidden) return false;
+    if(partida!==g || g.box.length!==cantidad || ventas.size || t-cambio<1000) return true;
+    if([...piezas.values()].some(p=>t-p.asiento<1000)) return true;
+    return el.classList.contains('final') && !(el.dataset.llegada && t-Number(el.dataset.llegada)>1500);
+  }
+  return {vender,dibujar,vaciar,activa};
 }

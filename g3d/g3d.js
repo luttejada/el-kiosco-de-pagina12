@@ -15,6 +15,8 @@ import { prepararAcabado, iluminarProducto, sombraProducto } from './materiales.
 import { preparar } from './exhibicion.js';
 import { crearBandeja } from './bandeja.js';
 import { crearFrente } from './frente.js';
+import { crearAlbum } from './album.js';
+import { abrir } from './abrir.js';
 
 const RAIZ = new URL('./', import.meta.url).href;
 const q = new URLSearchParams(location.search);
@@ -131,8 +133,15 @@ matContorno.onBeforeCompile = (s) => {
 // para ?sinfrente o para el caso en que no se consiguió armar la fachada.
 const frenteListo = q.has('sinfrente') ? null :
   crearFrente(renderer,loader).catch(e=>{console.warn('Kiosco: sin frente 3D',e); return null;});
-const [FR, CJ, gCaja, gProd3, ...resto] = await Promise.all([
-  frenteListo, json('caja.json'),
+// Los mismos modelos con menos triángulos (fuentes/livianos). Si falta el archivo o el navegador no lo abre, van los originales.
+const livianosListos = Promise.all([json('livianos.json'), fetch(RAIZ + 'modelo/livianos.bin').then(abrir)])
+  .then(([mapa, datos]) => {
+    const n = datos.byteLength / 2, bajo = new Uint8Array(datos, 0, n), alto = new Uint8Array(datos, n), indices = new Uint16Array(n);
+    for (let i = 0; i < n; i++) indices[i] = (i < 3 ? 0 : indices[i - 3]) + (bajo[i] | alto[i] << 8);
+    return { mapa, indices };
+  }).catch(e => { console.warn('Kiosco: modelos completos', e); return null; });
+const [FR, LIVIANOS, CJ, gCaja, gProd3, ...resto] = await Promise.all([
+  frenteListo, livianosListos, json('caja.json'),
   glb('caja.glb'), glb('productos.glb'),
   ...EXTRAS.map((e) => glb('cajas/' + String(Math.round(e * 1000)).padStart(3, '0') + '.glb')),
   ...NUEVOS.map((n) => glb('prod/' + n + '.glb'))]);
@@ -141,6 +150,12 @@ const gVariantes = resto.slice(0, EXTRAS.length), gNuevos = resto.slice(EXTRAS.l
 
 const camF = new THREE.PerspectiveCamera(16, 1, 0.5, 400);
 
+function alivianar(geo, nombre) {
+  if (geo.userData.liviana) return;
+  geo.userData.liviana = true;
+  const [desde, largo, vertices] = LIVIANOS?.mapa[nombre] || [];
+  if (vertices === geo.attributes.position.count) geo.setIndex(new THREE.BufferAttribute(LIVIANOS.indices.subarray(desde, desde + largo), 1));
+}
 const W0 = CJ.xr - CJ.xl, H0 = CJ.z_top_out - CJ.z_mesa, CX = (CJ.xl + CJ.xr) / 2;
 const pisoY = (d) => CJ.z_piso_frente + (CJ.z_piso_fondo - CJ.z_piso_frente) * d / CJ.y_fondo;
 
@@ -184,8 +199,9 @@ function nuevoModelo(t) {
   const g = new THREE.Group(), pieza = new THREE.Group();
   g.add(pieza);
   const mats = [], contorno = [];
-  function incluir(m, material) {
+  function incluir(m, material, nombre) {
     prepararAcabado(m.geometry,material.vertexColors?'detalle':t);
+    alivianar(m.geometry, nombre);   // después del acabado: el relieve se calcula con el modelo completo
     m.material = material;
     mats.push(material);
     const c = new THREE.Mesh(m.geometry, matContorno);
@@ -195,17 +211,17 @@ function nuevoModelo(t) {
   if (p.geo) {
     const m = new THREE.Mesh(p.geo, null);
     pieza.add(m);
-    incluir(m, matProducto(p.map, true, t));
+    incluir(m, matProducto(p.map, true, t), 'p/' + (PROD[t] ? t : 'caja'));
     if (p.detalle) {
       const detalle = new THREE.Mesh(p.detalle, null);
       const mat = matProducto(null, false, 'detalle');
       mat.vertexColors = true;
-      pieza.add(detalle); incluir(detalle, mat);
+      pieza.add(detalle); incluir(detalle, mat, 'd/' + t);
     }
   } else {
     const r = p.proto.clone(true); pieza.add(r);
     const mallas = []; r.traverse((o) => { if (o.isMesh) mallas.push(o); });
-    for (const o of mallas) incluir(o, matProducto(o.material.map, false, t, o.material.map ? null : o.material.color));
+    mallas.forEach((o, k) => incluir(o, matProducto(o.material.map, false, t, o.material.map ? null : o.material.color), 'q/' + t + '/' + k));
   }
   // Un centro y un pie para toda la pieza, incluidos el envoltorio y los accesorios.
   if (!p.tam) {
@@ -270,12 +286,14 @@ function plantilla(v) {
     if (unida) partes.push({geo:unida,material});
     else for (const o of objetos) partes.push({geo:o.geometry,matriz:o.matrixWorld,material});
   }
+  partes.forEach((p, k) => alivianar(p.geo, 'c/' + v + '/' + k));
   plantillas.set(v,partes);
   return partes;
 }
 // Las geometrías GLB y los materiales fijos pertenecen a la plantilla.
 // Los escalones reutilizan esas piezas. Sólo se liberan los materiales propios de la caja.
 function liberarCaja(c) {
+  album.soltar(c);
   c.escalones.clear();
   for(const mat of c.mats) mat.dispose();
 }
@@ -300,7 +318,7 @@ function nuevaCaja(v, color) {
   }
   escena.add(g);
   const escalones = new THREE.Group(); g.add(escalones);
-  return { escena, g, v, color, luz, recorte, mats, escalones, nEsc: -1, ojo: new THREE.Vector3(), sy: 1 };
+  return { escena, g, v, color, luz, recorte, mats, escalones, nEsc: -1, ojo: new THREE.Vector3(), sy: 1, foto: null };
 }
 // Estantes abiertos. La placa vertical que antes bajaba desde cada listón
 // atravesaba los productos inclinados de la fila inferior, como el alfajor.
@@ -366,7 +384,8 @@ function nuevoItem(t) {
 const objetivo = new THREE.Vector2(), par = new THREE.Vector2();
 const AMP = new THREE.Vector2(0.022, 0.012);
 const quieto = () => document.documentElement.dataset.motion === 'reduced' || document.documentElement.dataset.effects === 'light';
-addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') objetivo.set((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)); }, { passive: true });
+let conMouse = false;
+addEventListener('pointermove', (e) => { conMouse = e.pointerType === 'mouse'; if (conMouse) objetivo.set((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)); }, { passive: true });
 document.addEventListener('mouseleave', () => objetivo.set(0, 0));
 {
   let base = null;
@@ -375,7 +394,8 @@ document.addEventListener('mouseleave', () => objetivo.set(0, 0));
     const vertical = innerHeight >= innerWidth;
     const b = vertical ? e.beta : e.gamma, gm = vertical ? e.gamma : -e.beta;
     if (!base) base = { b, gm };
-    objetivo.set(THREE.MathUtils.clamp((gm - base.gm) / 20, -1, 1), THREE.MathUtils.clamp(-(b - base.b) / 20, -1, 1));
+    const x = THREE.MathUtils.clamp((gm - base.gm) / 20, -1, 1), y = THREE.MathUtils.clamp(-(b - base.b) / 20, -1, 1);
+    if (Math.hypot(x - objetivo.x, y - objetivo.y) > .06) objetivo.set(x, y);   // el pulso de la mano no cuenta
   };
   const activar = () => {
     if (typeof DeviceOrientationEvent === 'undefined') return;
@@ -453,40 +473,91 @@ function pase(escena, ojo, rect) {
   renderer.render(escena, cam);
 }
 
-// Pausar únicamente tableros estáticos con movimiento reducido. Los cambios
-// de fichas, foco o tamaño reactivan el dibujo antes del próximo repintado.
-let observado=null, hasta=0;
-function despertar() { hasta=performance.now()+850; }
-const cambios=new MutationObserver(despertar);
-const tamTablero=new ResizeObserver(despertar);
-addEventListener('resize',despertar);
-document.addEventListener('visibilitychange',despertar);
-lienzo.addEventListener('webglcontextrestored',despertar);
-function enReposo(board,G,t) {
-  const fijo = !G.nb && document.documentElement.dataset.motion==='reduced';
-  const vigilar = fijo ? board : null;
-  if (vigilar!==observado) {
-    cambios.disconnect(); tamTablero.disconnect();
-    observado=vigilar;
-    if (observado) {
-      cambios.observe(board,{subtree:true,childList:true,attributes:true});
-      cambios.observe(juego,{attributes:true,attributeFilter:['class','style']});
-      cambios.observe(document.documentElement,{attributes:true,attributeFilter:['class','data-motion','data-effects','data-text']});
-      tamTablero.observe(board);
-      tamTablero.observe(juego.parentElement);
-      despertar();
-    }
-  }
-  if (!fijo || t<hasta || G.cuenta || G.sel || G.lock?.size) return false;
-  return !board.querySelector('.cierre,.drag,.match,.pop,.boxgone');
+// ---------- qué hay que dibujar ----------
+// Con todo quieto sólo se mueve la calle, y alcanza con pocos cuadros. Cada cambio del tablero despierta a su
+// estante el tiempo que duran las animaciones; los demás siguen siendo la foto que ya estaba hecha.
+const DESPIERTO = 850, CUADRO_CALLE = 1000 / 15, CUADRO_SUAVE = 1000 / 30;
+let observado = null, hasta = 0, ultimoDibujo = 0, vueltaAntes = null, persianaAntes = 0, persianaHasta = 0, faltanFotos = false, hayPista = false;
+const despiertos = new WeakMap();
+function despertar() { hasta = performance.now() + DESPIERTO; }
+function tocar(el) {
+  const t = performance.now() + DESPIERTO; despiertos.set(el, t); hasta = Math.max(hasta, t);
+  const c = cajas.get(el) || cajas.get(K()?.G?.shelfEls?.[el.shelf]);
+  if (c) album.soltar(c);   // lo que muestra la foto ya no vale, aunque el estante no esté a la vista
 }
+let ultimoNumero = 0;
+const numeros = new WeakMap();
+const numero = (el) => { let n = numeros.get(el); if (!n) numeros.set(el, n = ++ultimoNumero); return n; };
+const cambios = new MutationObserver((lista) => {
+  const G = K()?.G;
+  for (const { target, type, attributeName, addedNodes, removedNodes } of lista) {
+    if (type === 'childList') {
+      for (const n of addedNodes) if (n.nodeType === 1) tocar(n);
+      for (const n of removedNodes) { const d = n.shelf != null && G?.shelfEls?.[n.shelf]; if (d) tocar(d); else if (n.nodeType === 1) despertar(); }
+      if (target !== observado) { const it = target.closest('.it,.shelf'); if (it) tocar(it); }
+      continue;
+    }
+    const el = target.closest('.it,.shelf');
+    if (!el) { despertar(); continue; }
+    // La cinta mueve sus estantes y productos en cada cuadro: eso corre la foto, no la cambia.
+    if (attributeName === 'style' && target === el && (el.classList.contains('cart') || (el.onbelt && !el.fly && !el.classList.contains('drag')))) continue;
+    tocar(el);
+  }
+});
+const cambiosJuego = new MutationObserver(despertar), tamTablero = new ResizeObserver(despertar);
+cambiosJuego.observe(juego, { attributes: true, attributeFilter: ['class', 'style'] });
+cambiosJuego.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-motion', 'data-effects', 'data-text'] });
+addEventListener('resize', despertar);
+document.addEventListener('visibilitychange', () => { album.vaciar(); despertar(); });
+lienzo.addEventListener('webglcontextrestored', () => { album.vaciar(); despertar(); });
+function observar(board) {
+  if (observado === board) return;
+  cambios.disconnect(); tamTablero.disconnect(); observado = board;
+  cambios.observe(board, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'src', 'data-hueco'] });
+  tamTablero.observe(board); tamTablero.observe(juego.parentElement);
+  despertar();
+}
+const EN_ACCION = /\b(?:sel|drag|hint|match|pop|boxgone)\b/;
+function enAccion(el, t) {
+  if (despiertos.get(el) > t || el.fly || EN_ACCION.test(el.className)) return true;
+  const it = items.get(el);
+  return !!it && (it.m > 0 || !!it.apertura || !!it.vaiven);
+}
+
+// Vaivén de la vidriera: cada tanto se hamacan tres productos, y después descansan.
+const VAIVEN = 2400, PAUSA = 4200;
+let proximoVaiven = 0, vaivenHasta = 0;
+function hamacar(t, board, G) {
+  if (t < proximoVaiven) return;
+  proximoVaiven = t + VAIVEN + PAUSA;
+  if (quieto() || G.over || G.sel || t < hasta || !document.getElementById('modal').classList.contains('off')) return;
+  const libres = [...board.querySelectorAll('.it.grounded')].filter(el => !el.layer && items.has(el) && el.dataset.t !== 'caja' && !enAccion(el, t));
+  for (let k = 0; k < 3 && libres.length; k++) {
+    const [el] = libres.splice(Math.floor(Math.random() * libres.length), 1), it = items.get(el), bob = el.querySelector('.bob');
+    it.vaiven = { desde: t + k * 160, hasta: t + k * 160 + VAIVEN - 400, bob };
+    bob.classList.add('vivo'); vaivenHasta = t + VAIVEN;
+  }
+  cambios.takeRecords();
+}
+const IDENTIDAD = [1, 0, 0, 1, 0, 0];
+function conVaiven(it, mat, t) {   // entra y sale de a poco, sin saltos
+  const v = it.vaiven; if (!v) return mat;
+  if (t >= v.hasta) { v.bob.classList.remove('vivo'); it.vaiven = null; return IDENTIDAD; }
+  const k = THREE.MathUtils.smoothstep(t, v.desde, v.desde + 420) * (1 - THREE.MathUtils.smoothstep(t, v.hasta - 420, v.hasta));
+  return mat.map((x, i) => IDENTIDAD[i] + (x - IDENTIDAD[i]) * k);
+}
+const album = crearAlbum(renderer, cam);
+const estiloJuego = document.createElement('style');
+estiloJuego.textContent = 'html.g3d #board .it:not(.hint) .bob:not(.vivo){animation:none}';
+document.head.append(estiloJuego);
 
 // Sólo se aligera la luz de la calle. El tablero conserva sus píxeles,
 // su frecuencia de dibujo y todas las pistas de interacción.
 let anterior=0, tiempo=0, muestras=0, lentas=0, rapidas=0, detalle=1;
-function detalleCalle(t) {
+function detalleCalle(t,seguido) {
   const dt=t-anterior; anterior=t;
-  if (dt>250 || dt<=0) { tiempo=muestras=lentas=rapidas=0; return; }
+  // La velocidad se mide sólo mientras se pide un cuadro por refresco.
+  if (!seguido || dt>250 || dt<=0) { tiempo=muestras=lentas=rapidas=0; return; }
   tiempo+=dt; muestras++;
   if (tiempo>=1000) {
     const hz=muestras*1000/tiempo;
@@ -512,7 +583,7 @@ function perspectiva(t,G,cw,ch,par){
   const u=Math.max(0,t-inicio)/(i<0?740:510);
   if(game!==G||quieto()||u>=1||G.sel?.classList.contains('drag')){gesto=null;return;}
   const d=G.shelfEls[i], r=G.geo;
-  const x=d?((parseFloat(d.style.left)||0)+r.shelfW/2)/cw-.5:0;
+  const x=d?((parseFloat(d.style.left)||0)+(d.corrida||0)+r.shelfW/2)/cw-.5:0;
   const y=d?((parseFloat(d.style.top)||0)+r.shelfH/2)/ch-.5:-.24;
   const peso=6.75*u*(1-u)**2*(.64+.12*racha);
   par.x+=x*.053*peso;
@@ -534,7 +605,7 @@ function cuadro(t) {
   const k0 = K(), G = k0 && k0.G, board = document.getElementById('board');
   if (!G || juego.classList.contains('off')) { bandeja?.vaciar(); return; }
   if (!G.geo || !G.shelfEls || !board || document.hidden) return;
-  if (enReposo(board,G,t)) return;
+  observar(board);
   const padre = FR ? juego : board;
   if (lienzo.parentNode !== padre) padre.prepend(lienzo);
   if (!activo) { document.documentElement.classList.add('g3d'); if (FR) document.documentElement.classList.add('frente'); activo = true; K().relayout(); }
@@ -555,14 +626,36 @@ function cuadro(t) {
   }
   const pr = Math.min(2, (devicePixelRatio || 1) * Z);
   const sz = renderer.getSize(tamLienzo);
-  if (renderer.getPixelRatio()!==pr || sz.x!==gw || sz.y!==gh) renderer.setDrawingBufferSize(gw,gh,pr);
+  const nuevoTam = renderer.getPixelRatio()!==pr || sz.x!==gw || sz.y!==gh;
+
+  // ¿Hace falta este cuadro?
+  const sinMovimiento = quieto();
+  const cierre = board.querySelector('.cierre');
+  let fPers = 0;
+  if (FR && cierre && cierre.offsetHeight) fPers = THREE.MathUtils.clamp(1 + matriz(getComputedStyle(cierre).transform)[5] / cierre.offsetHeight, 0, 1);
+  if (fPers !== persianaAntes) { persianaAntes = fPers; persianaHasta = t + 300; }
+  destinoPar.set(objetivo.x * AMP.x, objetivo.y * AMP.y);
+  const corrida = !sinMovimiento && puntero.distanceTo(destinoPar) > 3e-4;
+  if (!sinMovimiento) hamacar(t, board, G);
+  const conBandeja = G.box && (G.mode==='av'||G.mode==='dia');
+  const elBandeja = conBandeja ? juego.querySelector('.caja.final') || juego.querySelector('.caja') : null;
+  const vuelta = G.nb ? G.off : null;
+  const seguido = nuevoTam || t < hasta || t < persianaHasta || vuelta !== vueltaAntes || faltanFotos || hayPista || !!gesto || !!G.cuenta || !!G.lock?.size ||
+    !!G.sel?.classList.contains('drag') || (corrida && conMouse) || !!(bandeja && conBandeja && bandeja.activa(G, elBandeja, t));
+  const espera = seguido ? 0 : corrida || t < vaivenHasta ? CUADRO_SUAVE : sinMovimiento ? Infinity : CUADRO_CALLE;
+  if (t - ultimoDibujo < espera - 4) return;
+  const dtDibujo = Math.min(100, t - ultimoDibujo);
+  ultimoDibujo = t; vueltaAntes = vuelta;
+  if (nuevoTam) renderer.setDrawingBufferSize(gw,gh,pr);
 
   const geo = G.geo, kw = W0 / geo.shelfW;           // unidades de maqueta por px del tablero
   const rect = { l: 0, r: cw * kw, t: 0, b: -ch * kw };
   LOD.value = Math.max(0, Math.log2((W0 / 0.0004) / (geo.shelfW * pr)));
   // paralaje
-  if (!quieto()) puntero.lerp(destinoPar.set(objetivo.x * AMP.x, objetivo.y * AMP.y), 0.06); else puntero.set(0, 0);
+  if (!sinMovimiento) puntero.lerp(destinoPar, 1 - Math.exp(-dtDibujo / 270)); else puntero.set(0, 0);
   perspectiva(t,G,cw,ch,par.copy(puntero));
+
+  album.medir({ ox, oy, cw, ch, gh, pr, kw, geo, sinMovimiento });
 
   // --- cubículos ---
   const vivos = new Set();
@@ -571,7 +664,7 @@ function cuadro(t) {
   // La pieza sigue en la mano aunque el pliego de origen complete una vuelta.
   const enMano = G.sel?.classList.contains('drag') ? Number(G.sel.shelf) : -1;
   G.shelfEls.forEach((d, i) => {
-    const r = { x: parseFloat(d.style.left) || 0, y: parseFloat(d.style.top) || 0, w: parseFloat(d.style.width) || geo.shelfW, h: parseFloat(d.style.height) || geo.shelfH };
+    const r = { x: (parseFloat(d.style.left) || 0) + (d.corrida || 0), y: parseFloat(d.style.top) || 0, w: parseFloat(d.style.width) || geo.shelfW, h: parseFloat(d.style.height) || geo.shelfH };
     const cart = d.classList.contains('cart');
     if (i !== enMano && (r.x + r.w < -40 || r.x > cw + 40)) return;
     // la caja más parecida en alto; lo que falta se estira apenas
@@ -586,12 +679,11 @@ function cuadro(t) {
     c.sy = sy;
     c.g.scale.set(1, sy, 1);
     c.g.position.set(r.x * kw - CJ.xl, -(r.y + r.h) * kw - CJ.z_mesa * sy, 0);
-    c.ojo.set(c.g.position.x + par.x, c.g.position.y + sy * e + par.y, D);
+    c.ojo.set(c.g.position.x, c.g.position.y + sy * e, D);   // de frente: así la foto sirve en cualquier momento
     const gx = geo.gx / 2 * kw, gy = geo.gy / 2 * kw;
     c.recorte.value.set(r.x * kw - gx, (r.x + r.w) * kw + gx, -(r.y + r.h) * kw - gy, -r.y * kw + gy);
     c.r = r; c.i = i;
     c.luz.uMarco.value.set(r.x*kw,-(r.y+r.h)*kw,r.w*kw,r.h*kw);
-    for(const sombra of c.luz.uBultos.value) sombra.z=0;
     c.slot=d.dataset.hueco==null ? -1 : Number(d.dataset.hueco);
     c.luz.uDestino.value = c.slot<0 ? -2 : (geo.pad+(c.slot+.5+(1-c.slot)*.047)*geo.iw)*kw;
     // escalones de las filas de atrás
@@ -601,24 +693,45 @@ function cuadro(t) {
       for (let l = 1; l <= capas; l++) {
         const base = r.h - geo.plank + 1, yPx = base - geo.ih * (1 + (l - 1) * geo.peek);    // relativo al estante
         const z = Z_ATRAS[l];
-        const Ys = -(r.y + yPx) * kw, Y = c.ojo.y - par.y + (Ys - (c.ojo.y - par.y)) * (D - z) / D;
+        const Ys = -(r.y + yPx) * kw, Y = c.ojo.y + (Ys - c.ojo.y) * (D - z) / D;
         alt.push({ y: (Y - c.g.position.y) / sy, z: frenteListon(l) });
       }
       armarEscalones(c, alt); c.nEsc = capas; c.hEsc = geo.ih; c.syEsc = sy;
     }
     if (!cart) { minX = Math.min(minX, r.x); maxX = Math.max(maxX, r.x + r.w); }
     piso = Math.max(piso, r.y + r.h);
+    // la luz que entra por debajo de la persiana sólo pasa por una fila a la vez
+    const borde = ch * fPers, margen = .06 / kw;
+    c.rayo = !sinMovimiento && fPers >= .012 && fPers <= .99 && borde > r.y - margen && borde < r.y + r.h + margen;
+    c.luz.uApertura.value = c.rayo ? -ch * kw * fPers : 10;
+    c.activo = c.rayo || c.slot >= 0 || despiertos.get(d) > t;
+    c.cuenta = 0;
     lista.push(c);
   });
   for (const [d,c] of cajas) if (!vivos.has(d) && !d.isConnected) { liberarCaja(c); cajas.delete(d); }
 
   // --- productos ---
-  const sueltos = [], tFrame=t, sinMovimiento=quieto();
+  const sueltos = [], tFrame=t;
   const objetivoValido=lista.find(o=>o.slot>=0 && o.slot<3);
   const vistos = new Set();
-  board.querySelectorAll('.it').forEach((el) => {
-    const v = lectura(el);
+  // Primero, a quién le toca: un producto en movimiento despierta a todo su estante.
+  const fichas = [...board.querySelectorAll('.it')];
+  hayPista = false;
+  for (const el of fichas) {
+    const c = G.shelfEls[el.shelf] && cajas.get(G.shelfEls[el.shelf]);
+    if (!c) continue;
+    c.cuenta = c.cuenta * 31 + (numero(el) * 5 + (el.layer || 0)) * 5 + (el.slot || 0) + 1 | 0;
+    if (enAccion(el, t)) { c.activo = true; if (el.classList.contains('hint')) hayPista = true; }
+  }
+  for (const c of lista) {
+    if (c.activo) album.soltar(c);
+    c.fresca = !c.activo && album.vale(c);
+    if (!c.fresca) for (const sombra of c.luz.uBultos.value) sombra.z = 0;
+  }
+  fichas.forEach((el) => {
     const i = el.shelf, c = G.shelfEls[i] && cajas.get(G.shelfEls[i]);
+    if (c?.fresca && vivos.has(G.shelfEls[i]) && items.has(el)) { vistos.add(el); return; }   // ya está en la foto
+    const v = lectura(el);
     if (!v || c == null || !vivos.has(G.shelfEls[i])) {   // su estante no se ve (pliego fuera de la pantalla)
       const viejo = items.get(el); if (viejo) { viejo.o.visible = false; viejo.ap.visible = false; vistos.add(el); }
       return;
@@ -645,7 +758,7 @@ function cuadro(t) {
     if (v.transform!==transform) { v.transform=transform; v.mat=matriz(transform); }
     const bobTransform=cb.transform;
     if (v.bobTransform!==bobTransform) { v.bobTransform=bobTransform; v.bobMat=matriz(bobTransform); }
-    const [a,b,cc,dd,e,f]=v.mat, [a2,b2,c2,d2,e2,f2]=v.bobMat;
+    const [a,b,cc,dd,e,f]=v.mat, [a2,b2,c2,d2,e2,f2]=conVaiven(it,v.bobMat,tFrame);
     // Las medidas CSS tienen fracciones de píxel que offsetWidth/Height redondean.
     const {vw,ih}=geo;
     // pie del producto en el tablero (las transformaciones giran alrededor del pie: 50% 100%)
@@ -811,7 +924,6 @@ function cuadro(t) {
   renderer.setClearColor(0x000000, 0);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, gw, gh);
   renderer.clear(true, true, true);
-  let fPers = 0;
   if (FR) {
     // El fondo, las fichas y las áreas táctiles comparten la abertura
     // medida. Mantener el encuadre cuando desaparece una fila o se mueve
@@ -825,23 +937,22 @@ function cuadro(t) {
     const vista = {l:ex-gw/(2*sx),r:ex+gw/(2*sx),t:ey+gh/(2*sy),b:ey-gh/(2*sy)};
     const sv=sy;
     const Dc = gh / sv / (2 * Math.tan(THREE.MathUtils.degToRad(camF.fov / 2)));
-    const kp = quieto() ? 0 : 0.028 * Dc;
+    const kp = sinMovimiento ? 0 : 0.028 * Dc;
     const px = ex + (par.x / AMP.x) * kp, py = ey + (par.y / AMP.y) * kp * 0.6;
     camF.position.set(px, py, Dc); camF.updateMatrixWorld();
     const n = camF.near, k = n / Dc;
     camF.projectionMatrix.makePerspective((vista.l - px) * k, (vista.r - px) * k, (vista.t - py) * k, (vista.b - py) * k, n, camF.far);
     camF.projectionMatrixInverse.copy(camF.projectionMatrix).invert();
-    detalleCalle(t);
-    FR.U.uT.value = t / 1000; FR.U.uQuieto.value = quieto() ? 1 : 0;
+    detalleCalle(t, seguido);
+    FR.U.uT.value = t / 1000; FR.U.uQuieto.value = sinMovimiento ? 1 : 0;
     FR.U.uNube.value = quieto() ? -40 : ((t / 1000) * 0.35) % 60 - 30;
     FR.barrio(G.mode==='av' ? Math.floor((G.n-1)/10) : -1);
     FR.encuadrarCalle(vista,ar);
     renderer.render(FR.escena, camF);
     // persiana del juego: cuánto bajó (la del DOM no se ve; da el tiempo, el rebote y los sonidos)
-    const ci = board.querySelector('.cierre');
-    if (ci && ci.offsetHeight) { const ty = matriz(getComputedStyle(ci).transform)[5]; fPers = THREE.MathUtils.clamp(1 + ty / ci.offsetHeight, 0, 1); }
     FR.persiana(fPers);
-    taparTablero(board, ci, fPers);
+    taparTablero(board, cierre, fPers);
+    cambios.takeRecords();   // recortar no cambia ninguna foto
     renderer.setViewport(ox, gh - oy - ch, cw, ch); renderer.setScissor(ox, gh - oy - ch, cw, ch); renderer.setScissorTest(true);
   }
   if (!FR && lista.length && minX < Infinity) {
@@ -850,9 +961,15 @@ function cuadro(t) {
     LUZ_MESA.value.set(cx, (maxX - minX) / 2 * kw + 0.03, 0.32);
     pase(escenaFondo, new THREE.Vector3(entorno.position.x + par.x, entorno.position.y + par.y, D), rect);
   }
-  for(const c of lista) c.luz.uApertura.value=sinMovimiento || fPers<.012 || fPers>.99 ? 10 : -ch*kw*fPers;
   const orden = lista.slice().sort((p, q2) => (q2.r.y - p.r.y));   // de abajo hacia arriba
-  for (const c of orden) { renderer.clearDepth(); pase(c.escena, c.ojo, rect); }
+  // Las fotos nuevas se sacan de a pocas por cuadro. Hasta que le toca, el estante se dibuja en 3D.
+  let cupo = 6; faltanFotos = false;
+  for (const c of orden) if (!c.fresca && !c.activo) {
+    if (cupo-- > 0) { album.sacar(c, pase); c.fresca = true; } else faltanFotos = true;
+  }
+  for (const c of orden) if (c.fresca && !c.foto) { c.fresca = false; faltanFotos = true; }   // el álbum se agrandó y hay que repetirla
+  album.pegar(orden.filter(c => c.fresca));
+  for (const c of orden) if (!c.fresca) { renderer.clearDepth(); pase(c.escena, c.ojo, rect); }
   if (G.nb && geo.altoPrensa) {
     prensa ??= crearRotativa();
     prensa(renderer,G,cw,ch,sinMovimiento);
@@ -876,12 +993,11 @@ function cuadro(t) {
     renderer.setScissorTest(false); renderer.setViewport(0, 0, gw, gh);
     if (fPers > 0.003) { renderer.clearDepth(); renderer.render(FR.escenaPersiana, camF); }
   }
-  if (bandeja && G.box && (G.mode==='av'||G.mode==='dia')) {
-    const el=juego.querySelector('.caja.final') || juego.querySelector('.caja');
-    bandeja.dibujar(renderer,G,el,t,gw,gh,ar,Z,sinMovimiento);
+  if (bandeja && conBandeja) {
+    bandeja.dibujar(renderer,G,elBandeja,t,gw,gh,ar,Z,sinMovimiento);
   } else bandeja?.vaciar();
   frames++;
   if (t - tFps > 1000) { fps = frames * 1000 / (t - tFps); frames = 0; tFps = t; }
 }
-window.__g3d = { acento, enviar, get fps() { return fps; }, get activo() { return activo; }, renderer, items, cajas, frente: FR };
+window.__g3d = { acento, enviar, get fps() { return fps; }, get activo() { return activo; }, renderer, items, cajas, frente: FR, album };
 requestAnimationFrame(cuadro);

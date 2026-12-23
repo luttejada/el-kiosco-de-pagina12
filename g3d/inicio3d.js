@@ -6,6 +6,7 @@
 // Sólo dibuja mientras se ve el inicio; si WebGL no está o algo falla, queda la ilustración de siempre.
 import * as THREE from 'three';
 import { copa } from './luz.js';
+import { abrir } from './abrir.js';
 
 const RAIZ = new URL('./', import.meta.url).href;
 const DIR = RAIZ + 'modelo/inicio3d/';
@@ -120,7 +121,7 @@ async function cargarArmado(o) {
   const vivos = { hojas: [], pajaros: [], nubes: null };
   await Promise.all(M.piezas.map(async (p) => {
     const [buf, tex] = await Promise.all([
-      fetch(dir + p.n + '.bin').then(r => r.arrayBuffer()),
+      fetch(dir + p.n + '.bin').then(abrir),
       new Promise((res, rej) => texLoader.load(dir + p.n + '.webp', res, undefined, rej)),
     ]);
     const pos = new Float32Array(buf, 0, p.v * 3), uv = new Float32Array(buf, p.v * 12, p.v * 2), idx = new Uint32Array(buf, p.v * 20, p.i);
@@ -163,6 +164,13 @@ const reducido = () => document.documentElement.dataset.motion ? document.docume
 addEventListener('pointermove', (e) => { par.tx = (e.clientX / innerWidth - .5) * 2; par.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true });
 addEventListener('deviceorientation', (e) => { if (e.gamma == null) return; par.tx = Math.max(-1, Math.min(1, e.gamma / 25)); par.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 25)); }, { passive: true });
 
+// Mientras se juega, la plaza no ocupa memoria de video. Los datos quedan y Three los vuelve a subir al regresar.
+let ocultaDesde = 0, suelta = false;
+function soltar() {
+  suelta = true;
+  for (const A of Object.values(armados)) A.grupo.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); });
+  renderer.setDrawingBufferSize(1, 1, 1); ancho = alto = 0;
+}
 function encuadrar(avance = 0) {
   const A = actual; if (!A) return;
   const M = A.M, n = 0.05, f = 6000;
@@ -269,7 +277,15 @@ function cuadro(t) {
       lienzo.style.opacity = String(1-Math.pow(avance,1.7));
     }
   }
-  if ((oculta && salida === null) || document.hidden || !actual) { repintar=true; return; }
+  if ((oculta && salida === null) || document.hidden || !actual) {
+    repintar = true;
+    if (!oculta || !actual) ocultaDesde = 0;
+    else if (!ocultaDesde) ocultaDesde = t;
+    else if (!suelta && t - ocultaDesde > 4000) soltar();
+    return;
+  }
+  ocultaDesde = 0;
+  if (suelta) { suelta = false; medir(); }
   const sinMovimiento = quieto || reducido() || document.documentElement.dataset.effects === 'light';
   if (!repintar && sinMovimiento && salida===null) return;
   repintar = !sinMovimiento;

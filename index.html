@@ -78,7 +78,7 @@ html.g3d #board .shelf.rear::before,html.g3d #board .shelf.rear2::after{display:
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kiosco</title>
-<meta name="application-version" content="0.15.1">
+<meta name="application-version" content="0.15.2">
 <link rel="preload" href="fonts/alfa-slab-one-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -289,6 +289,8 @@ button.tag:disabled{opacity:.5}
 @keyframes selb{from{transform:translateY(-10%) scale(1.08)}to{transform:translateY(-16%) scale(1.12)}}
 @keyframes hintb{from{transform:translateY(0) scale(1);filter:drop-shadow(0 0 0 #fff6c0)}to{transform:translateY(-10%) scale(1.08);filter:drop-shadow(0 0 6px #fff6c0)}}
 @keyframes matchb{to{transform:translateY(-18%) scale(1.22)}}
+/* --t sólo lo usa la propia pieza: sin herencia, mover la cinta no recalcula lo que lleva adentro */
+@property --t{syntax:"*";inherits:false}
 @keyframes pop{0%{opacity:1}100%{opacity:0;transform:var(--t) scale(.1) rotate(25deg)}}
 @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @keyframes glow{0%,100%{box-shadow:inset 0 0 0 3px rgba(255,247,214,.2),inset 0 8px 12px rgba(0,0,0,.18)}50%{box-shadow:inset 0 0 0 3px #fff7d6,inset 0 8px 12px rgba(0,0,0,.18)}}
@@ -2684,7 +2686,7 @@ const TUTORIAL_COPY = (() => {
     { n: 7, key: 'lives', title: 'Vidas en Aventura', text: 'Tenés 3 vidas. Perdés 1 si no ganás un nivel o si salís a medias. A las 00:00 recuperás todas.', sceneTitle: '3 vidas', alt: 'Tres corazones y la frase Todas a las 00:00.' }
   ];
   const freeze = value => { if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); } return value; };
-  return freeze({ version: '0.15.1', rules, mechanics, steps });
+  return freeze({ version: '0.15.2', rules, mechanics, steps });
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = TUTORIAL_COPY;
 
@@ -4110,6 +4112,10 @@ var VIDAS = (() => {
     if (e.firstChild) return;
     e.innerHTML = `<div class="vh"><img src="${VIDA_IMG}" alt=""><b></b></div><div class="vk">Vidas</div><div class="vt"></div>`;
   }
+  // Esto corre una vez por segundo. Escribir lo mismo igual obliga al navegador a recalcular toda la página: sólo se toca lo que cambió.
+  const texto = (e, x) => { if (e.textContent !== String(x)) e.textContent = x; };
+  const rotulo = (e, x) => { if (e.rotulo !== x) { e.rotulo = x; e.setAttribute('aria-label', x); } };
+  const ocultar = (e, x) => { if (e.hidden !== x) e.hidden = x; };
   function pintar() {
     const now = ahora(), v = view(now);
     const carga = v.n < max(), aviso = carga ? `Se recargan en ${reloj(v.t - now)}` : '';
@@ -4118,19 +4124,19 @@ var VIDAS = (() => {
       const e = $(s); if (!e) return;
       armar(e);
       if (DBG.mapa && s === '#gameVidas') {
-        e.setAttribute('aria-label', 'Debug. Vidas ilimitadas.');
-        e.querySelector('b').textContent = '∞';
-        e.querySelector('.vk').textContent = 'Debug';
-        e.querySelector('.vt').hidden = true;
+        rotulo(e, 'Debug. Vidas ilimitadas.');
+        texto(e.querySelector('b'), '∞');
+        texto(e.querySelector('.vk'), 'Debug');
+        ocultar(e.querySelector('.vt'), true);
         return;
       }
       e.classList.toggle('cero', v.n === 0);
-      e.setAttribute('aria-label', label);
-      e.querySelector('b').textContent = v.n;
-      const vt = e.querySelector('.vt'); vt.hidden = !carga;
+      rotulo(e, label);
+      texto(e.querySelector('b'), v.n);
+      const vt = e.querySelector('.vt'); ocultar(vt, !carga);
       // La tarjeta conserva el aviso completo para lectores de pantalla.
       const corto = s === '#gameVidas' && typeof matchMedia === 'function' && matchMedia('(orientation:landscape) and (max-width:900px)').matches;
-      vt.textContent = carga && corto ? reloj(v.t - now) : aviso;
+      texto(vt, carga && corto ? reloj(v.t - now) : aviso);
     });
   }
   setInterval(() => { if (!document.hidden) { latido(); pintar(); } }, 1000);
@@ -4657,6 +4663,7 @@ function layout() {
     G.geo.altoPrensa = prensa;
   }
   G.shelfEls.forEach((d, i) => {
+    if (d.corrida) { d.corrida = 0; d.style.transform = ''; }
     const r = shelfRect(i);
     Object.assign(d.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
   });
@@ -4762,7 +4769,8 @@ function tick(t) {
   $('#beltbar').style.backgroundPositionX = G.off + 'px';
   for (let i = G.nReg; i < G.sh.length; i++) {
     const r = shelfRect(i), d = G.shelfEls[i];
-    d.style.left = r.x + 'px';
+    // con transform y no con left: así el navegador no rearma la página en cada cuadro
+    d.corrida = r.x - (parseFloat(d.style.left) || 0); d.style.transform = `translateX(${d.corrida}px)`;
     d.classList.toggle('away', !cartVisible(i));
     [G.sh[i].f, ...G.sh[i].b].forEach((row, l) => row.forEach((it, s) => {
       if (!it) return;
